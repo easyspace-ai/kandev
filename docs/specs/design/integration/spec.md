@@ -153,7 +153,7 @@ Three-step wizard (workspace → agent profile/executor → review) with complet
 
 API: `POST /api/v1/design/onboarding/complete` accepts `workspace_name`, `agent_profile_id`, `executor_preference`.
 
-ADR: [0026-design-workspace.md](../../decisions/0026-design-workspace.md).
+ADR: [0028-design-workspace.md](../../decisions/0028-design-workspace.md).
 
 ## Deferred (Phase 5 full)
 
