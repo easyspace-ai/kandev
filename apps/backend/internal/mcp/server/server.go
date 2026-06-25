@@ -39,6 +39,8 @@ const (
 	// ModeOffice registers plan and interaction tools for office agents.
 	// Kanban tools are excluded because office agents use CLI commands instead.
 	ModeOffice = "office"
+	// ModeDesign registers design workspace tools for design workflow tasks.
+	ModeDesign = "design"
 )
 
 // MCP payload keys reused across tool registrations. Extracted so a future
@@ -46,6 +48,8 @@ const (
 // doesn't flag the literals as repeated string occurrences.
 const (
 	mcpKeyTaskID           = "task_id"
+	mcpKeyPath             = "path"
+	mcpKeyContent          = "content"
 	mcpKeyRepositoryID     = "repository_id"
 	mcpKeyTaskRepositoryID = "task_repository_id"
 	mcpKeyRepositoryURL    = "repository_url"
@@ -72,7 +76,7 @@ func locatorCount(locators ...string) int {
 // normalizeMode returns a valid MCP mode, defaulting unknown values to ModeTask.
 func normalizeMode(mode string) string {
 	switch mode {
-	case ModeConfig, ModeExternal, ModeOffice:
+	case ModeConfig, ModeExternal, ModeOffice, ModeDesign:
 		return mode
 	default:
 		return ModeTask
@@ -357,6 +361,19 @@ func (s *Server) registerTools() {
 		count++
 		s.registerTaskDocumentTools()
 		count += 3
+	case ModeDesign:
+		s.registerDesignTools()
+		count += 8
+		if !s.disableAskQuestion {
+			s.registerInteractionTools()
+			count++
+		}
+		s.registerPlanTools()
+		count += 4
+		s.registerRelatedTasksTool()
+		count++
+		s.registerStepCompleteTool()
+		count++
 	default: // ModeTask
 		// Kanban tasks get list_related_tasks_kandev (useful for finding
 		// a sibling to message_task_kandev) but NOT the task-document

@@ -11,6 +11,7 @@ import type {
   SavedLayout,
   ToolStatus,
 } from "@/lib/types/http";
+import type { UiLanguage } from "@/lib/types/http-user-settings";
 import type {
   VoiceInputActivationMode,
   VoiceInputEngine,
@@ -171,6 +172,7 @@ export type UserSettingsState = {
   terminalFontFamily: string | null;
   terminalFontSize: number | null;
   changesPanelLayout: "flat" | "tree";
+  uiLanguage: UiLanguage;
   systemMetricsDisplay: { showInTopbar: boolean };
   voiceMode: VoiceModeState;
   loaded: boolean;

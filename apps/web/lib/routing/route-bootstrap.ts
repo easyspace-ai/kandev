@@ -17,6 +17,7 @@ export function mapWorkspaceItem(ws: WorkspaceItem): WorkspaceState["items"][num
     default_agent_profile_id: ws.default_agent_profile_id ?? null,
     default_config_agent_profile_id: ws.default_config_agent_profile_id ?? null,
     office_workflow_id: ws.office_workflow_id ?? null,
+    design_workflow_id: ws.design_workflow_id ?? null,
     created_at: ws.created_at,
     updated_at: ws.updated_at,
   };

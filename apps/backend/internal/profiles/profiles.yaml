@@ -42,6 +42,10 @@ features:
     prod: "false"
     dev:  "true"
     e2e:  "true"
+  KANDEV_FEATURES_DESIGN:
+    prod: "false"
+    dev:  "true"
+    e2e:  "true"
 
 # ── Mock providers ────────────────────────────────────────────────
 # Swap real third-party services for in-memory fakes. Production

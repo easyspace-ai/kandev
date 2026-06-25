@@ -1,9 +1,11 @@
 "use client";
 
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { Combobox, type ComboboxOption } from "@/components/combobox";
 import { useAppStore } from "@/components/state-provider";
 import { updateTask } from "@/lib/api/domains/office-extended-api";
+import i18n from "@/lib/i18n";
 import { useOptimisticTaskMutation } from "@/hooks/use-optimistic-task-mutation";
 import type { Task } from "@/app/office/tasks/[id]/types";
 
@@ -14,15 +16,18 @@ type ProjectPickerProps = {
 const NO_PROJECT = "__none__";
 
 export function ProjectPicker({ task }: ProjectPickerProps) {
+  const { t } = useTranslation();
   const projects = useAppStore((s) => s.office.projects);
   const mutate = useOptimisticTaskMutation();
 
   const options = useMemo<ComboboxOption[]>(() => {
     const noOpt: ComboboxOption = {
       value: NO_PROJECT,
-      label: "No project",
+      label: i18n.t("picker.noProject"),
       keywords: ["none"],
-      renderLabel: () => <span className="text-muted-foreground">No project</span>,
+      renderLabel: () => (
+        <span className="text-muted-foreground">{i18n.t("picker.noProject")}</span>
+      ),
     };
     const projectOpts = projects.map<ComboboxOption>((p) => ({
       value: p.id,
@@ -69,9 +74,9 @@ export function ProjectPicker({ task }: ProjectPickerProps) {
       options={options}
       value={currentValue}
       onValueChange={handleSelect}
-      placeholder="No project"
-      searchPlaceholder="Search projects..."
-      emptyMessage="No projects found."
+      placeholder={t("picker.noProject")}
+      searchPlaceholder={t("picker.searchProjects")}
+      emptyMessage={t("picker.noProjectsFound")}
       triggerClassName="h-7 w-full justify-end px-2"
       popoverAlign="end"
       testId="project-picker-trigger"

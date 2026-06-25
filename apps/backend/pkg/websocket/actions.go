@@ -345,6 +345,16 @@ const (
 	ActionMCPGetTaskDocument   = "mcp.get_task_document"
 	ActionMCPWriteTaskDocument = "mcp.write_task_document"
 
+	// Design workspace agent tools (design task context only).
+	ActionMCPDesignReadFile    = "mcp.design_read_file"
+	ActionMCPDesignWriteFile   = "mcp.design_write_file"
+	ActionMCPDesignListFiles   = "mcp.design_list_files"
+	ActionMCPDesignRunCommand  = "mcp.design_run_command"
+	ActionMCPDesignDataSchema  = "mcp.design_data_schema"
+	ActionMCPDesignDataQuery   = "mcp.design_data_query"
+	ActionMCPDesignDataMigrate = "mcp.design_data_migrate"
+	ActionMCPDesignExportPPT   = "mcp.design_export_ppt"
+
 	// Config-mode MCP actions (agent-native configuration)
 	ActionMCPCreateWorkflow = "mcp.create_workflow"
 	ActionMCPUpdateWorkflow = "mcp.update_workflow"

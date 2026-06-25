@@ -456,6 +456,7 @@ func mapUserSettingsState(response userdto.UserSettingsResponse, workspaceID str
 		"terminalLinkBehavior":        terminalLinkBehavior(settings.TerminalLinkBehavior),
 		"terminalFontFamily":          nullString(settings.TerminalFontFamily),
 		"terminalFontSize":            nullInt(settings.TerminalFontSize),
+		"uiLanguage":                  nullString(settings.UILanguage),
 		"changesPanelLayout":          changesPanelLayout(settings.ChangesPanelLayout),
 		"systemMetricsDisplay":        map[string]any{"showInTopbar": settings.SystemMetricsDisplay.ShowInTopbar},
 		"voiceMode":                   mapVoiceMode(settings.VoiceMode),
@@ -480,6 +481,7 @@ func mapWorkspaceItemState(workspace taskdto.WorkspaceDTO) map[string]any {
 		"default_agent_profile_id":        workspace.DefaultAgentProfileID,
 		"default_config_agent_profile_id": workspace.DefaultConfigAgentProfileID,
 		"office_workflow_id":              nullString(workspace.OfficeWorkflowID),
+		"design_workflow_id":              nullString(workspace.DesignWorkflowID),
 		"created_at":                      workspace.CreatedAt,
 		"updated_at":                      workspace.UpdatedAt,
 	}

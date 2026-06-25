@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Dialog,
   DialogContent,
@@ -19,7 +20,6 @@ import {
   IconBrandDocker,
   IconX,
   IconLoader2,
-  IconCommand,
   IconSearch,
   IconHome,
   IconGitCommit,
@@ -44,34 +44,39 @@ const TOTAL_STEPS = 4;
 
 const RUNTIMES = [
   {
-    name: "Local",
-    description: "Run agents directly on your machine with full access to your local filesystem.",
+    nameKey: "onboarding.runtimes.local.name",
+    descriptionKey: "onboarding.runtimes.local.description",
     icon: IconFolder,
   },
   {
-    name: "Git Worktree",
-    description: "Isolated branch environment under a worktree root for parallel work.",
+    nameKey: "onboarding.runtimes.gitWorktree.name",
+    descriptionKey: "onboarding.runtimes.gitWorktree.description",
     icon: IconFolders,
   },
   {
-    name: "Docker",
-    description: "Containerized execution for full isolation and reproducibility.",
+    nameKey: "onboarding.runtimes.docker.name",
+    descriptionKey: "onboarding.runtimes.docker.description",
     icon: IconBrandDocker,
   },
   {
-    name: "Sprites (Remote sprites.dev)",
-    description: "Hardware-isolated execution environment for arbitrary code.",
+    nameKey: "onboarding.runtimes.sprites.name",
+    descriptionKey: "onboarding.runtimes.sprites.description",
     icon: IconCloud,
     href: "https://sprites.dev",
   },
 ];
 
-const STEP_TITLES = ["AI Agents", "Executors", "Agentic Workflows", "Command Panel"];
-const STEP_DESCRIPTIONS = [
-  "Manage discovered agents and install new ones.",
-  "Agents can run in different executor environments — local, containerized, or remote.",
-  "Workflows define the steps and automation for your tasks.",
-  "Quick access to actions from anywhere with a keyboard shortcut.",
+const STEP_TITLE_KEYS = [
+  "onboarding.steps.agents.title",
+  "onboarding.steps.executors.title",
+  "onboarding.steps.workflows.title",
+  "onboarding.steps.commandPanel.title",
+];
+const STEP_DESCRIPTION_KEYS = [
+  "onboarding.steps.agents.description",
+  "onboarding.steps.executors.description",
+  "onboarding.steps.workflows.description",
+  "onboarding.steps.commandPanel.description",
 ];
 
 function buildAgentSettings(
@@ -214,29 +219,31 @@ function useOnboardingResources(open: boolean) {
 }
 
 function OnboardingFooter({ step, onSkip, onBack, onNext, onGetStarted }: OnboardingFooterProps) {
+  const { t } = useTranslation();
+
   return (
     <DialogFooter>
       <div className="flex w-full items-center justify-between">
         <Button variant="ghost" size="sm" onClick={onSkip} className="cursor-pointer">
           <IconX className="mr-1.5 h-3.5 w-3.5" />
-          Skip
+          {t("onboarding.skip")}
         </Button>
         <div className="flex gap-2">
           {step > 0 && (
             <Button variant="outline" onClick={onBack} className="cursor-pointer">
               <IconArrowLeft className="mr-1.5 h-4 w-4" />
-              Back
+              {t("onboarding.back")}
             </Button>
           )}
           {step < TOTAL_STEPS - 1 ? (
             <Button onClick={onNext} className="cursor-pointer">
-              Next
+              {t("onboarding.next")}
               <IconArrowRight className="ml-1.5 h-4 w-4" />
             </Button>
           ) : (
             <Button onClick={onGetStarted} className="cursor-pointer">
               <IconCheck className="mr-1.5 h-4 w-4" />
-              Get Started
+              {t("onboarding.getStarted")}
             </Button>
           )}
         </div>
@@ -246,6 +253,7 @@ function OnboardingFooter({ step, onSkip, onBack, onNext, onGetStarted }: Onboar
 }
 
 export function OnboardingDialog({ open, onComplete }: OnboardingDialogProps) {
+  const { t } = useTranslation();
   const [step, setStep] = useState(0);
   const {
     availableAgents,
@@ -303,8 +311,10 @@ export function OnboardingDialog({ open, onComplete }: OnboardingDialogProps) {
     <Dialog open={open} onOpenChange={() => {}}>
       <DialogContent className="sm:max-w-3xl" showCloseButton={false}>
         <DialogHeader>
-          <DialogTitle className="text-center text-2xl">{STEP_TITLES[step]}</DialogTitle>
-          <DialogDescription className="text-center">{STEP_DESCRIPTIONS[step]}</DialogDescription>
+          <DialogTitle className="text-center text-2xl">{t(STEP_TITLE_KEYS[step])}</DialogTitle>
+          <DialogDescription className="text-center">
+            {t(STEP_DESCRIPTION_KEYS[step])}
+          </DialogDescription>
         </DialogHeader>
         <div className="py-4 min-h-[220px]">
           {step === 0 && (
@@ -334,6 +344,8 @@ export function OnboardingDialog({ open, onComplete }: OnboardingDialogProps) {
 }
 
 function StepEnvironments() {
+  const { t } = useTranslation();
+
   return (
     <div className="space-y-3">
       <div className="grid gap-2">
@@ -346,27 +358,25 @@ function StepEnvironments() {
               rel="noopener noreferrer"
               className="text-sm font-medium hover:underline cursor-pointer"
             >
-              {runtime.name}
+              {t(runtime.nameKey)}
             </a>
           ) : (
-            <p className="text-sm font-medium">{runtime.name}</p>
+            <p className="text-sm font-medium">{t(runtime.nameKey)}</p>
           );
           return (
-            <div key={runtime.name} className="flex items-start gap-3 rounded-lg border p-3">
+            <div key={runtime.nameKey} className="flex items-start gap-3 rounded-lg border p-3">
               <div className="h-8 w-8 rounded-md bg-muted flex items-center justify-center flex-shrink-0">
                 <Icon className="h-4.5 w-4.5 text-muted-foreground" />
               </div>
               <div className="min-w-0">
                 {nameEl}
-                <p className="text-xs text-muted-foreground">{runtime.description}</p>
+                <p className="text-xs text-muted-foreground">{t(runtime.descriptionKey)}</p>
               </div>
             </div>
           );
         })}
       </div>
-      <p className="text-xs text-muted-foreground">
-        Configure executors in Settings to control where agents execute.
-      </p>
+      <p className="text-xs text-muted-foreground">{t("onboarding.executorHint")}</p>
     </div>
   );
 }
@@ -378,11 +388,13 @@ function StepWorkflows({
   templates: WorkflowTemplate[];
   loading: boolean;
 }) {
+  const { t } = useTranslation();
+
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center h-full gap-3 text-sm text-muted-foreground">
         <IconLoader2 className="h-6 w-6 animate-spin" />
-        Loading workflow templates...
+        {t("onboarding.workflows.loading")}
       </div>
     );
   }
@@ -396,30 +408,31 @@ function StepWorkflows({
         {defaultTemplate && <TemplateCard template={defaultTemplate} isDefault />}
         {otherTemplates.length > 0 && (
           <>
-            <p className="text-xs text-muted-foreground mt-1">Available templates</p>
+            <p className="text-xs text-muted-foreground mt-1">
+              {t("onboarding.workflows.availableTemplates")}
+            </p>
             {otherTemplates.map((template) => (
               <TemplateCard key={template.id} template={template} />
             ))}
           </>
         )}
       </div>
-      <p className="text-xs text-muted-foreground">
-        Workflows control the steps, automation, and agent behavior for your tasks. You can add more
-        workflows from Settings.
-      </p>
+      <p className="text-xs text-muted-foreground">{t("onboarding.workflows.description")}</p>
     </div>
   );
 }
 
 const COMMAND_PANEL_PREVIEW_ITEMS = [
-  { icon: IconSearch, label: "Search Tasks", trailing: "→" },
-  { icon: IconHome, label: "Go to Home" },
-  { icon: IconGitCommit, label: "Commit Changes" },
-  { icon: IconArrowDown, label: "Pull" },
-  { icon: IconTerminal2, label: "Add Terminal Panel" },
+  { icon: IconSearch, labelKey: "onboarding.commandPanel.searchTasks", trailing: "→" },
+  { icon: IconHome, labelKey: "onboarding.commandPanel.goToHome" },
+  { icon: IconGitCommit, labelKey: "onboarding.commandPanel.commitChanges" },
+  { icon: IconArrowDown, labelKey: "onboarding.commandPanel.pull" },
+  { icon: IconTerminal2, labelKey: "onboarding.commandPanel.addTerminal" },
 ];
 
 function StepCommandPanel() {
+  const { t } = useTranslation();
+
   return (
     <div className="space-y-4">
       {/* Mock command panel preview */}
@@ -427,7 +440,9 @@ function StepCommandPanel() {
         {/* Search input */}
         <div className="flex items-center gap-2 px-3 py-2 border-b">
           <IconSearch className="h-3.5 w-3.5 text-muted-foreground/50" />
-          <span className="text-xs text-muted-foreground/50">Type a command...</span>
+          <span className="text-xs text-muted-foreground/50">
+            {t("onboarding.commandPanel.typeCommand")}
+          </span>
         </div>
         {/* Sample commands */}
         <div className="py-1">
@@ -435,11 +450,11 @@ function StepCommandPanel() {
             const Icon = item.icon;
             return (
               <div
-                key={item.label}
+                key={item.labelKey}
                 className="flex items-center gap-3 px-3 py-1.5 text-sm first:bg-muted/50"
               >
                 <Icon className="h-3.5 w-3.5 text-muted-foreground" />
-                <span className="flex-1 text-xs">{item.label}</span>
+                <span className="flex-1 text-xs">{t(item.labelKey)}</span>
                 {item.trailing && (
                   <span className="text-xs text-muted-foreground">{item.trailing}</span>
                 )}
@@ -452,35 +467,25 @@ function StepCommandPanel() {
           <span className="inline-flex items-center gap-1">
             <Kbd>↑</Kbd>
             <Kbd>↓</Kbd>
-            <span className="text-[0.6rem]">Navigate</span>
+            <span className="text-[0.6rem]">{t("onboarding.commandPanel.navigate")}</span>
           </span>
           <span className="inline-flex items-center gap-1">
             <Kbd>↵</Kbd>
-            <span className="text-[0.6rem]">Select</span>
+            <span className="text-[0.6rem]">{t("onboarding.commandPanel.select")}</span>
           </span>
           <span className="inline-flex items-center gap-1">
             <Kbd>esc</Kbd>
-            <span className="text-[0.6rem]">Close</span>
+            <span className="text-[0.6rem]">{t("common.actions.close")}</span>
           </span>
         </div>
       </div>
 
       {/* Shortcut hint */}
       <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
-        <span>Press</span>
-        <span className="inline-flex items-center gap-0.5">
-          <Kbd>
-            <IconCommand className="size-3" />
-          </Kbd>
-          <Kbd>K</Kbd>
-        </span>
-        <span>to open it anytime</span>
+        <span>{t("onboarding.commandPanel.pressToOpen", { shortcut: "⌘K" })}</span>
       </div>
 
-      <p className="text-xs text-muted-foreground">
-        Navigate between pages, search tasks, trigger git operations, and manage panels — all
-        without leaving the keyboard. Context-aware commands appear based on the active page.
-      </p>
+      <p className="text-xs text-muted-foreground">{t("onboarding.commandPanel.description")}</p>
     </div>
   );
 }
@@ -492,6 +497,7 @@ function TemplateCard({
   template: WorkflowTemplate;
   isDefault?: boolean;
 }) {
+  const { t } = useTranslation();
   const steps = (template.default_steps ?? []).slice().sort((a, b) => a.position - b.position);
 
   return (
@@ -503,7 +509,7 @@ function TemplateCard({
         {isDefault && (
           <span className="flex items-center gap-1 text-xs text-green-600 dark:text-green-400">
             <IconCheck className="h-3.5 w-3.5" />
-            Default
+            {t("onboarding.workflows.default")}
           </span>
         )}
       </div>

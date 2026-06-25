@@ -25,6 +25,8 @@ var (
 const (
 	changesPanelLayoutFlat = "flat"
 	changesPanelLayoutTree = "tree"
+	uiLanguageEn           = "en"
+	uiLanguageZhCN         = "zh-CN"
 )
 
 type Service struct {
@@ -68,6 +70,7 @@ type UpdateUserSettingsRequest struct {
 	TerminalFontFamily          *string
 	TerminalFontSize            *int
 	ChangesPanelLayout          *string
+	UILanguage                  *string
 	SystemMetricsDisplay        *models.SystemMetricsDisplaySettings
 	VoiceMode                   *models.VoiceModeSettings
 }
@@ -204,6 +207,9 @@ func applyBasicSettings(settings *models.UserSettings, req *UpdateUserSettingsRe
 	if err := applyChangesPanelLayout(settings, req.ChangesPanelLayout); err != nil {
 		return err
 	}
+	if err := applyUILanguage(settings, req.UILanguage); err != nil {
+		return err
+	}
 	if req.SystemMetricsDisplay != nil {
 		settings.SystemMetricsDisplay = *req.SystemMetricsDisplay
 	}
@@ -241,6 +247,18 @@ func applyChangesPanelLayout(settings *models.UserSettings, value *string) error
 		return errors.New("changes_panel_layout must be 'flat' or 'tree'")
 	}
 	settings.ChangesPanelLayout = v
+	return nil
+}
+
+func applyUILanguage(settings *models.UserSettings, value *string) error {
+	if value == nil {
+		return nil
+	}
+	v := strings.TrimSpace(*value)
+	if v != uiLanguageEn && v != uiLanguageZhCN {
+		return errors.New("ui_language must be 'en' or 'zh-CN'")
+	}
+	settings.UILanguage = v
 	return nil
 }
 
@@ -524,6 +542,7 @@ func (s *Service) publishUserSettingsEvent(ctx context.Context, settings *models
 		"terminal_font_family":            settings.TerminalFontFamily,
 		"terminal_font_size":              settings.TerminalFontSize,
 		"changes_panel_layout":            settings.ChangesPanelLayout,
+		"ui_language":                     settings.UILanguage,
 		"system_metrics_display":          settings.SystemMetricsDisplay,
 		"voice_mode":                      settings.VoiceMode,
 		"updated_at":                      settings.UpdatedAt.Format(time.RFC3339),

@@ -16,6 +16,7 @@ import (
 	"github.com/kandev/kandev/internal/clarification"
 	"github.com/kandev/kandev/internal/common/constants"
 	"github.com/kandev/kandev/internal/common/logger"
+	designtools "github.com/kandev/kandev/internal/design/tools"
 	"github.com/kandev/kandev/internal/events"
 	"github.com/kandev/kandev/internal/events/bus"
 	"github.com/kandev/kandev/internal/orchestrator"
@@ -115,6 +116,9 @@ type Handlers struct {
 	// MCP tools introduced in office task handoffs phase 2.
 	handoffSvc *service.HandoffService
 
+	// Design agent tools (optional, set via SetDesignTools).
+	designTools *designtools.Executor
+
 	// Optional PR lister (set via SetTaskPRLister) used to enrich
 	// task-listing responses with associated pull requests.
 	taskPRLister TaskPRLister
@@ -149,6 +153,11 @@ func NewHandlers(
 		messageQueue:     messageQueue,
 		logger:           log.WithFields(zap.String("component", "mcp-handlers")),
 	}
+}
+
+// SetDesignTools wires design agent tool handlers (Phase 2 design workspace).
+func (h *Handlers) SetDesignTools(exec *designtools.Executor) {
+	h.designTools = exec
 }
 
 // SetConfigDeps sets the config-mode dependencies for agent-native configuration handlers.
@@ -223,6 +232,17 @@ func (h *Handlers) RegisterHandlers(d *ws.Dispatcher) {
 		d.RegisterFunc(ws.ActionMCPGetTaskDocument, h.handleGetTaskDocument)
 		d.RegisterFunc(ws.ActionMCPWriteTaskDocument, h.handleWriteTaskDocument)
 		count += 4
+	}
+	if h.designTools != nil {
+		d.RegisterFunc(ws.ActionMCPDesignReadFile, h.handleDesignReadFile)
+		d.RegisterFunc(ws.ActionMCPDesignWriteFile, h.handleDesignWriteFile)
+		d.RegisterFunc(ws.ActionMCPDesignListFiles, h.handleDesignListFiles)
+		d.RegisterFunc(ws.ActionMCPDesignRunCommand, h.handleDesignRunCommand)
+		d.RegisterFunc(ws.ActionMCPDesignDataSchema, h.handleDesignDataSchema)
+		d.RegisterFunc(ws.ActionMCPDesignDataQuery, h.handleDesignDataQuery)
+		d.RegisterFunc(ws.ActionMCPDesignDataMigrate, h.handleDesignDataMigrate)
+		d.RegisterFunc(ws.ActionMCPDesignExportPPT, h.handleDesignExportPPT)
+		count += 8
 	}
 	if h.taskSvc != nil {
 		d.RegisterFunc(ws.ActionMCPMoveTask, h.handleMoveTask)

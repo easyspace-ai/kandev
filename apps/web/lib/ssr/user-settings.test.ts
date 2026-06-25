@@ -3,6 +3,7 @@ import {
   buildCoreFields,
   mapUserSettingsResponse,
   parseChangesPanelLayout,
+  parseUiLanguage,
   parseVoiceMode,
 } from "./user-settings";
 import { workspaceId as toWorkspaceId } from "@/lib/types/ids";
@@ -207,6 +208,17 @@ describe("parseVoiceMode", () => {
       autoSend: false,
       whisperWebModel: "base",
     });
+  });
+});
+
+describe("parseUiLanguage", () => {
+  it("returns zh-CN when provided", () => {
+    expect(parseUiLanguage("zh-CN")).toBe("zh-CN");
+  });
+
+  it("defaults to en for unknown values", () => {
+    expect(parseUiLanguage("fr")).toBe("en");
+    expect(parseUiLanguage(undefined)).toBe("en");
   });
 });
 

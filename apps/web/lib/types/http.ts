@@ -172,6 +172,7 @@ export type Workspace = {
   default_agent_profile_id?: AgentProfileId | null;
   default_config_agent_profile_id?: AgentProfileId | null;
   office_workflow_id?: WorkflowId;
+  design_workflow_id?: WorkflowId;
   created_at: string;
   updated_at: string;
 };

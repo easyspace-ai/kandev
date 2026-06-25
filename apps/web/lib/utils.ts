@@ -1,5 +1,8 @@
 import { clsx, type ClassValue } from "clsx";
+import { format } from "date-fns";
+import { enUS, zhCN } from "date-fns/locale";
 import { twMerge } from "tailwind-merge";
+import i18n from "@/lib/i18n";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -162,6 +165,14 @@ export function selectPreferredBranch(branches: BranchSelectionCandidate[]): str
 
 export const DEFAULT_LOCAL_EXECUTOR_TYPE = "worktree";
 
+function getDateFnsLocale() {
+  return i18n.language === "zh-CN" ? zhCN : enUS;
+}
+
+function getDateLocaleTag() {
+  return i18n.language === "zh-CN" ? "zh-CN" : undefined;
+}
+
 /**
  * Format a date string as a human-readable relative time (e.g., "2m ago", "1h ago", "yesterday").
  * @param dateString - ISO date string
@@ -176,13 +187,13 @@ export function formatRelativeTime(dateString: string): string {
   const diffHour = Math.floor(diffMin / 60);
   const diffDay = Math.floor(diffHour / 24);
 
-  if (diffSec < 10) return "just now";
-  if (diffSec < 60) return `${diffSec}s ago`;
-  if (diffMin < 60) return `${diffMin}m ago`;
-  if (diffHour < 24) return `${diffHour}h ago`;
-  if (diffDay === 1) return "yesterday";
-  if (diffDay < 7) return `${diffDay}d ago`;
-  return date.toLocaleDateString();
+  if (diffSec < 10) return i18n.t("common.time.justNow");
+  if (diffSec < 60) return i18n.t("common.time.secondsAgo", { count: diffSec });
+  if (diffMin < 60) return i18n.t("common.time.minutesAgo", { count: diffMin });
+  if (diffHour < 24) return i18n.t("common.time.hoursAgo", { count: diffHour });
+  if (diffDay === 1) return i18n.t("common.time.yesterday");
+  if (diffDay < 7) return i18n.t("common.time.daysAgo", { count: diffDay });
+  return date.toLocaleDateString(getDateLocaleTag());
 }
 
 /**
@@ -197,16 +208,17 @@ export function formatPreciseTime(dateString: string): string {
   const diffSec = Math.floor(diffMs / 1000);
   const diffMin = Math.floor(diffSec / 60);
 
-  if (diffSec < 10) return "just now";
-  if (diffSec < 60) return `${diffSec}s ago`;
-  if (diffMin < 60) return `${diffMin}m ago`;
+  if (diffSec < 10) return i18n.t("common.time.justNow");
+  if (diffSec < 60) return i18n.t("common.time.secondsAgo", { count: diffSec });
+  if (diffMin < 60) return i18n.t("common.time.minutesAgo", { count: diffMin });
 
-  const time = date.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+  const locale = getDateFnsLocale();
+  const time = format(date, "HH:mm", { locale });
   const sameDay =
     date.getFullYear() === now.getFullYear() &&
     date.getMonth() === now.getMonth() &&
     date.getDate() === now.getDate();
-  if (sameDay) return `Today, ${time}`;
+  if (sameDay) return i18n.t("common.time.today", { time });
 
   const yesterday = new Date(now);
   yesterday.setDate(now.getDate() - 1);
@@ -214,14 +226,10 @@ export function formatPreciseTime(dateString: string): string {
     date.getFullYear() === yesterday.getFullYear() &&
     date.getMonth() === yesterday.getMonth() &&
     date.getDate() === yesterday.getDate();
-  if (isYesterday) return `Yesterday, ${time}`;
+  if (isYesterday) return i18n.t("common.time.yesterdayAt", { time });
 
   const sameYear = date.getFullYear() === now.getFullYear();
-  const dateLabel = date.toLocaleDateString(undefined, {
-    month: "short",
-    day: "numeric",
-    year: sameYear ? undefined : "numeric",
-  });
+  const dateLabel = format(date, sameYear ? "MMM d" : "MMM d, yyyy", { locale });
   return `${dateLabel}, ${time}`;
 }
 

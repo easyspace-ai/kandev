@@ -10,6 +10,7 @@ import (
 	"github.com/kandev/kandev/internal/common/config"
 	"github.com/kandev/kandev/internal/common/logger"
 	"github.com/kandev/kandev/internal/db"
+	"github.com/kandev/kandev/internal/design"
 	"github.com/kandev/kandev/internal/persistence"
 	"github.com/kandev/kandev/internal/secrets"
 	"github.com/kandev/kandev/internal/task/repository"
@@ -74,6 +75,12 @@ func provideRepositories(cfg *config.Config, log *logger.Logger, version string)
 	}
 	cleanups = append(cleanups, officeCleanup)
 
+	designRepo, designCleanup, err := design.Provide(writer, reader, log)
+	if err != nil {
+		return nil, nil, nil, fmt.Errorf("design repo: %w", err)
+	}
+	cleanups = append(cleanups, designCleanup)
+
 	terminalRepoImpl, err := terminalrepo.NewWithDB(writer, reader, log)
 	if err != nil {
 		return nil, nil, nil, fmt.Errorf("terminal repo: %w", err)
@@ -110,6 +117,7 @@ func provideRepositories(cfg *config.Config, log *logger.Logger, version string)
 		Workflow:      workflowRepo,
 		Secrets:       secretStore,
 		Office:        officeRepo,
+		Design:        designRepo,
 		Terminal:      terminalRepoImpl,
 		RuntimeFlags:  runtimeFlagsStore,
 	}

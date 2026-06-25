@@ -77,6 +77,7 @@ func (c *Controller) UpdateUserSettings(ctx context.Context, req dto.UpdateUserS
 		TerminalFontFamily:          req.TerminalFontFamily,
 		TerminalFontSize:            req.TerminalFontSize,
 		ChangesPanelLayout:          req.ChangesPanelLayout,
+		UILanguage:                  req.UILanguage,
 		SystemMetricsDisplay:        req.SystemMetricsDisplay,
 		VoiceMode:                   req.VoiceMode,
 	})

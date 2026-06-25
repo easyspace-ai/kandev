@@ -2,6 +2,7 @@
 
 import Link from "@/components/routing/app-link";
 import { usePathname } from "@/lib/routing/client-router";
+import { useTranslation } from "react-i18next";
 import {
   IconBrandGithub,
   IconBrandGitlab,
@@ -61,6 +62,7 @@ function IntegrationHeaderShortcuts({ links }: { links: ConfiguredIntegrationLin
 }
 
 export function IntegrationsSection({ collapsed }: IntegrationsSectionProps) {
+  const { t } = useTranslation();
   const pathname = usePathname();
   const links = useConfiguredIntegrationLinks();
 
@@ -69,7 +71,7 @@ export function IntegrationsSection({ collapsed }: IntegrationsSectionProps) {
   return (
     <AppSidebarSection
       id={APP_SIDEBAR_SECTION_IDS.integrations}
-      label="Integrations"
+      label={t("sidebar.sections.integrations")}
       collapsed={collapsed}
       icon={IconPlugConnected}
       headerAction={<IntegrationHeaderShortcuts links={links} />}

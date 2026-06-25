@@ -3,6 +3,7 @@
 import { useCallback, useState } from "react";
 import dynamic from "@/lib/routing/client-dynamic";
 import { useRouter } from "@/lib/routing/client-router";
+import { useTranslation } from "react-i18next";
 import { IconMessageCircle, IconSquarePlus, IconSubtask } from "@tabler/icons-react";
 import type { Icon as TablerIcon } from "@tabler/icons-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@kandev/ui/tooltip";
@@ -70,6 +71,7 @@ function RowActionButton({ icon: Icon, label, testId, onClick }: RowActionButton
  * used to provide.
  */
 export function AppSidebarNewTaskItem({ collapsed }: AppSidebarNewTaskItemProps) {
+  const { t } = useTranslation();
   const router = useRouter();
   const workspaceId = useAppStore((s) => s.workspaces.activeId);
   const workflowId = useAppStore((s) => s.kanban.workflowId);
@@ -124,7 +126,7 @@ export function AppSidebarNewTaskItem({ collapsed }: AppSidebarNewTaskItemProps)
       <div className="relative">
         <AppSidebarNavItem
           icon={IconSquarePlus}
-          label="New Task"
+          label={t("sidebar.nav.newTask")}
           onClick={() => setOpen(true)}
           collapsed={collapsed}
           disabled={!workspaceId}
@@ -135,14 +137,14 @@ export function AppSidebarNewTaskItem({ collapsed }: AppSidebarNewTaskItemProps)
           <div className="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center gap-1 sidebar-fade-in">
             <RowActionButton
               icon={IconMessageCircle}
-              label="Quick Chat"
+              label={t("sidebar.nav.quickChat")}
               testId="sidebar-quick-chat-shortcut"
               onClick={handleOpenQuickChat}
             />
             {canCreateSubtask && (
               <RowActionButton
                 icon={IconSubtask}
-                label="New subtask of current task"
+                label={t("sidebar.nav.newSubtask")}
                 testId="sidebar-new-subtask"
                 onClick={() => setSubtaskOpen(true)}
               />

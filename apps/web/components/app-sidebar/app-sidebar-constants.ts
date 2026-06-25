@@ -6,6 +6,7 @@ export const APP_SIDEBAR_SECTION_IDS = {
   projects: "projects",
   agents: "agents",
   integrations: "integrations",
+  design: "design",
   settings: "settings",
 } as const;
 

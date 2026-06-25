@@ -2,6 +2,7 @@
 
 import Link from "@/components/routing/app-link";
 import { useCallback, useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@kandev/ui/dialog";
 import { Button } from "@kandev/ui/button";
 import { IconAlertTriangle, IconStethoscope, IconCheck } from "@tabler/icons-react";
@@ -31,6 +32,7 @@ type AuthState =
   | { kind: "missing"; message: string; fixUrl: string; fixLabel: string };
 
 export function ImproveKandevDialog(props: ImproveKandevDialogProps) {
+  const { t } = useTranslation();
   const { open, onOpenChange, workspaceId, onSuccess } = props;
   const [mode, setMode] = useState<Mode>("intro");
   const [auth, setAuth] = useState<AuthState>({ kind: "checking" });
@@ -90,7 +92,7 @@ export function ImproveKandevDialog(props: ImproveKandevDialogProps) {
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <IconStethoscope className="h-5 w-5" />
-            Improve Kandev
+            {t("improveKandev.title")}
           </DialogTitle>
         </DialogHeader>
         <IntroBody
@@ -213,21 +215,22 @@ function GhAuthMissing({
   auth: Extract<AuthState, { kind: "missing" }>;
   onCancel: () => void;
 }) {
+  const { t } = useTranslation();
+
   return (
     <div className="space-y-4 py-2">
       <div className="flex items-start gap-3 rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
         <IconAlertTriangle className="h-4 w-4 shrink-0 text-amber-500" />
         <div>
-          <p className="font-medium text-foreground">GitHub CLI not authenticated</p>
+          <p className="font-medium text-foreground">{t("improveKandev.githubAuthMissing")}</p>
           <p className="mt-1 text-muted-foreground">
-            The final step of this workflow opens a pull request, which needs the <code>gh</code>{" "}
-            CLI to be authenticated. {auth.message}
+            {t("improveKandev.githubAuthMessage")} {auth.message}
           </p>
         </div>
       </div>
       <div className="flex justify-end gap-2">
         <Button variant="ghost" onClick={onCancel} className="cursor-pointer">
-          Cancel
+          {t("improveKandev.cancel")}
         </Button>
         <Button asChild className="cursor-pointer">
           <Link href={auth.fixUrl} onClick={onCancel}>
@@ -248,35 +251,31 @@ function IntroExplanation({
   onCancel: () => void;
   onProceed: () => void;
 }) {
+  const { t } = useTranslation();
+
   return (
     <div className="space-y-5 py-2">
       <p className="text-sm leading-relaxed text-muted-foreground">
-        Kandev is open source, and you can help make it better.
+        {t("improveKandev.description")}
       </p>
 
       <p className="text-sm leading-relaxed text-muted-foreground">
-        Describe a bug you hit or a feature you&apos;d like, and we&apos;ll create a task on your
-        own agent to implement it in the kandev codebase.
+        {t("improveKandev.description2")}
       </p>
 
       <p className="text-sm leading-relaxed text-muted-foreground">
-        When it&apos;s done, the agent opens a pull request to{" "}
-        <code className="font-mono text-xs">kdlbs/kandev</code> for the maintainers to review,
-        saving them time and shipping the improvement to everyone.
+        {t("improveKandev.description3", { repo: "kdlbs/kandev" })}
       </p>
 
       <ul className="space-y-2 text-sm text-muted-foreground">
-        <IntroBullet>Create a task describing your bug or feature request</IntroBullet>
-        <IntroBullet>Your agent implements it in the kandev repository, with tests</IntroBullet>
-        <IntroBullet>You verify and test the change in a second kandev instance</IntroBullet>
-        <IntroBullet>
-          The agent forks <code className="font-mono text-xs">kdlbs/kandev</code> to your GitHub
-          account and opens a PR from your fork, credited to you
-        </IntroBullet>
+        <IntroBullet>{t("improveKandev.steps.createTask")}</IntroBullet>
+        <IntroBullet>{t("improveKandev.steps.agentImplements")}</IntroBullet>
+        <IntroBullet>{t("improveKandev.steps.verify")}</IntroBullet>
+        <IntroBullet>{t("improveKandev.steps.pr", { repo: "kdlbs/kandev" })}</IntroBullet>
       </ul>
       <div className="flex justify-end gap-2">
         <Button variant="ghost" onClick={onCancel} className="cursor-pointer">
-          Cancel
+          {t("improveKandev.cancel")}
         </Button>
         <Button
           onClick={onProceed}
@@ -284,7 +283,7 @@ function IntroExplanation({
           className="cursor-pointer"
           data-testid="improve-kandev-proceed"
         >
-          Contribute
+          {t("improveKandev.contribute")}
         </Button>
       </div>
     </div>

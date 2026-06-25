@@ -17,19 +17,23 @@ import { Separator } from "@kandev/ui/separator";
 import { SettingsSection } from "@/components/settings/settings-section";
 import { KeyboardShortcutsCard } from "@/components/settings/keyboard-shortcuts-card";
 import { SystemMetricsSettingsCard } from "@/components/settings/system-metrics-settings-card";
-import { GENERAL_NAV_ITEMS } from "@/components/settings/general-nav";
+import { getGeneralNavItems } from "@/components/settings/general-nav";
 import { useAppStore, useAppStoreApi } from "@/components/state-provider";
 import { updateUserSettings } from "@/lib/api";
+import { syncI18nLanguage } from "@/lib/i18n";
 import type { Theme } from "@/lib/settings/types";
+import type { UiLanguage } from "@/lib/types/http-user-settings";
+import { useTranslation } from "react-i18next";
 
 function ThemeSettingsCard() {
+  const { t } = useTranslation();
   const { theme: currentTheme, setTheme } = useTheme();
   const themeValue = currentTheme ?? "system";
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">Color Theme</CardTitle>
+        <CardTitle className="text-base">{t("settings.general.appearance.theme.title")}</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="space-y-2">
@@ -38,9 +42,11 @@ function ThemeSettingsCard() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="system">System</SelectItem>
-              <SelectItem value="light">Light</SelectItem>
-              <SelectItem value="dark">Dark</SelectItem>
+              <SelectItem value="system">
+                {t("settings.general.appearance.theme.system")}
+              </SelectItem>
+              <SelectItem value="light">{t("settings.general.appearance.theme.light")}</SelectItem>
+              <SelectItem value="dark">{t("settings.general.appearance.theme.dark")}</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -49,7 +55,74 @@ function ThemeSettingsCard() {
   );
 }
 
+function LanguageSettingsCard() {
+  const { t } = useTranslation();
+  const userSettings = useAppStore((state) => state.userSettings);
+  const setUserSettings = useAppStore((state) => state.setUserSettings);
+  const storeApi = useAppStoreApi();
+  const [isSaving, setIsSaving] = useState(false);
+
+  const handleChange = async (value: UiLanguage) => {
+    if (isSaving || value === userSettings.uiLanguage) return;
+    setIsSaving(true);
+    const current = storeApi.getState().userSettings;
+    const previous = current.uiLanguage;
+    try {
+      setUserSettings({ ...current, uiLanguage: value });
+      syncI18nLanguage(value);
+      await updateUserSettings({
+        workspace_id: current.workspaceId || "",
+        repository_ids: current.repositoryIds || [],
+        ui_language: value,
+      });
+    } catch {
+      setUserSettings({ ...storeApi.getState().userSettings, uiLanguage: previous });
+      syncI18nLanguage(previous);
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-base">
+          {t("settings.general.appearance.language.title")}
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div className="space-y-2">
+          <Label htmlFor="ui-language">{t("settings.general.appearance.language.label")}</Label>
+          <Select
+            value={userSettings.uiLanguage}
+            onValueChange={(value) => void handleChange(value as UiLanguage)}
+            disabled={isSaving}
+          >
+            <SelectTrigger
+              id="ui-language"
+              data-testid="ui-language-select"
+              className="cursor-pointer"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="en">{t("settings.general.appearance.language.en")}</SelectItem>
+              <SelectItem value="zh-CN">
+                {t("settings.general.appearance.language.zhCN")}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+          <p className="text-xs text-muted-foreground">
+            {t("settings.general.appearance.language.description")}
+          </p>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
 function ChatSubmitKeyCard() {
+  const { t } = useTranslation();
   const userSettings = useAppStore((state) => state.userSettings);
   const setUserSettings = useAppStore((state) => state.setUserSettings);
   const [isSavingSubmitKey, setIsSavingSubmitKey] = useState(false);
@@ -75,11 +148,13 @@ function ChatSubmitKeyCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">Submit Shortcut</CardTitle>
+        <CardTitle className="text-base">{t("settings.general.submitShortcut.title")}</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="space-y-2">
-          <Label htmlFor="chat-submit-key">Message Submit Key</Label>
+          <Label htmlFor="chat-submit-key">
+            {t("settings.general.submitShortcut.chatSubmitKey")}
+          </Label>
           <Select
             value={userSettings.chatSubmitKey}
             onValueChange={(value) => handleChatSubmitKeyChange(value as "enter" | "cmd_enter")}
@@ -89,14 +164,16 @@ function ChatSubmitKeyCard() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="cmd_enter">Cmd/Ctrl+Enter to send</SelectItem>
-              <SelectItem value="enter">Enter to send</SelectItem>
+              <SelectItem value="cmd_enter">
+                {t("settings.general.submitShortcut.cmdEnter")}
+              </SelectItem>
+              <SelectItem value="enter">{t("settings.general.submitShortcut.enter")}</SelectItem>
             </SelectContent>
           </Select>
           <p className="text-xs text-muted-foreground">
             {userSettings.chatSubmitKey === "cmd_enter"
-              ? "Press Cmd/Ctrl+Enter to send messages. Press Enter for newlines."
-              : "Press Enter to send messages. Press Shift+Enter for newlines."}
+              ? t("settings.general.submitShortcut.cmdEnterHint")
+              : t("settings.general.submitShortcut.enterHint")}
           </p>
         </div>
       </CardContent>
@@ -105,6 +182,7 @@ function ChatSubmitKeyCard() {
 }
 
 function ChangesPanelLayoutCard() {
+  const { t } = useTranslation();
   const userSettings = useAppStore((state) => state.userSettings);
   const setUserSettings = useAppStore((state) => state.setUserSettings);
   const storeApi = useAppStoreApi();
@@ -132,11 +210,15 @@ function ChangesPanelLayoutCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">Changes Panel Layout</CardTitle>
+        <CardTitle className="text-base">
+          {t("settings.general.appearance.changesPanel.title")}
+        </CardTitle>
       </CardHeader>
       <CardContent>
         <div className="space-y-2">
-          <Label htmlFor="changes-panel-layout">File list view</Label>
+          <Label htmlFor="changes-panel-layout">
+            {t("settings.general.appearance.changesPanel.fileListLabel")}
+          </Label>
           <Select
             value={userSettings.changesPanelLayout}
             onValueChange={(v) => handleChange(v as "flat" | "tree")}
@@ -150,12 +232,16 @@ function ChangesPanelLayoutCard() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="flat">Flat list</SelectItem>
-              <SelectItem value="tree">Tree</SelectItem>
+              <SelectItem value="flat">
+                {t("settings.general.appearance.changesPanel.flat")}
+              </SelectItem>
+              <SelectItem value="tree">
+                {t("settings.general.appearance.changesPanel.tree")}
+              </SelectItem>
             </SelectContent>
           </Select>
           <p className="text-xs text-muted-foreground">
-            Display changed files as a flat list with full paths, or as a folder tree.
+            {t("settings.general.appearance.changesPanel.help")}
           </p>
         </div>
       </CardContent>
@@ -164,10 +250,13 @@ function ChangesPanelLayoutCard() {
 }
 
 export function GeneralSettings() {
+  const { t } = useTranslation();
+  const navItems = getGeneralNavItems(t);
+
   return (
     <div className="space-y-8">
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        {GENERAL_NAV_ITEMS.map(({ href, label, description, icon: Icon }) => (
+        {navItems.map(({ href, label, description, icon: Icon }) => (
           <Link key={href} href={href} className="cursor-pointer">
             <Card className="h-full transition-colors hover:bg-muted/40">
               <CardHeader className="pb-3">
@@ -188,22 +277,25 @@ export function GeneralSettings() {
 }
 
 export function AppearanceSettings() {
+  const { t } = useTranslation();
+
   return (
     <div className="space-y-8">
       <SettingsSection
         icon={<IconPalette className="h-5 w-5" />}
-        title="Appearance"
-        description="Customize how the application looks"
+        title={t("settings.general.appearance.title")}
+        description={t("settings.general.appearance.description")}
       >
         <ThemeSettingsCard />
+        <LanguageSettingsCard />
       </SettingsSection>
 
       <Separator />
 
       <SettingsSection
         icon={<IconGitBranch className="h-5 w-5" />}
-        title="Changes Panel"
-        description="Customize how changed files are displayed"
+        title={t("settings.general.appearance.changesPanel.sectionTitle")}
+        description={t("settings.general.appearance.changesPanel.sectionDescription")}
       >
         <ChangesPanelLayoutCard />
       </SettingsSection>
@@ -212,8 +304,8 @@ export function AppearanceSettings() {
 
       <SettingsSection
         icon={<IconActivity className="h-5 w-5" />}
-        title="Resource Metrics"
-        description="Configure backend and execution resource sampling"
+        title={t("settings.general.appearance.resourceMetrics.title")}
+        description={t("settings.general.appearance.resourceMetrics.sectionDescription")}
       >
         <SystemMetricsSettingsCard />
       </SettingsSection>
@@ -222,12 +314,13 @@ export function AppearanceSettings() {
 }
 
 export function KeyboardShortcutsSettings() {
+  const { t } = useTranslation();
   return (
     <div className="space-y-8">
       <SettingsSection
         icon={<IconKeyboard className="h-5 w-5" />}
-        title="Chat Input"
-        description="Configure chat input behavior"
+        title={t("settings.general.chatInput.title")}
+        description={t("settings.general.chatInput.description")}
       >
         <ChatSubmitKeyCard />
       </SettingsSection>
@@ -236,8 +329,8 @@ export function KeyboardShortcutsSettings() {
 
       <SettingsSection
         icon={<IconCommand className="h-5 w-5" />}
-        title="Keyboard Shortcuts"
-        description="Customize keyboard shortcuts for the command panel"
+        title={t("settings.general.keyboardShortcuts.title")}
+        description={t("settings.general.keyboardShortcuts.description")}
       >
         <KeyboardShortcutsCard />
       </SettingsSection>

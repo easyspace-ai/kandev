@@ -1,13 +1,23 @@
-import { redirect } from "@/lib/routing/server-navigation";
-import Link from "@/components/routing/app-link";
-import { listWorkspaces } from "@/lib/api";
+"use client";
 
-export default async function AutomationsTopLevelPage() {
-  const res = await listWorkspaces({ cache: "no-store" }).catch(() => ({ workspaces: [] }));
-  const workspaces = res.workspaces ?? [];
+import { useEffect, useRef } from "react";
+import Link from "@/components/routing/app-link";
+import { useAppStore } from "@/components/state-provider";
+import { useRouter } from "@/lib/routing/client-router";
+
+export default function AutomationsTopLevelPage() {
+  const router = useRouter();
+  const workspaces = useAppStore((s) => s.workspaces.items);
+  const redirected = useRef(false);
+
+  useEffect(() => {
+    if (workspaces.length !== 1 || redirected.current) return;
+    redirected.current = true;
+    router.replace(`/settings/workspace/${workspaces[0].id}/automations`);
+  }, [router, workspaces]);
 
   if (workspaces.length === 1) {
-    redirect(`/settings/workspace/${workspaces[0].id}/automations`);
+    return null;
   }
 
   if (workspaces.length === 0) {
@@ -41,11 +51,11 @@ export default async function AutomationsTopLevelPage() {
             className="rounded-md border p-3 text-sm hover:bg-muted/50 cursor-pointer"
           >
             <div className="font-medium">{ws.name}</div>
-            {ws.description && (
+            {ws.description ? (
               <div className="mt-1 line-clamp-2 text-xs text-muted-foreground">
                 {ws.description}
               </div>
-            )}
+            ) : null}
           </Link>
         ))}
       </div>

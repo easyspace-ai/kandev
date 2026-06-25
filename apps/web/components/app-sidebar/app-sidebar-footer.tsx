@@ -2,10 +2,12 @@
 
 import { useState } from "react";
 import { useRouter } from "@/lib/routing/client-router";
+import { useTranslation } from "react-i18next";
 import {
   IconBuildings,
   IconChartBar,
   IconLayoutKanban,
+  IconPalette,
   IconSettings,
   IconSparkles,
   IconStethoscope,
@@ -16,6 +18,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@kandev/ui/tooltip";
 import { ImproveKandevDialog } from "@/components/improve-kandev-dialog";
 import { ReleaseNotesDialog } from "@/components/release-notes/release-notes-dialog";
 import { useAppStore } from "@/components/state-provider";
+import { useInDesign } from "@/hooks/use-in-design";
 import { useFeature } from "@/hooks/domains/features/use-feature";
 import { useReleaseNotes } from "@/hooks/use-release-notes";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -23,12 +26,15 @@ import { linkToTask } from "@/lib/links";
 import { cn } from "@/lib/utils";
 import {
   isOfficeWorkspace,
+  rememberLastDesignWorkspace,
   rememberLastOfficeWorkspace,
   rememberLastKanbanWorkspace,
+  resolveLastDesignWorkspace,
   resolveLastOfficeWorkspace,
   resolveLastKanbanWorkspace,
   workspaceHomeHref,
 } from "./app-sidebar-workspace-navigation";
+import type { Workspace } from "@/lib/types/http";
 
 type AppSidebarFooterProps = {
   collapsed: boolean;
@@ -41,7 +47,6 @@ type FooterIconButtonProps = {
   onClick?: () => void;
   badge?: boolean;
   testId?: string;
-  /** Toggle state: rotates the icon a half-turn (spins back out when cleared). */
   active?: boolean;
 };
 
@@ -95,18 +100,116 @@ function FooterIconButton({
   );
 }
 
+function resolveOfficeSurfaceHref(
+  activeIsOffice: boolean,
+  targetOfficeWorkspace: Workspace | undefined,
+  targetKanbanWorkspace: Workspace | undefined,
+): string {
+  if (!activeIsOffice && !targetOfficeWorkspace) {
+    return "/office/setup?mode=new";
+  }
+  return workspaceHomeHref(
+    activeIsOffice ? (targetKanbanWorkspace ?? undefined) : (targetOfficeWorkspace ?? undefined),
+  );
+}
+
+function resolveDesignSurfaceHref(
+  inDesign: boolean,
+  targetKanbanWorkspace: Workspace | undefined,
+  targetDesignWorkspace: Workspace | undefined,
+): string {
+  if (inDesign) {
+    return workspaceHomeHref(targetKanbanWorkspace ?? undefined);
+  }
+  if (targetDesignWorkspace) {
+    return workspaceHomeHref(targetDesignWorkspace);
+  }
+  return "/design/setup?mode=new";
+}
+
+function OfficeSurfaceToggleButton({
+  activeIsOffice,
+  targetOfficeWorkspace,
+  targetKanbanWorkspace,
+  activeWorkspace,
+  collapsed,
+  onNavigate,
+}: {
+  activeIsOffice: boolean;
+  targetOfficeWorkspace: Workspace | undefined;
+  targetKanbanWorkspace: Workspace | undefined;
+  activeWorkspace: Workspace | undefined;
+  collapsed: boolean;
+  onNavigate: (href: string) => void;
+}) {
+  const { t } = useTranslation();
+
+  return (
+    <FooterIconButton
+      icon={activeIsOffice ? IconLayoutKanban : IconBuildings}
+      label={activeIsOffice ? t("sidebar.nav.kanban") : t("sidebar.nav.office")}
+      collapsed={collapsed}
+      onClick={() => {
+        if (!activeIsOffice) rememberLastKanbanWorkspace(activeWorkspace);
+        if (activeIsOffice) rememberLastOfficeWorkspace(activeWorkspace);
+        onNavigate(
+          resolveOfficeSurfaceHref(activeIsOffice, targetOfficeWorkspace, targetKanbanWorkspace),
+        );
+      }}
+      testId={activeIsOffice ? "sidebar-kanban-button" : "sidebar-office-button"}
+    />
+  );
+}
+
+function DesignSurfaceToggleButton({
+  inDesign,
+  targetKanbanWorkspace,
+  targetDesignWorkspace,
+  activeWorkspace,
+  collapsed,
+  onNavigate,
+}: {
+  inDesign: boolean;
+  targetKanbanWorkspace: Workspace | undefined;
+  targetDesignWorkspace: Workspace | undefined;
+  activeWorkspace: Workspace | undefined;
+  collapsed: boolean;
+  onNavigate: (href: string) => void;
+}) {
+  const { t } = useTranslation();
+
+  return (
+    <FooterIconButton
+      icon={inDesign ? IconLayoutKanban : IconPalette}
+      label={inDesign ? t("sidebar.nav.kanban") : "Design"}
+      collapsed={collapsed}
+      onClick={() => {
+        if (inDesign) rememberLastDesignWorkspace(activeWorkspace);
+        else rememberLastKanbanWorkspace(activeWorkspace);
+        onNavigate(
+          resolveDesignSurfaceHref(inDesign, targetKanbanWorkspace, targetDesignWorkspace),
+        );
+      }}
+      testId={inDesign ? "sidebar-kanban-from-design-button" : "sidebar-design-button"}
+    />
+  );
+}
+
 export function AppSidebarFooter({ collapsed }: AppSidebarFooterProps) {
+  const { t } = useTranslation();
   const router = useRouter();
   const workspaces = useAppStore((s) => s.workspaces);
   const workspaceId = workspaces.activeId;
   const activeWorkspace = workspaces.items.find((workspace) => workspace.id === workspaceId);
   const activeIsOffice = isOfficeWorkspace(activeWorkspace);
-  const targetWorkspace = activeIsOffice
-    ? resolveLastKanbanWorkspace(workspaces.items)
-    : resolveLastOfficeWorkspace(workspaces.items);
+  const targetOfficeWorkspace = resolveLastOfficeWorkspace(workspaces.items);
+  const targetKanbanWorkspace = resolveLastKanbanWorkspace(workspaces.items);
+  const targetDesignWorkspace = resolveLastDesignWorkspace(workspaces.items);
   const settingsMode = useAppStore((s) => s.appSidebar.settingsMode);
   const toggleSettingsMode = useAppStore((s) => s.toggleAppSidebarSettingsMode);
   const officeEnabled = useFeature("office");
+  const designEnabled = useFeature("design");
+  const inDesign = useInDesign();
   const releaseNotes = useReleaseNotes();
   const [improveOpen, setImproveOpen] = useState(false);
 
@@ -119,7 +222,7 @@ export function AppSidebarFooter({ collapsed }: AppSidebarFooterProps) {
     >
       <FooterIconButton
         icon={IconSettings}
-        label={settingsMode ? "Close settings" : "Settings"}
+        label={settingsMode ? t("sidebar.nav.closeSettings") : t("sidebar.nav.settings")}
         collapsed={collapsed}
         onClick={toggleSettingsMode}
         active={settingsMode}
@@ -127,14 +230,14 @@ export function AppSidebarFooter({ collapsed }: AppSidebarFooterProps) {
       />
       <FooterIconButton
         icon={IconChartBar}
-        label="Stats"
+        label={t("sidebar.nav.stats")}
         collapsed={collapsed}
         onClick={() => router.push("/stats")}
         testId="sidebar-stats-button"
       />
       <FooterIconButton
         icon={IconStethoscope}
-        label="Improve Kandev"
+        label={t("sidebar.nav.improveKandev")}
         collapsed={collapsed}
         onClick={() => setImproveOpen(true)}
         testId="sidebar-improve-kandev-button"
@@ -142,7 +245,7 @@ export function AppSidebarFooter({ collapsed }: AppSidebarFooterProps) {
       {releaseNotes.showTopbarButton && (
         <FooterIconButton
           icon={IconSparkles}
-          label="What's new"
+          label={t("sidebar.nav.whatsNew")}
           collapsed={collapsed}
           onClick={releaseNotes.openDialog}
           badge={releaseNotes.hasUnseen}
@@ -150,20 +253,23 @@ export function AppSidebarFooter({ collapsed }: AppSidebarFooterProps) {
         />
       )}
       {officeEnabled && (
-        <FooterIconButton
-          icon={activeIsOffice ? IconLayoutKanban : IconBuildings}
-          label={activeIsOffice ? "Kanban" : "Office"}
+        <OfficeSurfaceToggleButton
+          activeIsOffice={activeIsOffice}
+          targetOfficeWorkspace={targetOfficeWorkspace}
+          targetKanbanWorkspace={targetKanbanWorkspace}
+          activeWorkspace={activeWorkspace}
           collapsed={collapsed}
-          onClick={() => {
-            if (!activeIsOffice) rememberLastKanbanWorkspace(activeWorkspace);
-            if (activeIsOffice) rememberLastOfficeWorkspace(activeWorkspace);
-            const href =
-              !activeIsOffice && !targetWorkspace
-                ? "/office/setup?mode=new"
-                : workspaceHomeHref(targetWorkspace ?? undefined);
-            router.push(href);
-          }}
-          testId={activeIsOffice ? "sidebar-kanban-button" : "sidebar-office-button"}
+          onNavigate={(href) => router.push(href)}
+        />
+      )}
+      {designEnabled && (
+        <DesignSurfaceToggleButton
+          inDesign={inDesign}
+          targetKanbanWorkspace={targetKanbanWorkspace}
+          targetDesignWorkspace={targetDesignWorkspace}
+          activeWorkspace={activeWorkspace}
+          collapsed={collapsed}
+          onNavigate={(href) => router.push(href)}
         />
       )}
       <ThemeToggle />

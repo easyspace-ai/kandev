@@ -1,5 +1,6 @@
 import { IconBell, IconCommand, IconCode, IconPalette, IconTerminal2 } from "@tabler/icons-react";
 import type { Icon as TablerIcon } from "@tabler/icons-react";
+import type { TFunction } from "i18next";
 
 export type GeneralNavItem = {
   href: string;
@@ -8,35 +9,37 @@ export type GeneralNavItem = {
   icon: TablerIcon;
 };
 
-export const GENERAL_NAV_ITEMS: GeneralNavItem[] = [
-  {
-    href: "/settings/general/appearance",
-    label: "Appearance",
-    description: "Theme, metrics, and changes panel preferences",
-    icon: IconPalette,
-  },
-  {
-    href: "/settings/general/terminal",
-    label: "Terminal",
-    description: "Shell, terminal fonts, and link behavior",
-    icon: IconTerminal2,
-  },
-  {
-    href: "/settings/general/notifications",
-    label: "Notifications",
-    description: "Providers and notification events",
-    icon: IconBell,
-  },
-  {
-    href: "/settings/general/editors",
-    label: "Editors",
-    description: "Editor integrations and defaults",
-    icon: IconCode,
-  },
-  {
-    href: "/settings/general/keyboard-shortcuts",
-    label: "Keyboard Shortcuts",
-    description: "Chat input and command shortcuts",
-    icon: IconCommand,
-  },
-];
+export function getGeneralNavItems(t: TFunction): GeneralNavItem[] {
+  return [
+    {
+      href: "/settings/general/appearance",
+      label: t("settings.general.nav.appearance.label"),
+      description: t("settings.general.nav.appearance.description"),
+      icon: IconPalette,
+    },
+    {
+      href: "/settings/general/terminal",
+      label: t("settings.general.nav.terminal.label"),
+      description: t("settings.general.nav.terminal.description"),
+      icon: IconTerminal2,
+    },
+    {
+      href: "/settings/general/notifications",
+      label: t("settings.general.nav.notifications.label"),
+      description: t("settings.general.nav.notifications.description"),
+      icon: IconBell,
+    },
+    {
+      href: "/settings/general/editors",
+      label: t("settings.general.nav.editors.label"),
+      description: t("settings.general.nav.editors.description"),
+      icon: IconCode,
+    },
+    {
+      href: "/settings/general/keyboard-shortcuts",
+      label: t("settings.general.nav.keyboardShortcuts.label"),
+      description: t("settings.general.nav.keyboardShortcuts.description"),
+      icon: IconCommand,
+    },
+  ];
+}

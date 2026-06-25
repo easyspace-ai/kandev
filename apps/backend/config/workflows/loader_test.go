@@ -175,6 +175,7 @@ func TestLoadTemplates_ExpectedTemplateIDs(t *testing.T) {
 		"feature-dev":    false,
 		"improve-kandev": false,
 		"office-default": false,
+		"design-default": false,
 		"routine":        false,
 	}
 

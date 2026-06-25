@@ -12,6 +12,10 @@ type Workspace struct {
 	DefaultEnvironmentID        *string   `json:"default_environment_id,omitempty"`
 	DefaultAgentProfileID       *string   `json:"default_agent_profile_id,omitempty"`
 	DefaultConfigAgentProfileID *string   `json:"default_config_agent_profile_id,omitempty"`
+	TaskPrefix                  string    `json:"task_prefix,omitempty"`
+	TaskSequence                int       `json:"task_sequence,omitempty"`
+	OfficeWorkflowID            string    `json:"office_workflow_id,omitempty"`
+	DesignWorkflowID            string    `json:"design_workflow_id,omitempty"`
 	CreatedAt                   time.Time `json:"created_at"`
 	UpdatedAt                   time.Time `json:"updated_at"`
 }

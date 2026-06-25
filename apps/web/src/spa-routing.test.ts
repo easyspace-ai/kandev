@@ -1,12 +1,16 @@
 import { describe, expect, it } from "vitest";
 
 import { officeRouteKey, resolveOfficeHomeSetupRedirect } from "./office-routes";
+import { designRouteKey, resolveDesignHomeSetupRedirect } from "./design-routes";
 import { getInitialPageProps } from "./spa-routing";
 import { resolveSpaRoute } from "./spa-routes";
 import { settingsRouteKey } from "./settings-routes";
 
 const OFFICE_HOME_PATH = "/office";
 const OFFICE_SETUP_PATH = "/office/setup";
+const DESIGN_HOME_PATH = "/design";
+const DESIGN_SETUP_PATH = "/design/setup";
+const TEST_WORKSPACE_TIMESTAMP = "2026-01-01T00:00:00Z";
 
 describe("getInitialPageProps", () => {
   it("hydrates task detail URLs into the existing kanban page client", () => {
@@ -107,6 +111,14 @@ describe("resolveSpaRoute", () => {
       kind: "office",
       pathname: OFFICE_SETUP_PATH,
     });
+    expect(resolveSpaRoute("/design/projects/project-1", new URLSearchParams())).toEqual({
+      kind: "design",
+      pathname: "/design/projects/project-1",
+    });
+    expect(resolveSpaRoute(DESIGN_SETUP_PATH, new URLSearchParams("mode=new"))).toEqual({
+      kind: "design",
+      pathname: DESIGN_SETUP_PATH,
+    });
   });
 });
 
@@ -153,12 +165,40 @@ describe("officeRouteKey", () => {
           name: "Workspace",
           owner_id: "user-1",
           office_workflow_id: "workflow-1",
-          created_at: "2026-01-01T00:00:00Z",
-          updated_at: "2026-01-01T00:00:00Z",
+          created_at: TEST_WORKSPACE_TIMESTAMP,
+          updated_at: TEST_WORKSPACE_TIMESTAMP,
         },
       ]),
     ).toBeNull();
     expect(resolveOfficeHomeSetupRedirect(OFFICE_SETUP_PATH, true, true, [])).toBeNull();
     expect(resolveOfficeHomeSetupRedirect(OFFICE_HOME_PATH, false, true, [])).toBeNull();
+  });
+});
+
+describe("designRouteKey", () => {
+  it("normalizes dynamic design detail paths", () => {
+    expect(designRouteKey("/design/projects/project-1/")).toBe("/design/projects/project-1");
+    expect(designRouteKey(`${DESIGN_SETUP_PATH}/`)).toBe(DESIGN_SETUP_PATH);
+  });
+
+  it("resolves the design home setup redirect after bootstrap", () => {
+    expect(resolveDesignHomeSetupRedirect(DESIGN_HOME_PATH, true, false, [])).toBe(
+      DESIGN_SETUP_PATH,
+    );
+    expect(resolveDesignHomeSetupRedirect(DESIGN_HOME_PATH, true, true, [])).toBe(
+      `${DESIGN_SETUP_PATH}?mode=new`,
+    );
+    expect(
+      resolveDesignHomeSetupRedirect(DESIGN_HOME_PATH, true, true, [
+        {
+          id: "workspace-1",
+          name: "Workspace",
+          owner_id: "user-1",
+          design_workflow_id: "workflow-1",
+          created_at: TEST_WORKSPACE_TIMESTAMP,
+          updated_at: TEST_WORKSPACE_TIMESTAMP,
+        },
+      ]),
+    ).toBeNull();
   });
 });

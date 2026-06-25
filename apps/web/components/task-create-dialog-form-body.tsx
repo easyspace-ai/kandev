@@ -2,6 +2,7 @@
 
 import { memo, useCallback, useState } from "react";
 import Link from "@/components/routing/app-link";
+import { useTranslation } from "react-i18next";
 import type { AgentProfileOption } from "@/lib/state/slices";
 import type { WorkflowSnapshotData } from "@/lib/state/slices/kanban/types";
 import { WorkflowSelectorRow } from "@/components/workflow-selector-row";
@@ -77,7 +78,8 @@ function NoCompatibleAgentState({
   executorProfileName: string | null;
   executorProfileId: string;
 }) {
-  const target = executorProfileName ? `“${executorProfileName}”` : "this executor";
+  const { t } = useTranslation();
+  const target = executorProfileName ? `"${executorProfileName}"` : "this executor";
   const href = executorProfileId
     ? `/settings/executors/${executorProfileId}`
     : "/settings/executors";
@@ -86,9 +88,9 @@ function NoCompatibleAgentState({
       className="flex h-auto min-h-7 items-center justify-between gap-3 rounded-sm border border-input px-3 py-1.5 text-xs text-muted-foreground"
       data-testid="agent-profile-empty-state"
     >
-      <span>No compatible agent profiles for {target}.</span>
+      <span>{t("task.create.noCompatibleAgent", { target })}</span>
       <Link href={href} className="shrink-0 cursor-pointer text-primary hover:underline">
-        Configure credentials
+        {t("task.create.configureCredentials")}
       </Link>
     </div>
   );
@@ -107,15 +109,17 @@ function AgentColumn({
   executorProfileName,
   executorProfileId,
 }: AgentColumnProps) {
+  const { t } = useTranslation();
+
   if (agentProfiles.length === 0 && !agentProfilesLoading) {
     return (
       <div
         className="flex h-7 items-center justify-center gap-2 rounded-sm border border-input px-3 text-xs text-muted-foreground"
         data-testid="agent-profile-empty-state"
       >
-        <span>No agents found.</span>
+        <span>{t("task.create.noAgents")}</span>
         <Link href="/settings/agents" className="cursor-pointer text-primary hover:underline">
-          Add agent
+          {t("task.create.addAgent")}
         </Link>
       </div>
     );
@@ -128,7 +132,9 @@ function AgentColumn({
       />
     );
   }
-  const placeholder = agentProfilesLoading ? "Loading agents..." : "Select agent";
+  const placeholder = agentProfilesLoading
+    ? t("task.create.loadingAgents")
+    : t("task.create.selectAgent");
   return (
     <>
       <AgentSelectorComponent
@@ -139,7 +145,9 @@ function AgentColumn({
         disabled={agentProfilesLoading || isCreatingSession || workflowAgentLocked}
       />
       {workflowAgentLocked && (
-        <p className="text-[11px] text-muted-foreground mt-1">Agent set by workflow</p>
+        <p className="text-[11px] text-muted-foreground mt-1">
+          {t("task.create.agentSetByWorkflow")}
+        </p>
       )}
     </>
   );
@@ -148,6 +156,8 @@ function AgentColumn({
 export const CreateEditSelectors = memo(function CreateEditSelectors(
   props: CreateEditSelectorsProps,
 ) {
+  const { t } = useTranslation();
+
   if (props.isTaskStarted) return null;
   const {
     executorProfileOptions,
@@ -170,7 +180,9 @@ export const CreateEditSelectors = memo(function CreateEditSelectors(
           options={executorProfileOptions}
           value={executorProfileId}
           onValueChange={onExecutorProfileChange}
-          placeholder={executorsLoading ? "Loading profiles..." : "Select profile"}
+          placeholder={
+            executorsLoading ? t("task.create.loadingProfiles") : t("task.create.selectProfile")
+          }
           disabled={executorsLoading}
         />
       </div>
@@ -223,20 +235,28 @@ export const SessionSelectors = memo(function SessionSelectors({
   AgentSelectorComponent,
   ExecutorProfileSelectorComponent,
 }: SessionSelectorsProps) {
+  const { t } = useTranslation();
+
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
       <AgentSelectorComponent
         options={agentProfileOptions}
         value={agentProfileId}
         onValueChange={onAgentProfileChange}
-        placeholder={agentProfilesLoading ? "Loading agent profiles..." : "Select agent profile"}
+        placeholder={
+          agentProfilesLoading
+            ? t("task.create.loadingAgentProfiles")
+            : t("task.create.selectAgentProfile")
+        }
         disabled={agentProfilesLoading || isCreatingSession}
       />
       <ExecutorProfileSelectorComponent
         options={executorProfileOptions}
         value={executorProfileId}
         onValueChange={onExecutorProfileChange}
-        placeholder={executorsLoading ? "Loading profiles..." : "Select profile"}
+        placeholder={
+          executorsLoading ? t("task.create.loadingProfiles") : t("task.create.selectProfile")
+        }
         disabled={executorsLoading || isCreatingSession}
       />
     </div>

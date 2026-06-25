@@ -6,6 +6,7 @@
 
 export type FeatureFlags = {
   office: boolean;
+  design: boolean;
 };
 
 export type FeatureName = keyof FeatureFlags;

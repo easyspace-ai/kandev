@@ -550,6 +550,8 @@ func (e *Executor) buildResumeRequest(ctx context.Context, task *v1.Task, sessio
 	// Activate config-mode MCP tools when config_mode is set in session metadata.
 	if isConfigModeSession(session) {
 		req.McpMode = McpModeConfig
+	} else if designMode := e.resolveDesignMcpMode(ctx, task); designMode != "" {
+		req.McpMode = designMode
 	}
 
 	existingRunning := e.applyRunningRecordToResumeRequest(ctx, req, task, session, startAgent)

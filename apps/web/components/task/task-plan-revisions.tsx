@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useCallback, useEffect, useMemo, useRef, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { IconHistory, IconUser, IconRestore, IconLoader2 } from "@tabler/icons-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@kandev/ui/popover";
 import { Button } from "@kandev/ui/button";
@@ -128,6 +129,7 @@ function RevisionsPopover({
   agentName: string | null;
   confirmTargetSetter: (rev: TaskPlanRevision | null) => void;
 }) {
+  const { t } = useTranslation();
   const hasRevisions = revisions.length > 0;
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
@@ -138,7 +140,7 @@ function RevisionsPopover({
           className="h-7 w-7 cursor-pointer"
           disabled={disabled || !hasRevisions}
           data-testid="plan-rewind-button"
-          title="View plan history"
+          title={t("task.viewPlanHistory")}
         >
           <IconHistory className="h-4 w-4" />
         </Button>
@@ -151,7 +153,7 @@ function RevisionsPopover({
         data-testid="plan-revisions-popover"
       >
         <div className="flex items-center justify-between px-3 py-2 border-b">
-          <span className="text-sm font-medium">Plan history</span>
+          <span className="text-sm font-medium">{t("task.planHistory")}</span>
           {isLoading && <IconLoader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />}
         </div>
         {/* Plain overflow-y-auto is more reliable than ScrollArea inside a Popover
@@ -206,6 +208,7 @@ function RevisionsDialogStack({
   toggleCompareSelection,
   closePopover,
 }: DialogStackProps) {
+  const { t } = useTranslation();
   const isPreviewCurrent = previewRevision !== null && previewRevision.id === headRevision?.id;
   const previousRevision = useMemo(() => {
     if (!previewRevision) return null;
@@ -219,21 +222,18 @@ function RevisionsDialogStack({
       try {
         const result = await onRevert(revision.id);
         if (result) {
-          toast.success(`Plan restored to v${revision.revision_number}`);
+          toast.success(t("task.plan.restoredSuccess", { version: revision.revision_number }));
           closePopover();
           setPreviewRevision(null);
           setDiffOpen(false);
         } else {
-          // `revertTo` (the hook impl) swallows errors and returns null, so
-          // we surface the failure here too — without this branch the dialog
-          // closes silently on failure and the user has no feedback.
-          toast.error("Failed to restore plan");
+          toast.error(t("task.plan.restoreFailed"));
         }
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Failed to restore plan");
+        toast.error(err instanceof Error ? err.message : t("task.plan.restoreFailed"));
       }
     },
-    [onRevert, setPreviewRevision, setDiffOpen, closePopover],
+    [onRevert, setPreviewRevision, setDiffOpen, closePopover, t],
   );
 
   const seedComparePair = useCallback(
@@ -336,10 +336,11 @@ function RevisionList({
   onRevertClick: (rev: TaskPlanRevision) => void;
   onRowClick: (rev: TaskPlanRevision) => void;
 }) {
+  const { t } = useTranslation();
   if (revisions.length === 0 && !isLoading) {
     return (
       <div className="px-3 py-6 text-xs text-muted-foreground text-center">
-        No revisions yet. Edits will appear here.
+        {t("task.plan.noRevisions")}
       </div>
     );
   }
@@ -399,6 +400,7 @@ function RevisionRow({
   onRevertClick: (rev: TaskPlanRevision) => void;
   onRowClick: (rev: TaskPlanRevision) => void;
 }) {
+  const { t } = useTranslation();
   // Force re-render every 30s so the precise timestamp ("5m ago", "Today,
   // 14:32", …) refreshes as the revision ages — `formatPreciseTime` derives
   // from `revision.updated_at` on every render.
@@ -434,7 +436,7 @@ function RevisionRow({
               className="h-4 text-[10px] px-1.5"
               data-testid="plan-revision-current-badge"
             >
-              current
+              {t("task.plan.current")}
             </Badge>
           )}
         </div>
@@ -447,7 +449,7 @@ function RevisionRow({
             data-testid="plan-revision-revert-marker"
           >
             <IconRestore className="h-3 w-3" />
-            restored from earlier version
+            {t("task.plan.restoredFrom")}
           </div>
         )}
       </button>
@@ -463,7 +465,7 @@ function RevisionRow({
           data-testid="plan-revision-revert-button"
         >
           <IconRestore className="h-3.5 w-3.5" />
-          Restore
+          {t("task.plan.restore")}
         </Button>
       )}
     </li>
@@ -481,6 +483,7 @@ function RevertConfirmDialog({
   onCancel: () => void;
   onConfirm: () => void | Promise<void>;
 }): ReactNode {
+  const { t } = useTranslation();
   const open = target !== null;
   return (
     <Dialog
@@ -491,10 +494,11 @@ function RevertConfirmDialog({
     >
       <DialogContent data-testid="plan-revert-confirm-dialog">
         <DialogHeader>
-          <DialogTitle>Restore to version {target?.revision_number}?</DialogTitle>
+          <DialogTitle>
+            {t("task.plan.restoreConfirmTitle", { version: target?.revision_number })}
+          </DialogTitle>
           <DialogDescription>
-            This creates a new version with v{target?.revision_number}&#39;s content. Nothing is
-            lost; the current version stays in history.
+            {t("task.plan.restoreConfirmDesc", { version: target?.revision_number })}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
@@ -505,7 +509,7 @@ function RevertConfirmDialog({
             className="cursor-pointer"
             data-testid="plan-revert-confirm-cancel"
           >
-            Cancel
+            {t("common.cancel")}
           </Button>
           <Button
             onClick={onConfirm}
@@ -513,7 +517,7 @@ function RevertConfirmDialog({
             className="cursor-pointer"
             data-testid="plan-revert-confirm-ok"
           >
-            {isSaving ? "Restoring..." : "Restore"}
+            {isSaving ? t("task.plan.restoring") : t("task.plan.restore")}
           </Button>
         </DialogFooter>
       </DialogContent>

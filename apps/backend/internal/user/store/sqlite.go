@@ -172,6 +172,7 @@ func (r *sqliteRepository) UpsertUserSettings(ctx context.Context, settings *mod
 		"terminal_font_family":            settings.TerminalFontFamily,
 		"terminal_font_size":              settings.TerminalFontSize,
 		"changes_panel_layout":            settings.ChangesPanelLayout,
+		"ui_language":                     settings.UILanguage,
 		"system_metrics_display":          settings.SystemMetricsDisplay,
 		"voice_mode":                      settings.VoiceMode,
 	})
@@ -271,6 +272,7 @@ func scanUserSettings(scanner interface{ Scan(dest ...any) error }, userID strin
 		settings.KeyboardShortcuts = map[string]interface{}{}
 		settings.TerminalLinkBehavior = "new_tab"
 		settings.ChangesPanelLayout = "tree"
+		settings.UILanguage = "en"
 		settings.SidebarViews = []models.SidebarView{}
 		settings.SidebarTaskPrefs = normalizeSidebarTaskPrefs(models.SidebarTaskPrefs{})
 		settings.VoiceMode = defaultVoiceModeSettings()
@@ -310,6 +312,7 @@ func scanUserSettings(scanner interface{ Scan(dest ...any) error }, userID strin
 		TerminalFontFamily          string                              `json:"terminal_font_family"`
 		TerminalFontSize            int                                 `json:"terminal_font_size"`
 		ChangesPanelLayout          string                              `json:"changes_panel_layout"`
+		UILanguage                  string                              `json:"ui_language"`
 		SystemMetricsDisplay        models.SystemMetricsDisplaySettings `json:"system_metrics_display"`
 		VoiceMode                   *storedVoiceMode                    `json:"voice_mode"`
 	}
@@ -386,6 +389,11 @@ func scanUserSettings(scanner interface{ Scan(dest ...any) error }, userID strin
 		settings.ChangesPanelLayout = "flat"
 	} else {
 		settings.ChangesPanelLayout = "tree"
+	}
+	if payload.UILanguage == "zh-CN" {
+		settings.UILanguage = "zh-CN"
+	} else {
+		settings.UILanguage = "en"
 	}
 	return settings, nil
 }

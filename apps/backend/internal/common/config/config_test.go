@@ -156,6 +156,7 @@ func TestFeatures_DefaultOff(t *testing.T) {
 	// DetectEnvironment returns prod, so FeatureFlagDefaults uses the
 	// prod value ("false") rather than the dev value ("true").
 	t.Setenv("KANDEV_FEATURES_OFFICE", "")
+	t.Setenv("KANDEV_FEATURES_DESIGN", "")
 	t.Setenv("KANDEV_DEBUG_DEV_MODE", "")
 	t.Setenv("KANDEV_DEBUG_PPROF_ENABLED", "")
 	t.Setenv("KANDEV_E2E_MOCK", "")
@@ -167,6 +168,9 @@ func TestFeatures_DefaultOff(t *testing.T) {
 	}
 	if cfg.Features.Office {
 		t.Errorf("Features.Office = true, want false (production default must be off)")
+	}
+	if cfg.Features.Design {
+		t.Errorf("Features.Design = true, want false (production default must be off)")
 	}
 }
 
@@ -187,6 +191,19 @@ func TestFeatures_OfficeEnabledByEnv(t *testing.T) {
 	}
 }
 
+func TestFeatures_DesignEnabledByEnv(t *testing.T) {
+	t.Setenv("KANDEV_FEATURES_DESIGN", "true")
+
+	dir := t.TempDir()
+	cfg, err := LoadWithPath(dir)
+	if err != nil {
+		t.Fatalf("LoadWithPath: %v", err)
+	}
+	if !cfg.Features.Design {
+		t.Errorf("Features.Design = false, want true (KANDEV_FEATURES_DESIGN=true must flip the flag)")
+	}
+}
+
 // TestFeaturesConfig_JSONShape pins the wire format of GET /api/v1/features.
 // The handler in helpers.go serializes FeaturesConfig directly so new
 // fields flow through without an extra edit; this test guarantees the
@@ -194,13 +211,13 @@ func TestFeatures_OfficeEnabledByEnv(t *testing.T) {
 // without a tag) would surface as a capitalized JSON key and break the
 // frontend's case-sensitive read in apps/web/app/actions/features.ts.
 func TestFeaturesConfig_JSONShape(t *testing.T) {
-	cfg := FeaturesConfig{Office: true}
+	cfg := FeaturesConfig{Office: true, Design: true}
 	raw, err := json.Marshal(cfg)
 	if err != nil {
 		t.Fatalf("json.Marshal: %v", err)
 	}
 	got := string(raw)
-	want := `{"office":true}`
+	want := `{"office":true,"design":true}`
 	if got != want {
 		t.Errorf("FeaturesConfig JSON = %s; want %s — missing or wrong `json:` struct tag", got, want)
 	}

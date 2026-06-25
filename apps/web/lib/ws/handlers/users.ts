@@ -5,6 +5,7 @@ import type { WsHandlers } from "@/lib/ws/handlers/types";
 import {
   parseChangesPanelLayout,
   parseSystemMetricsDisplay,
+  parseUiLanguage,
   parseVoiceMode,
 } from "@/lib/ssr/user-settings";
 import { fromApiSidebarDraft, fromApiSidebarView } from "@/lib/state/slices/ui/sidebar-view-wire";
@@ -33,6 +34,7 @@ function buildUserSettingsState(state: AppState, payload: UserSettingsUpdatedPay
     defaultUtilityAgentId: payload.default_utility_agent_id || null,
     keyboardShortcuts: payload.keyboard_shortcuts ?? {},
     changesPanelLayout: parseChangesPanelLayout(payload.changes_panel_layout),
+    uiLanguage: parseUiLanguage(payload.ui_language),
     systemMetricsDisplay: parseSystemMetricsDisplay(payload.system_metrics_display),
     voiceMode: parseVoiceMode(payload.voice_mode),
     loaded: true,

@@ -1,0 +1,51 @@
+# Design workspace built-in workflow: Plan → Build → Preview Review → Publish
+id: design-default
+name: Design Default
+description: >-
+  Four-step design workflow for website projects. Tasks flow Plan → Build
+  → Preview Review → Publish with agent-driven file edits and preview.
+
+steps:
+  - id: plan
+    name: Plan
+    position: 0
+    color: bg-neutral-400
+    stage_type: custom
+    allow_manual_move: true
+    show_in_command_panel: true
+    events:
+      on_enter:
+        - type: enable_plan_mode
+
+  - id: build
+    name: Build
+    position: 1
+    color: bg-blue-500
+    stage_type: work
+    is_start_step: true
+    show_in_command_panel: true
+    allow_manual_move: true
+    events:
+      on_enter:
+        - type: auto_start_agent
+
+  - id: review
+    name: Preview Review
+    position: 2
+    color: bg-yellow-500
+    stage_type: review
+    show_in_command_panel: true
+    allow_manual_move: true
+    events:
+      on_turn_complete:
+        - type: move_to_step
+          config:
+            step_id: publish
+
+  - id: publish
+    name: Publish
+    position: 3
+    color: bg-green-500
+    stage_type: custom
+    allow_manual_move: true
+    show_in_command_panel: true

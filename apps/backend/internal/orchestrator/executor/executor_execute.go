@@ -676,6 +676,8 @@ func (e *Executor) buildLaunchAgentRequest(ctx context.Context, task *v1.Task, s
 	// Activate config-mode MCP tools when config_mode is set in session metadata.
 	if isConfigModeSession(session) {
 		req.McpMode = McpModeConfig
+	} else if designMode := e.resolveDesignMcpMode(ctx, task); designMode != "" {
+		req.McpMode = designMode
 	}
 
 	if len(metadata) > 0 {

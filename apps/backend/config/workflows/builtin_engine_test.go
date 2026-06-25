@@ -88,6 +88,56 @@ func TestOfficeDefault_TriggersCompileThroughEngine(t *testing.T) {
 	}
 }
 
+// TestDesignDefault_TriggersCompileThroughEngine verifies the embedded
+// design-default template compiles and exposes the Phase 4 workflow chain.
+func TestDesignDefault_TriggersCompileThroughEngine(t *testing.T) {
+	tmpl := loadTemplateForTest(t, "design-default")
+
+	plan := findStep(tmpl.Steps, "Plan")
+	if plan == nil {
+		t.Fatal("Plan step not present in template")
+	}
+	planSpec := engine.CompileStep(stepFromDefinition(*plan))
+	if len(planSpec.Events[engine.TriggerOnEnter]) != 1 {
+		t.Fatalf("Plan.on_enter compiled to %d actions, want 1", len(planSpec.Events[engine.TriggerOnEnter]))
+	}
+	if planSpec.Events[engine.TriggerOnEnter][0].Kind != engine.ActionEnablePlanMode {
+		t.Errorf("Plan.on_enter[0].Kind = %q, want enable_plan_mode", planSpec.Events[engine.TriggerOnEnter][0].Kind)
+	}
+
+	build := findStep(tmpl.Steps, "Build")
+	if build == nil || !build.IsStartStep {
+		t.Fatal("Build step must exist and be the start step")
+	}
+	buildSpec := engine.CompileStep(stepFromDefinition(*build))
+	if len(buildSpec.Events[engine.TriggerOnEnter]) != 1 {
+		t.Fatalf("Build.on_enter compiled to %d actions, want 1", len(buildSpec.Events[engine.TriggerOnEnter]))
+	}
+	if buildSpec.Events[engine.TriggerOnEnter][0].Kind != engine.ActionAutoStartAgent {
+		t.Errorf("Build.on_enter[0].Kind = %q, want auto_start_agent", buildSpec.Events[engine.TriggerOnEnter][0].Kind)
+	}
+	buildComplete := buildSpec.Events[engine.TriggerOnTurnComplete]
+	if len(buildComplete) != 1 || buildComplete[0].MoveToStep == nil {
+		t.Fatalf("Build.on_turn_complete = %+v, want single move_to_step", buildComplete)
+	}
+	if buildComplete[0].MoveToStep.StepID != "review" {
+		t.Errorf("Build.on_turn_complete step_id = %q, want review", buildComplete[0].MoveToStep.StepID)
+	}
+
+	review := findStep(tmpl.Steps, "Preview Review")
+	if review == nil {
+		t.Fatal("Preview Review step not present in template")
+	}
+	reviewSpec := engine.CompileStep(stepFromDefinition(*review))
+	reviewComplete := reviewSpec.Events[engine.TriggerOnTurnComplete]
+	if len(reviewComplete) != 1 || reviewComplete[0].MoveToStep == nil {
+		t.Fatalf("Preview Review.on_turn_complete = %+v, want single move_to_step", reviewComplete)
+	}
+	if reviewComplete[0].MoveToStep.StepID != "publish" {
+		t.Errorf("Preview Review.on_turn_complete step_id = %q, want publish", reviewComplete[0].MoveToStep.StepID)
+	}
+}
+
 func loadTemplateForTest(t *testing.T, id string) *wfmodels.WorkflowTemplate {
 	t.Helper()
 	templates, err := LoadTemplates()

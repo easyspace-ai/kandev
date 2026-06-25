@@ -31,6 +31,14 @@ The office umbrella covers kandev's autonomous-agent product surface: workspaces
 | [automations-settings](office/automations-settings.md) | draft |
 | [testing](office/testing.md) | shipped |
 
+## design/ — design workspace
+
+Third workspace kind for website (and future PPT) projects: agent-driven editing, live preview, SQLite data panels, and Kandev task/session integration.
+
+| Spec | Status |
+|---|---|
+| [integration](design/integration/spec.md) | building |
+
 ## tasks/ — task & workflow model
 
 Kandev's task model: documents, execution stages, labels, blocker escalation, subtask checklists, subtree controls, and the unification with the workflow engine.

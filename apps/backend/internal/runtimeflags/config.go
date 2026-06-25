@@ -13,7 +13,8 @@ func OptionsFromConfig(cfg *config.Config) Options {
 		DefaultValues: ValuesFromConfig(cfg),
 		RuntimeValues: ValuesFromConfig(cfg),
 		EnvValues: map[string]bool{
-			"KANDEV_FEATURES_OFFICE":      isTruthy(os.Getenv("KANDEV_FEATURES_OFFICE")),
+			envFeaturesOffice:             isTruthy(os.Getenv(envFeaturesOffice)),
+			envFeaturesDesign:             isTruthy(os.Getenv(envFeaturesDesign)),
 			"KANDEV_DEBUG_DEV_MODE":       isTruthy(os.Getenv("KANDEV_DEBUG_DEV_MODE")),
 			"KANDEV_DEBUG_PPROF_ENABLED":  isTruthy(os.Getenv("KANDEV_DEBUG_PPROF_ENABLED")),
 			"KANDEV_DEBUG_AGENT_MESSAGES": isTruthy(os.Getenv("KANDEV_DEBUG_AGENT_MESSAGES")),
@@ -28,17 +29,20 @@ func OptionsFromConfig(cfg *config.Config) Options {
 func ValuesFromConfig(cfg *config.Config) map[string]bool {
 	debugEnabled := cfg.Debug.DevMode || cfg.Debug.PprofEnabled
 	return map[string]bool{
-		"features.office": cfg.Features.Office,
-		"debug.devMode":   debugEnabled,
+		flagKeyFeaturesOffice: cfg.Features.Office,
+		flagKeyFeaturesDesign: cfg.Features.Design,
+		flagKeyDebugDevMode:   debugEnabled,
 	}
 }
 
 func ApplyStatesToConfig(cfg *config.Config, states []RuntimeFlagState) {
 	for _, state := range states {
 		switch state.Key {
-		case "features.office":
+		case flagKeyFeaturesOffice:
 			cfg.Features.Office = state.EffectiveValue
-		case "debug.devMode":
+		case flagKeyFeaturesDesign:
+			cfg.Features.Design = state.EffectiveValue
+		case flagKeyDebugDevMode:
 			cfg.Debug.DevMode = state.EffectiveValue
 			cfg.Debug.PprofEnabled = state.EffectiveValue
 			if state.EffectiveValue {

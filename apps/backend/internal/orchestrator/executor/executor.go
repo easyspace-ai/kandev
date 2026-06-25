@@ -360,6 +360,10 @@ const McpModeConfig = "config"
 // docs/specs/office-agent-cli/spec.md.
 const McpModeOffice = "office"
 
+// McpModeDesign exposes design workspace tools (file ops, data, build) for
+// tasks on the workspace design workflow.
+const McpModeDesign = "design"
+
 // LaunchOptions contains optional parameters for LaunchPreparedSession.
 type LaunchOptions struct {
 	AgentProfileID string
@@ -367,7 +371,7 @@ type LaunchOptions struct {
 	Prompt         string
 	WorkflowStepID string
 	StartAgent     bool
-	McpMode        string // MCP tool mode: empty task default, McpModeConfig, or McpModeOffice
+	McpMode        string // MCP tool mode: empty task default, McpModeConfig, McpModeOffice, or McpModeDesign
 	Attachments    []v1.MessageAttachment
 	Env            map[string]string
 	// RouteOverride carries a provider-routing override resolved by the

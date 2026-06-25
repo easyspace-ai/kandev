@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Checkbox } from "@kandev/ui/checkbox";
 import { Card, CardContent, CardHeader, CardTitle } from "@kandev/ui/card";
 import { Input } from "@kandev/ui/input";
@@ -14,12 +15,12 @@ import {
 } from "@/lib/api";
 import type { SystemMetricId, SystemMetricsGlobalSettings } from "@/lib/types/system";
 
-const METRIC_OPTIONS: Array<{ id: SystemMetricId; label: string }> = [
-  { id: "cpu_percent", label: "CPU %" },
-  { id: "memory_percent", label: "Memory %" },
-  { id: "disk_percent", label: "Disk %" },
-  { id: "cpu_temp", label: "CPU temp" },
-  { id: "io_load", label: "Load avg" },
+const METRIC_IDS: SystemMetricId[] = [
+  "cpu_percent",
+  "memory_percent",
+  "disk_percent",
+  "cpu_temp",
+  "io_load",
 ];
 
 const DEFAULT_METRICS_SETTINGS: SystemMetricsGlobalSettings = {
@@ -30,6 +31,7 @@ const DEFAULT_METRICS_SETTINGS: SystemMetricsGlobalSettings = {
 };
 
 export function SystemMetricsSettingsCard() {
+  const { t } = useTranslation();
   const storeApi = useAppStoreApi();
   const userSettings = useAppStore((state) => state.userSettings);
   const setUserSettings = useAppStore((state) => state.setUserSettings);
@@ -90,12 +92,13 @@ export function SystemMetricsSettingsCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">Resource Metrics</CardTitle>
+        <CardTitle className="text-base">
+          {t("settings.general.appearance.resourceMetrics.cardTitle")}
+        </CardTitle>
       </CardHeader>
       <CardContent className="space-y-5">
         <p className="max-w-3xl text-sm text-muted-foreground">
-          Useful when Kandev is self-hosted on a remote server and you want a lightweight view of
-          the machine resources from the kanban or task topbar.
+          {t("settings.general.appearance.resourceMetrics.intro")}
         </p>
         <MetricsDisplayToggle
           checked={userSettings.systemMetricsDisplay.showInTopbar}
@@ -127,12 +130,16 @@ function MetricsDisplayToggle({
   checked: boolean;
   onCheckedChange: (checked: boolean) => void;
 }) {
+  const { t } = useTranslation();
+
   return (
     <div className="flex items-center justify-between gap-4">
       <div className="space-y-1">
-        <Label htmlFor="show-system-metrics">Show in desktop topbars</Label>
+        <Label htmlFor="show-system-metrics">
+          {t("settings.general.appearance.resourceMetrics.showInTopbar")}
+        </Label>
         <p className="text-xs text-muted-foreground">
-          Collection starts only while at least one desktop or tablet client displays metrics.
+          {t("settings.general.appearance.resourceMetrics.showInTopbarHelp")}
         </p>
       </div>
       <Switch id="show-system-metrics" checked={checked} onCheckedChange={onCheckedChange} />
@@ -153,11 +160,15 @@ function MetricsSamplerControls({
   onChangeSettings: (settings: SystemMetricsGlobalSettings) => void;
   onDraftSettings: (settings: SystemMetricsGlobalSettings) => void;
 }) {
+  const { t } = useTranslation();
+
   return (
     <div className="grid gap-4 md:grid-cols-[1fr_180px_180px]">
       <MetricCheckboxes settings={settings} isSaving={isSaving} onToggleMetric={onToggleMetric} />
       <div className="space-y-2">
-        <Label htmlFor="metrics-interval">Frequency (seconds)</Label>
+        <Label htmlFor="metrics-interval">
+          {t("settings.general.appearance.resourceMetrics.frequency")}
+        </Label>
         <Input
           id="metrics-interval"
           type="number"
@@ -171,7 +182,9 @@ function MetricsSamplerControls({
         />
       </div>
       <div className="space-y-2">
-        <Label htmlFor="metrics-disk-path">Disk path</Label>
+        <Label htmlFor="metrics-disk-path">
+          {t("settings.general.appearance.resourceMetrics.diskPath")}
+        </Label>
         <Input
           id="metrics-disk-path"
           value={settings.backend_disk_path}
@@ -195,18 +208,20 @@ function MetricCheckboxes({
   isSaving: boolean;
   onToggleMetric: (metric: SystemMetricId, checked: boolean) => void;
 }) {
+  const { t } = useTranslation();
+
   return (
     <div className="space-y-2">
-      <Label>Metrics</Label>
+      <Label>{t("settings.general.appearance.resourceMetrics.metrics")}</Label>
       <div className="grid gap-2 sm:grid-cols-2">
-        {METRIC_OPTIONS.map((metric) => (
-          <label key={metric.id} className="flex items-center gap-2 text-sm">
+        {METRIC_IDS.map((metricId) => (
+          <label key={metricId} className="flex items-center gap-2 text-sm">
             <Checkbox
-              checked={settings.metrics.includes(metric.id)}
+              checked={settings.metrics.includes(metricId)}
               disabled={isSaving}
-              onCheckedChange={(checked) => onToggleMetric(metric.id, checked === true)}
+              onCheckedChange={(checked) => onToggleMetric(metricId, checked === true)}
             />
-            <span>{metric.label}</span>
+            <span>{t(`settings.general.appearance.resourceMetrics.metricLabels.${metricId}`)}</span>
           </label>
         ))}
       </div>
@@ -223,12 +238,16 @@ function ExecutionMetricsToggle({
   disabled: boolean;
   onCheckedChange: (checked: boolean) => void;
 }) {
+  const { t } = useTranslation();
+
   return (
     <div className="flex items-center justify-between gap-4">
       <div className="space-y-1">
-        <Label htmlFor="collect-execution-metrics">Collect execution environment metrics</Label>
+        <Label htmlFor="collect-execution-metrics">
+          {t("settings.general.appearance.resourceMetrics.collectExecution")}
+        </Label>
         <p className="text-xs text-muted-foreground">
-          Adds agentctl values for Docker, SSH, Sprites, and remote executors.
+          {t("settings.general.appearance.resourceMetrics.collectExecutionHelp")}
         </p>
       </div>
       <Switch

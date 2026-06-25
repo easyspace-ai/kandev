@@ -49,6 +49,7 @@ type UserSettingsDTO struct {
 	TerminalFontFamily          string                              `json:"terminal_font_family"`
 	TerminalFontSize            int                                 `json:"terminal_font_size"`
 	ChangesPanelLayout          string                              `json:"changes_panel_layout"`
+	UILanguage                  string                              `json:"ui_language"`
 	SystemMetricsDisplay        models.SystemMetricsDisplaySettings `json:"system_metrics_display"`
 	VoiceMode                   models.VoiceModeSettings            `json:"voice_mode"`
 	UpdatedAt                   string                              `json:"updated_at"`
@@ -103,6 +104,7 @@ type UpdateUserSettingsRequest struct {
 	TerminalFontFamily          *string                              `json:"terminal_font_family,omitempty"`
 	TerminalFontSize            *int                                 `json:"terminal_font_size,omitempty"`
 	ChangesPanelLayout          *string                              `json:"changes_panel_layout,omitempty"`
+	UILanguage                  *string                              `json:"ui_language,omitempty"`
 	SystemMetricsDisplay        *models.SystemMetricsDisplaySettings `json:"system_metrics_display,omitempty"`
 	VoiceMode                   *models.VoiceModeSettings            `json:"voice_mode,omitempty"`
 }
@@ -213,6 +215,7 @@ func FromUserSettings(settings *models.UserSettings) UserSettingsDTO {
 		TerminalFontFamily:          settings.TerminalFontFamily,
 		TerminalFontSize:            settings.TerminalFontSize,
 		ChangesPanelLayout:          settings.ChangesPanelLayout,
+		UILanguage:                  settings.UILanguage,
 		SystemMetricsDisplay:        settings.SystemMetricsDisplay,
 		VoiceMode:                   settings.VoiceMode,
 		UpdatedAt:                   settings.UpdatedAt.Format(time.RFC3339),

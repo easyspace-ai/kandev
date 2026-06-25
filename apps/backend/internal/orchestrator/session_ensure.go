@@ -80,6 +80,10 @@ func (s *Service) EnsureSession(ctx context.Context, taskID string, opts ...Ensu
 	}
 
 	agentProfileID, step := s.resolveTaskAgentProfile(ctx, task)
+	agentProfileID, executorID := s.fillSessionDefaultsFromWorkspace(ctx, task.WorkspaceID, agentProfileID, "")
+	if agentProfileID != "" || executorID != "" {
+		s.backfillTaskLaunchMetadata(ctx, taskID, agentProfileID, executorID)
+	}
 	autoStart := stepAllowsAutoStart(step)
 
 	intent := IntentPrepare
@@ -93,6 +97,7 @@ func (s *Service) EnsureSession(ctx context.Context, taskID string, opts ...Ensu
 		TaskID:          taskID,
 		Intent:          intent,
 		AgentProfileID:  agentProfileID,
+		ExecutorID:      executorID,
 		WorkflowStepID:  task.WorkflowStepID,
 		LaunchWorkspace: true,
 		AutoStart:       intent == IntentStart,

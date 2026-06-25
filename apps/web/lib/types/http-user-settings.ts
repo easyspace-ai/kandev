@@ -1,6 +1,8 @@
 import type { WorkspaceId } from "./ids";
 import type { VoiceModeSettings } from "./http-voice";
 
+export type UiLanguage = "en" | "zh-CN";
+
 export type SavedLayout = {
   id: string;
   name: string;
@@ -73,6 +75,7 @@ export type UserSettings = {
   terminal_font_family?: string;
   terminal_font_size?: number;
   changes_panel_layout?: "flat" | "tree";
+  ui_language?: UiLanguage;
   system_metrics_display?: { show_in_topbar?: boolean };
   voice_mode?: VoiceModeSettings;
   updated_at: string;
@@ -116,6 +119,7 @@ export type UserSettingsUpdatePayload = {
   terminal_font_family?: string;
   terminal_font_size?: number;
   changes_panel_layout?: "flat" | "tree";
+  ui_language?: UiLanguage;
   system_metrics_display?: { show_in_topbar?: boolean };
   voice_mode?: VoiceModeSettings;
 };

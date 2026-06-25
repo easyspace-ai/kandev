@@ -20,6 +20,7 @@ import { computeRowIndent, resolveRowDepth } from "@/lib/sidebar/row-indent";
 import { isDebugUI } from "@/lib/config";
 import { useTaskColor } from "@/hooks/use-task-color";
 import { TASK_COLOR_BAR_CLASS, type TaskColor } from "@/lib/task-colors";
+import { useTranslation } from "react-i18next";
 import type { TaskState, TaskSessionState } from "@/lib/types/http";
 import { shouldUseQuestionTaskIcon, shouldUsePermissionTaskIcon } from "@/lib/ui/state-icons";
 import type { SessionPollMode } from "@/lib/state/slices/session-runtime/types";
@@ -284,6 +285,7 @@ function TaskItemContent({
   issueInfo?: { url: string; number: number };
   agentErrorMessage?: string | null;
 }) {
+  const { t } = useTranslation();
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-0.5">
       <span className="flex items-center gap-1 min-w-0 text-[13px] font-medium text-foreground leading-tight">
@@ -308,7 +310,7 @@ function TaskItemContent({
         )}
         {isArchived && (
           <span className="rounded px-1 py-px text-[10px] bg-amber-500/15 text-amber-500">
-            Archived
+            {t("task.archived")}
           </span>
         )}
       </span>
@@ -323,13 +325,14 @@ function TaskItemContent({
 }
 
 function TaskAgentErrorIcon({ message }: { message: string }) {
+  const { t } = useTranslation();
   return (
     <Tooltip>
       <TooltipTrigger asChild>
         <span
           data-testid="task-agent-error-icon"
           className="inline-flex shrink-0 cursor-help text-destructive"
-          aria-label="Task has an agent error"
+          aria-label={t("task.hasError")}
         >
           <IconAlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
         </span>
@@ -486,12 +489,13 @@ function SubtaskToggle({
   collapsed: boolean;
   onToggle: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <button
       type="button"
       data-testid="sidebar-subtask-toggle"
       data-task-id={taskId}
-      aria-label={collapsed ? "Expand subtasks" : "Collapse subtasks"}
+      aria-label={collapsed ? t("task.expandSubtasks") : t("task.collapseSubtasks")}
       aria-expanded={!collapsed}
       onClick={(e) => {
         e.stopPropagation();
@@ -507,6 +511,7 @@ function SubtaskToggle({
 }
 
 function TaskMenuButton({ visible }: { visible: boolean }) {
+  const { t } = useTranslation();
   return (
     <div
       className={cn(
@@ -534,7 +539,7 @@ function TaskMenuButton({ visible }: { visible: boolean }) {
             }),
           );
         }}
-        aria-label="Task actions"
+        aria-label={t("task.taskActions")}
       >
         <IconDots className="h-4 w-4" />
       </button>

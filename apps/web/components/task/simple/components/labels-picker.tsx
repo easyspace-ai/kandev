@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { IconPlus, IconX } from "@tabler/icons-react";
 import { Button } from "@kandev/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@kandev/ui/popover";
@@ -56,6 +57,7 @@ function LabelChips({
 }
 
 export function LabelsPicker({ task }: LabelsPickerProps) {
+  const { t } = useTranslation();
   const workspaceId = useAppStore((s) => s.workspaces.activeId);
   const [open, setOpen] = useState(false);
   const [newLabel, setNewLabel] = useState("");
@@ -69,7 +71,7 @@ export function LabelsPicker({ task }: LabelsPickerProps) {
     const name = newLabel.trim();
     if (!name || !workspaceId) return;
     if (labels.some((l) => l.name === name)) {
-      toast.error("Label already exists");
+      toast.error(t("picker.labelAlreadyExists"));
       return;
     }
     const next = [...labels, { name, color: newColor }];
@@ -104,7 +106,7 @@ export function LabelsPicker({ task }: LabelsPickerProps) {
           className="flex flex-wrap items-center justify-end gap-1 ml-auto cursor-pointer rounded px-2 py-1 hover:bg-accent/50 min-h-[28px]"
         >
           {labels.length === 0 ? (
-            <span className="text-muted-foreground text-xs">+ Add labels</span>
+            <span className="text-muted-foreground text-xs">+ {t("picker.addLabels")}</span>
           ) : (
             <LabelChips labels={labels} onRemove={handleRemove} />
           )}
@@ -113,7 +115,7 @@ export function LabelsPicker({ task }: LabelsPickerProps) {
       <PopoverContent align="end" className="w-64 p-3 space-y-2" portal={false}>
         <div className="flex flex-wrap gap-1">
           {labels.length === 0 ? (
-            <span className="text-xs text-muted-foreground">No labels yet</span>
+            <span className="text-xs text-muted-foreground">{t("picker.noLabels")}</span>
           ) : (
             <LabelChips labels={labels} onRemove={handleRemove} />
           )}
@@ -122,7 +124,7 @@ export function LabelsPicker({ task }: LabelsPickerProps) {
           <input
             ref={inputRef}
             className="flex-1 px-1.5 py-0.5 text-xs border border-border rounded bg-background"
-            placeholder="label name"
+            placeholder={t("picker.labelName")}
             value={newLabel}
             onChange={(e) => setNewLabel(e.target.value)}
             onKeyDown={(e) => {
@@ -139,14 +141,14 @@ export function LabelsPicker({ task }: LabelsPickerProps) {
             className="h-6 w-6 cursor-pointer rounded border-0 bg-transparent p-0"
             value={newColor}
             onChange={(e) => setNewColor(e.target.value)}
-            aria-label="Label color"
+            aria-label={t("picker.labelName")}
           />
           <Button
             variant="ghost"
             size="icon"
             className="h-6 w-6 cursor-pointer"
             onClick={() => void handleAdd()}
-            aria-label="Add label"
+            aria-label={t("picker.addLabels")}
           >
             <IconPlus className="h-3 w-3" />
           </Button>

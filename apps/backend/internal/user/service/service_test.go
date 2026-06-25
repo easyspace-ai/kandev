@@ -196,6 +196,38 @@ func TestApplyChangesPanelLayout(t *testing.T) {
 	})
 }
 
+func TestApplyUILanguage(t *testing.T) {
+	t.Run("nil leaves settings unchanged", func(t *testing.T) {
+		settings := &models.UserSettings{UILanguage: "en"}
+		req := &UpdateUserSettingsRequest{}
+		if err := applyBasicSettings(settings, req); err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if settings.UILanguage != "en" {
+			t.Fatalf("expected UILanguage=en, got %s", settings.UILanguage)
+		}
+	})
+
+	t.Run("sets zh-CN when provided", func(t *testing.T) {
+		settings := &models.UserSettings{}
+		req := &UpdateUserSettingsRequest{UILanguage: ptr("zh-CN")}
+		if err := applyBasicSettings(settings, req); err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if settings.UILanguage != "zh-CN" {
+			t.Fatalf("expected UILanguage=zh-CN, got %s", settings.UILanguage)
+		}
+	})
+
+	t.Run("rejects invalid value", func(t *testing.T) {
+		settings := &models.UserSettings{}
+		req := &UpdateUserSettingsRequest{UILanguage: ptr("fr")}
+		if err := applyBasicSettings(settings, req); err == nil {
+			t.Fatal("expected error for invalid language, got nil")
+		}
+	})
+}
+
 func TestApplyBasicSettings_TerminalFontSize(t *testing.T) {
 	t.Run("nil leaves settings unchanged", func(t *testing.T) {
 		settings := &models.UserSettings{TerminalFontSize: 14}

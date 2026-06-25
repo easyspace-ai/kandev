@@ -1,0 +1,550 @@
+{
+  "common": {
+    "time": {
+      "justNow": "刚刚",
+      "secondsAgo": "{{count}} 秒前",
+      "minutesAgo": "{{count}} 分钟前",
+      "hoursAgo": "{{count}} 小时前",
+      "yesterday": "昨天",
+      "daysAgo": "{{count}} 天前",
+      "today": "今天，{{time}}",
+      "yesterdayAt": "昨天，{{time}}"
+    },
+    "actions": {
+      "save": "保存",
+      "saving": "保存中...",
+      "cancel": "取消",
+      "delete": "删除",
+      "deleting": "删除中...",
+      "create": "创建",
+      "creating": "创建中...",
+      "update": "更新",
+      "updating": "更新中...",
+      "edit": "编辑",
+      "close": "关闭",
+      "confirm": "确认",
+      "submit": "提交",
+      "submitting": "提交中...",
+      "back": "返回",
+      "next": "下一步",
+      "skip": "跳过",
+      "done": "完成",
+      "copy": "复制",
+      "copied": "已复制",
+      "refresh": "刷新",
+      "refreshing": "刷新中...",
+      "search": "搜索",
+      "filter": "筛选",
+      "sort": "排序",
+      "show": "显示",
+      "hide": "隐藏",
+      "enable": "启用",
+      "disable": "禁用",
+      "import": "导入",
+      "export": "导出",
+      "add": "添加",
+      "remove": "移除",
+      "reset": "重置",
+      "retry": "重试",
+      "undo": "撤销",
+      "redo": "重做",
+      "start": "开始",
+      "stop": "停止",
+      "pause": "暂停",
+      "resume": "恢复",
+      "restart": "重启",
+      "getStarted": "开始使用",
+      "learnMore": "了解更多",
+      "openFullPage": "打开完整页面",
+      "moreOptions": "更多选项"
+    },
+    "status": {
+      "loading": "加载中...",
+      "error": "错误",
+      "warning": "警告",
+      "success": "成功",
+      "info": "信息",
+      "none": "无",
+      "all": "全部",
+      "yes": "是",
+      "no": "否",
+      "ok": "确定",
+      "enabled": "已启用",
+      "disabled": "已禁用",
+      "paused": "已暂停"
+    },
+    "navigation": {
+      "home": "首页",
+      "inbox": "收件箱",
+      "settings": "设置",
+      "tasks": "任务",
+      "projects": "项目",
+      "agents": "智能体",
+      "integrations": "集成",
+      "work": "工作",
+      "office": "办公"
+    }
+  },
+  "sidebar": {
+    "sections": {
+      "tasks": "任务",
+      "projects": "项目",
+      "agents": "智能体",
+      "integrations": "集成",
+      "work": "工作",
+      "office": "办公"
+    },
+    "nav": {
+      "home": "首页",
+      "inbox": "收件箱",
+      "quickChat": "快速对话",
+      "newTask": "新建任务",
+      "newSubtask": "新建当前任务的子任务",
+      "settings": "设置",
+      "closeSettings": "关闭设置",
+      "stats": "统计",
+      "improveKandev": "改进 Kandev",
+      "whatsNew": "新功能",
+      "kanban": "看板"
+    },
+    "empty": {
+      "noProjects": "暂无项目",
+      "noAgents": "暂无智能体"
+    },
+    "agent": {
+      "topology": "智能体拓扑",
+      "addAgent": "添加智能体",
+      "errors": "{{count}} 个错误",
+      "errors_plural": "{{count}} 个错误"
+    },
+    "project": {
+      "addProject": "添加项目"
+    }
+  },
+  "settings": {
+    "sidebar": {
+      "general": "通用"
+    },
+    "nav": {
+      "general": {
+        "label": "通用",
+        "description": "主题、语言、指标与变更面板偏好"
+      },
+      "terminal": {
+        "label": "终端",
+        "description": "Shell、终端字体与链接行为"
+      },
+      "notifications": {
+        "label": "通知",
+        "description": "通知提供方与事件"
+      },
+      "editors": {
+        "label": "编辑器",
+        "description": "编辑器集成与默认设置"
+      },
+      "keyboardShortcuts": {
+        "label": "键盘快捷键",
+        "description": "聊天输入与命令快捷键"
+      },
+      "workspaces": {
+        "label": "工作区",
+        "description": "工作区设置与仓库"
+      },
+      "integrations": {
+        "label": "集成",
+        "description": "已连接的服务与集成"
+      },
+      "agents": {
+        "label": "智能体",
+        "description": "智能体配置文件与设置"
+      },
+      "executors": {
+        "label": "执行器",
+        "description": "执行环境与配置"
+      },
+      "system": {
+        "label": "系统",
+        "description": "系统设置与诊断"
+      },
+      "automations": {
+        "label": "自动化",
+        "description": "工作流自动化与触发器"
+      },
+      "prompts": {
+        "label": "提示词",
+        "description": "自定义提示词模板"
+      },
+      "voiceMode": {
+        "label": "语音模式",
+        "description": "语音输入与输出设置"
+      },
+      "utilityAgents": {
+        "label": "实用工具智能体",
+        "description": "实用工具智能体配置"
+      },
+      "secrets": {
+        "label": "密钥",
+        "description": "管理 API 密钥与密钥"
+      },
+      "externalMcp": {
+        "label": "外部 MCP",
+        "description": "外部 MCP 服务器配置"
+      }
+    },
+    "general": {
+      "title": "通用",
+      "description": "自定义应用外观",
+      "nav": {
+        "appearance": {
+          "label": "外观",
+          "description": "主题、语言、指标与变更面板偏好"
+        },
+        "terminal": {
+          "label": "终端",
+          "description": "Shell、终端字体与链接行为"
+        },
+        "notifications": {
+          "label": "通知",
+          "description": "通知提供方与事件"
+        },
+        "editors": {
+          "label": "编辑器",
+          "description": "编辑器集成与默认设置"
+        },
+        "keyboardShortcuts": {
+          "label": "键盘快捷键",
+          "description": "聊天输入与命令快捷键"
+        }
+      },
+      "appearance": {
+        "title": "外观",
+        "description": "自定义应用外观",
+        "theme": {
+          "title": "颜色主题",
+          "system": "跟随系统",
+          "light": "浅色",
+          "dark": "深色"
+        },
+        "language": {
+          "title": "语言",
+          "label": "显示语言",
+          "description": "选择设置和共享 UI 标签使用的语言。",
+          "en": "English",
+          "zhCN": "简体中文"
+        },
+        "changesPanel": {
+          "title": "变更面板",
+          "sectionTitle": "变更面板",
+          "sectionDescription": "自定义变更文件的显示方式",
+          "fileListLabel": "文件列表视图",
+          "flat": "平铺列表",
+          "tree": "树形结构",
+          "help": "以带完整路径的平铺列表或文件夹树显示变更文件。"
+        },
+        "resourceMetrics": {
+          "title": "资源指标",
+          "sectionDescription": "配置后端与执行环境的资源采样",
+          "cardTitle": "资源指标",
+          "intro": "当 Kandev 自托管在远程服务器上时，可在看板或任务顶栏轻量查看机器资源。",
+          "showInTopbar": "在桌面顶栏显示",
+          "showInTopbarHelp": "仅当至少一个桌面或平板客户端显示指标时才开始采集。",
+          "metrics": "指标",
+          "frequency": "频率（秒）",
+          "diskPath": "磁盘路径",
+          "collectExecution": "采集执行环境指标",
+          "collectExecutionHelp": "添加 Docker、SSH、Sprites 和远程执行器的 agentctl 数值。",
+          "metricLabels": {
+            "cpu_percent": "CPU %",
+            "memory_percent": "内存 %",
+            "disk_percent": "磁盘 %",
+            "cpu_temp": "CPU 温度",
+            "io_load": "平均负载"
+          }
+        }
+      },
+      "submitShortcut": {
+        "title": "发送快捷键",
+        "chatSubmitKey": "消息发送键",
+        "cmdEnter": "Cmd/Ctrl+Enter 发送",
+        "enter": "Enter 发送",
+        "cmdEnterHint": "按 Cmd/Ctrl+Enter 发送消息。按 Enter 换行。",
+        "enterHint": "按 Enter 发送消息。按 Shift+Enter 换行。"
+      },
+      "chatInput": {
+        "title": "聊天输入",
+        "description": "配置聊天输入行为"
+      },
+      "keyboardShortcuts": {
+        "title": "键盘快捷键",
+        "description": "自定义命令面板的键盘快捷键"
+      }
+    }
+  },
+  "task": {
+    "create": {
+      "title": "新建任务",
+      "editTitle": "编辑任务",
+      "newSession": "新会话",
+      "taskLabel": "任务",
+      "startTask": "开始任务",
+      "starting": "启动中...",
+      "createSession": "创建会话",
+      "startPlanMode": "启动计划模式",
+      "planMode": "计划模式",
+      "createOnly": "仅创建",
+      "createWithoutStarting": "创建但不启动智能体",
+      "updateTask": "更新任务",
+      "update": "更新",
+      "cancel": "取消",
+      "noAgents": "未找到智能体。",
+      "addAgent": "添加智能体",
+      "loadingAgents": "加载智能体中...",
+      "selectAgent": "选择智能体",
+      "loadingProfiles": "加载配置文件中...",
+      "selectProfile": "选择配置文件",
+      "loadingAgentProfiles": "加载智能体配置文件中...",
+      "selectAgentProfile": "选择智能体配置文件",
+      "agentSetByWorkflow": "由工作流设置智能体",
+      "noCompatibleAgent": "没有适用于 {{target}} 的兼容智能体配置文件。",
+      "configureCredentials": "配置凭据"
+    },
+    "reasons": {
+      "addTitle": "添加任务标题",
+      "selectRepo": "选择仓库",
+      "selectBranch": "选择分支",
+      "selectWorkspace": "选择工作区",
+      "selectWorkflow": "选择工作流",
+      "selectAgent": "选择智能体",
+      "addDescription": "添加会话描述",
+      "noCompatibleAgent": "没有为 {{target}} 配置兼容的智能体配置文件。请在设置 → 执行器中配置智能体凭据。"
+    },
+    "card": {
+      "subtask": "子任务",
+      "sessions": "{{count}} 个会话",
+      "approvalRequired": "需要审批",
+      "changesRequested": "请求更改",
+      "openFullPage": "打开完整页面"
+    },
+    "sidebar": {
+      "all": "全部",
+      "none": "无"
+    },
+    "details": "任务详情",
+    "title": {
+      "placeholder": "任务标题"
+    },
+    "status": "状态",
+    "priority": "优先级",
+    "labels": "标签",
+    "assignee": "指派人",
+    "project": "项目",
+    "parent": "父任务",
+    "blockedBy": "被阻塞",
+    "blocking": "阻塞中",
+    "subIssues": "子任务",
+    "reviewers": "审查人",
+    "approvers": "审批人",
+    "createdBy": "创建者",
+    "started": "开始时间",
+    "completed": "完成时间",
+    "created": "创建时间",
+    "updated": "更新时间",
+    "treeCost": "树总成本",
+    "treeTasks": "树任务数",
+    "inputTokens": "输入 tokens",
+    "cachedInput": "缓存输入",
+    "outputTokens": "输出 tokens",
+    "archived": "已归档",
+    "taskActions": "任务操作",
+    "statusAndAttention": "任务状态与关注",
+    "tools": "任务工具",
+    "hasError": "任务存在代理错误",
+    "expandSubtasks": "展开子任务",
+    "collapseSubtasks": "收起子任务",
+    "documents": "文档",
+    "newDocument": "新建文档",
+    "planHistory": "计划历史",
+    "viewPlanHistory": "查看计划历史",
+    "openInOffice": "在 Office 视图中打开",
+    "delete": {
+      "title": "删除任务",
+      "bulkTitle": "删除 {{count}} 个任务",
+      "description": "确定要删除「{{title}}」吗？此操作不可撤销。",
+      "bulkDescription": "确定要删除 {{count}} 个任务吗？此操作不可撤销。",
+      "alsoDelete": "同时删除 {{count}} 个子任务",
+      "alsoDeletePlural": "同时删除 {{count}} 个子任务",
+      "cascadeHint": "不勾选此项，子任务将变为根任务，且可能仍在进行中。"
+    },
+    "archive": {
+      "title": "归档任务？",
+      "bulkTitle": "归档 {{count}} 个任务？",
+      "description": "确定要归档「{{title}}」吗？",
+      "bulkDescription": "确定要归档 {{count}} 个任务吗？",
+      "alsoArchive": "同时归档 {{count}} 个子任务",
+      "alsoArchivePlural": "同时归档 {{count}} 个子任务",
+      "cascadeHint": "不勾选此项，子任务将保持活跃状态，且可能仍在进行中。"
+    },
+    "plan": {
+      "noRevisions": "暂无修订版本。编辑后将在此显示。",
+      "current": "当前",
+      "restoredFrom": "从更早版本恢复",
+      "restore": "恢复",
+      "restoring": "恢复中...",
+      "restoreConfirmTitle": "恢复到版本 {{version}}？",
+      "restoreConfirmDesc": "这将使用 v{{version}} 的内容创建新版本。不会丢失任何内容，当前版本仍保留在历史记录中。",
+      "restoredSuccess": "计划已恢复到 v{{version}}",
+      "restoreFailed": "恢复计划失败"
+    },
+    "document": {
+      "keyPlaceholder": "键名（如 plan, notes）",
+      "titlePlaceholder": "标题（可选）",
+      "contentPlaceholder": "内容（支持 Markdown）",
+      "keyAndContentRequired": "键名和内容为必填项",
+      "saved": "文档已保存",
+      "saveFailed": "保存文档失败",
+      "deleted": "文档已删除",
+      "deleteFailed": "删除文档失败",
+      "loadFailed": "加载文档失败",
+      "noContent": "暂无内容",
+      "noDocuments": "暂无文档。"
+    },
+    "changes": {
+      "allChanges": "所有变更",
+      "noChanges": "无变更",
+      "discardChanges": "变更已丢弃",
+      "discardFailed": "丢弃失败",
+      "errorOccurred": "发生错误",
+      "sendCommentsFailed": "发送评论失败",
+      "failedToOpen": "打开文件失败"
+    },
+    "approval": {
+      "reviewRequested": "此任务需要您的审查。",
+      "approve": "批准",
+      "requestChanges": "请求修改",
+      "optionalComment": "添加可选评论",
+      "describeChanges": "描述需要修改的内容"
+    },
+    "planPreview": {
+      "compareWithPrevious": "与上一版本比较",
+      "compareWithCurrent": "与当前版本比较"
+    }
+  },
+  "kanban": {
+    "header": {
+      "tasks": "任务",
+      "home": "首页"
+    }
+  },
+  "onboarding": {
+    "skip": "跳过",
+    "back": "返回",
+    "next": "下一步",
+    "getStarted": "开始使用",
+    "steps": {
+      "agents": {
+        "title": "AI 智能体",
+        "description": "管理已发现的智能体并安装新的智能体。"
+      },
+      "executors": {
+        "title": "执行器",
+        "description": "智能体可以在不同的执行器环境中运行——本地、容器化或远程。"
+      },
+      "workflows": {
+        "title": "智能工作流",
+        "description": "工作流定义了任务的步骤和自动化。"
+      },
+      "commandPanel": {
+        "title": "命令面板",
+        "description": "通过键盘快捷键随时随地快速访问操作。"
+      }
+    },
+    "runtimes": {
+      "local": {
+        "name": "本地",
+        "description": "直接在您的机器上运行智能体，完全访问本地文件系统。"
+      },
+      "gitWorktree": {
+        "name": "Git Worktree",
+        "description": "在工作树根目录下隔离的分支环境，用于并行工作。"
+      },
+      "docker": {
+        "name": "Docker",
+        "description": "容器化执行，完全隔离且可重现。"
+      },
+      "sprites": {
+        "name": "Sprites（远程 sprites.dev）",
+        "description": "硬件隔离的执行环境，用于任意代码。"
+      }
+    },
+    "commandPanel": {
+      "typeCommand": "输入命令...",
+      "searchTasks": "搜索任务",
+      "goToHome": "前往首页",
+      "commitChanges": "提交更改",
+      "pull": "拉取",
+      "addTerminal": "添加终端面板",
+      "navigate": "导航",
+      "select": "选择",
+      "pressToOpen": "按 {{shortcut}} 随时打开",
+      "description": "在页面间导航、搜索任务、触发 git 操作和管理面板——无需离开键盘。上下文感知命令会根据当前活动页面显示。"
+    },
+    "workflows": {
+      "loading": "加载工作流模板中...",
+      "availableTemplates": "可用模板",
+      "default": "默认",
+      "description": "工作流控制任务的步骤、自动化和智能体行为。您可以从设置中添加更多工作流。"
+    },
+    "executorHint": "在设置中配置执行器以控制智能体的执行位置。"
+  },
+  "improveKandev": {
+    "title": "改进 Kandev",
+    "description": "Kandev 是开源的，您可以帮助我们使其变得更好。",
+    "description2": "描述您遇到的错误或想要的功能，我们将在您自己的智能体上创建一个任务来在 kandev 代码库中实现它。",
+    "description3": "完成后，智能体会向 {{repo}} 提交拉取请求供维护者审查，节省他们的时间并将改进提供给所有人。",
+    "steps": {
+      "createTask": "创建一个描述您的错误或功能请求的任务",
+      "agentImplements": "您的智能体在 kandev 仓库中实现它，并附带测试",
+      "verify": "您在第二个 kandev 实例中验证和测试更改",
+      "pr": "智能体会将 {{repo}} fork 到您的 GitHub 帐户，并从您的 fork 打开 PR，署名为您"
+    },
+    "contribute": "贡献",
+    "cancel": "取消",
+    "githubAuthMissing": "GitHub CLI 未认证",
+    "githubAuthMessage": "此工作流的最后一步会打开拉取请求，需要 <code>gh</code> CLI 已认证。",
+    "cannotContribute": "无法从此帐户贡献",
+    "couldNotPrepare": "无法准备改进 Kandev"
+  },
+  "integrations": {
+    "github": "GitHub",
+    "gitlab": "GitLab",
+    "jira": "Jira",
+    "linear": "Linear",
+    "configure": "配置"
+  },
+  "office": {
+    "dashboard": "仪表盘",
+    "inbox": "收件箱",
+    "tasks": "任务",
+    "routines": "例程",
+    "projects": "项目",
+    "agents": "智能体",
+    "workspace": {
+      "org": "组织架构",
+      "skills": "技能",
+      "costs": "费用",
+      "activity": "活动",
+      "routing": "提供商路由",
+      "preferences": "偏好设置"
+    }
+  },
+  "commands": {
+    "group": {
+      "tasks": "任务"
+    }
+  },
+  "debug": {
+    "showDebugInfo": "显示调试信息",
+    "hideDebugInfo": "隐藏调试信息",
+    "gitPoll": "Git 轮询"
+  }
+}

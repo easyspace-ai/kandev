@@ -35,6 +35,7 @@ type WorkspaceDTO struct {
 	TaskPrefix                  string    `json:"task_prefix,omitempty"`
 	TaskSequence                int       `json:"task_sequence,omitempty"`
 	OfficeWorkflowID            string    `json:"office_workflow_id,omitempty"`
+	DesignWorkflowID            string    `json:"design_workflow_id,omitempty"`
 	CreatedAt                   time.Time `json:"created_at"`
 	UpdatedAt                   time.Time `json:"updated_at"`
 }
@@ -428,6 +429,7 @@ func FromWorkspace(workspace *models.Workspace) WorkspaceDTO {
 		TaskPrefix:                  workspace.TaskPrefix,
 		TaskSequence:                workspace.TaskSequence,
 		OfficeWorkflowID:            workspace.OfficeWorkflowID,
+		DesignWorkflowID:            workspace.DesignWorkflowID,
 		CreatedAt:                   workspace.CreatedAt,
 		UpdatedAt:                   workspace.UpdatedAt,
 	}

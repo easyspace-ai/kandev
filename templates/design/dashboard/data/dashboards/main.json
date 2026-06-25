@@ -1,0 +1,58 @@
+{
+  "title": "Sales Dashboard",
+  "refresh": "30s",
+  "panels": [
+    {
+      "id": "kpi-total-revenue",
+      "title": "Total Revenue",
+      "query": "SELECT SUM(amount) AS total FROM (VALUES ('North', 42000), ('South', 31800), ('East', 28600), ('West', 25100)) AS sales(region, amount)",
+      "binding": {
+        "catalog": "app",
+        "query": "SELECT SUM(amount) AS total FROM (VALUES ('North', 42000), ('South', 31800), ('East', 28600), ('West', 25100)) AS sales(region, amount)",
+        "kind": "catalog"
+      },
+      "refresh": { "interval": "30s", "onMount": true },
+      "viz": { "type": "stat", "y": "total" },
+      "grid": { "x": 0, "y": 0, "w": 3, "h": 2 }
+    },
+    {
+      "id": "pie-by-region",
+      "title": "Revenue by Region",
+      "query": "SELECT region, amount FROM (VALUES ('North', 42000), ('South', 31800), ('East', 28600), ('West', 25100)) AS sales(region, amount)",
+      "binding": {
+        "catalog": "app",
+        "query": "SELECT region, amount FROM (VALUES ('North', 42000), ('South', 31800), ('East', 28600), ('West', 25100)) AS sales(region, amount)",
+        "kind": "catalog"
+      },
+      "refresh": { "interval": "1m", "onMount": true },
+      "viz": { "type": "pie", "x": "region", "y": "amount" },
+      "grid": { "x": 3, "y": 0, "w": 4, "h": 4 }
+    },
+    {
+      "id": "bar-by-category",
+      "title": "Orders by Category",
+      "query": "SELECT category, orders FROM (VALUES ('Electronics', 128), ('Apparel', 96), ('Home', 74), ('Sports', 52)) AS t(category, orders)",
+      "binding": {
+        "catalog": "app",
+        "query": "SELECT category, orders FROM (VALUES ('Electronics', 128), ('Apparel', 96), ('Home', 74), ('Sports', 52)) AS t(category, orders)",
+        "kind": "catalog"
+      },
+      "refresh": { "interval": "1m", "onMount": true },
+      "viz": { "type": "bar", "x": "category", "y": "orders" },
+      "grid": { "x": 7, "y": 0, "w": 5, "h": 4 }
+    },
+    {
+      "id": "table-recent-orders",
+      "title": "Recent Orders",
+      "query": "SELECT order_id, region, category, amount FROM (VALUES (1001, 'North', 'Electronics', 1299.0), (1002, 'South', 'Apparel', 89.5), (1003, 'East', 'Home', 349.0), (1004, 'West', 'Sports', 159.0), (1005, 'North', 'Electronics', 799.0)) AS orders(order_id, region, category, amount)",
+      "binding": {
+        "catalog": "app",
+        "query": "SELECT order_id, region, category, amount FROM (VALUES (1001, 'North', 'Electronics', 1299.0), (1002, 'South', 'Apparel', 89.5), (1003, 'East', 'Home', 349.0), (1004, 'West', 'Sports', 159.0), (1005, 'North', 'Electronics', 799.0)) AS orders(order_id, region, category, amount)",
+        "kind": "catalog"
+      },
+      "refresh": { "interval": "30s", "onMount": true },
+      "viz": { "type": "table" },
+      "grid": { "x": 0, "y": 2, "w": 12, "h": 4 }
+    }
+  ]
+}

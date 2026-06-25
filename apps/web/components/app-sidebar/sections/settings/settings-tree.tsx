@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   IconBolt,
   IconKey,
@@ -50,6 +51,7 @@ export function settingsGroupIdForPath(pathname: string): string | null {
  * footer gear is active, as the full-height sidebar takeover.
  */
 export function SettingsTree({ pathname }: { pathname: string }) {
+  const { t } = useTranslation();
   const [openGroup, setOpenGroup] = useState<string | null>(() => settingsGroupIdForPath(pathname));
 
   // Re-sync when navigation lands on a different section so the open group
@@ -70,26 +72,26 @@ export function SettingsTree({ pathname }: { pathname: string }) {
       <IntegrationsGroup pathname={pathname} {...groupProps("integrations")} />
       <SettingsLeaf
         href={AUTOMATIONS_HREF}
-        label="Automations"
+        label={t("settings.nav.automations.label")}
         icon={IconBolt}
         isActive={pathname.startsWith(AUTOMATIONS_HREF)}
       />
       <AgentsGroup pathname={pathname} {...groupProps("agents")} />
       <SettingsLeaf
         href={PROMPTS_HREF}
-        label="Prompts"
+        label={t("settings.nav.prompts.label")}
         icon={IconMessageCircle}
         isActive={pathname === PROMPTS_HREF}
       />
       <SettingsLeaf
         href={VOICE_MODE_HREF}
-        label="Voice Mode"
+        label={t("settings.nav.voiceMode.label")}
         icon={IconMicrophone}
         isActive={pathname === VOICE_MODE_HREF}
       />
       <SettingsLeaf
         href={UTILITY_HREF}
-        label="Utility Agents"
+        label={t("settings.nav.utilityAgents.label")}
         icon={IconWand}
         isActive={pathname === UTILITY_HREF}
       />
@@ -97,13 +99,13 @@ export function SettingsTree({ pathname }: { pathname: string }) {
       {/* Editors lives under General (see GeneralGroup) — no duplicate top-level leaf. */}
       <SettingsLeaf
         href={SECRETS_HREF}
-        label="Secrets"
+        label={t("settings.nav.secrets.label")}
         icon={IconKey}
         isActive={pathname === SECRETS_HREF}
       />
       <SettingsLeaf
         href={EXT_MCP_HREF}
-        label="External MCP"
+        label={t("settings.nav.externalMcp.label")}
         icon={IconPlugConnected}
         isActive={pathname === EXT_MCP_HREF}
       />

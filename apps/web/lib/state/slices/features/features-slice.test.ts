@@ -25,9 +25,9 @@ describe("features slice", () => {
 
   it("setFeatures replaces the whole flag map", () => {
     const store = makeStore();
-    store.getState().setFeatures({ office: true });
+    store.getState().setFeatures({ office: true, design: false });
     expect(store.getState().features.office).toBe(true);
-    store.getState().setFeatures({ office: false });
-    expect(store.getState().features.office).toBe(false);
+    store.getState().setFeatures({ office: false, design: true });
+    expect(store.getState().features.design).toBe(true);
   });
 });

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslation } from "react-i18next";
 import { DialogTitle } from "@kandev/ui/dialog";
 
 export type DialogHeaderContentProps = {
@@ -21,8 +22,14 @@ export function DialogHeaderContent({
   sessionRepoName,
   initialTitle,
 }: DialogHeaderContentProps) {
+  const { t } = useTranslation();
+
   if (isCreateMode || isEditMode) {
-    return <DialogTitle className="sr-only">{isEditMode ? "Edit task" : "New task"}</DialogTitle>;
+    return (
+      <DialogTitle className="sr-only">
+        {isEditMode ? t("task.create.editTitle") : t("task.create.title")}
+      </DialogTitle>
+    );
   }
   return (
     <DialogTitle asChild>
@@ -33,9 +40,11 @@ export function DialogHeaderContent({
             <span className="text-muted-foreground mx-0.5">/</span>
           </>
         )}
-        <span className="truncate">{initialTitle || "Task"}</span>
+        <span className="truncate">{initialTitle || t("task.create.taskLabel")}</span>
         <span className="text-muted-foreground mx-0.5">/</span>
-        <span className="text-muted-foreground whitespace-nowrap">new session</span>
+        <span className="text-muted-foreground whitespace-nowrap">
+          {t("task.create.newSession")}
+        </span>
       </div>
     </DialogTitle>
   );

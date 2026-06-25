@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef } from "react";
 import { usePathname } from "@/lib/routing/client-router";
 import { useAppStore } from "@/components/state-provider";
+import { useInDesign } from "@/hooks/use-in-design";
 import { useInOffice } from "@/hooks/use-in-office";
 import { cn } from "@/lib/utils";
 import {
@@ -16,6 +17,7 @@ import { AppSidebarPrimaryNav } from "./app-sidebar-primary-nav";
 import { AppSidebarResizeHandle } from "./app-sidebar-resize-handle";
 import { AppSidebarSettingsMode } from "./app-sidebar-settings-mode";
 import { AgentsSection } from "./sections/agents-section";
+import { DesignNavigationSection } from "./sections/design-navigation-section";
 import { IntegrationsSection } from "./sections/integrations-section";
 import { OfficeNavigationSection } from "./sections/office-navigation-section";
 import { ProjectsSection } from "./sections/projects-section";
@@ -35,6 +37,7 @@ const SECTION_ROUTE_MAP: Array<{ id: string; matches: (path: string) => boolean 
     matches: (p) => p.startsWith("/office/workspace"),
   },
   { id: APP_SIDEBAR_SECTION_IDS.projects, matches: (p) => p.startsWith("/office/projects") },
+  { id: APP_SIDEBAR_SECTION_IDS.design, matches: (p) => p.startsWith("/design") },
   { id: APP_SIDEBAR_SECTION_IDS.agents, matches: (p) => p.startsWith("/office/agents") },
 ];
 
@@ -61,6 +64,7 @@ export function AppSidebar() {
   const setWidth = useAppStore((s) => s.setAppSidebarWidth);
   const pathname = usePathname();
   const inOffice = useInOffice();
+  const inDesign = useInDesign();
 
   const handleResize = useCallback(
     (e: React.MouseEvent) => {
@@ -146,16 +150,13 @@ export function AppSidebar() {
             <div className="shrink-0 flex flex-col gap-2 overflow-y-auto">
               <AppSidebarPrimaryNav collapsed={collapsed} />
               {inOffice && <OfficeNavigationSection collapsed={collapsed} section="work" />}
+              {inDesign && <DesignNavigationSection collapsed={collapsed} />}
               <ProjectsSection collapsed={collapsed} />
               <AgentsSection collapsed={collapsed} />
               {inOffice && <OfficeNavigationSection collapsed={collapsed} section="office" />}
-              {!inOffice && <IntegrationsSection collapsed={collapsed} />}
+              {!inOffice && !inDesign && <IntegrationsSection collapsed={collapsed} />}
             </div>
-            {/* In regular kanban mode, Tasks is the flex-grow middle section so
-                it absorbs remaining vertical space and scrolls internally.
-                Office has a dedicated /office/tasks page, so the sidebar only
-                renders a lightweight Tasks nav row above. */}
-            {!inOffice && <TasksSection collapsed={collapsed} />}
+            {!inOffice && !inDesign && <TasksSection collapsed={collapsed} />}
           </>
         )}
       </nav>

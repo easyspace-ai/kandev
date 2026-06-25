@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslation } from "react-i18next";
 import {
   IconBoxMultiple,
   IconCircleDot,
@@ -19,34 +20,51 @@ type OfficeNavigationSectionProps = {
   section?: "all" | "work" | "office";
 };
 
-const workItems = [
-  { icon: IconCircleDot, label: "Tasks", href: "/office/tasks" },
-  { icon: IconRepeat, label: "Routines", href: "/office/routines" },
-] as const;
-
-const workspaceItems = [
-  { icon: IconBoxMultiple, label: "Skills", href: "/office/workspace/skills" },
-  { icon: IconCurrencyDollar, label: "Costs", href: "/office/workspace/costs" },
-  { icon: IconHistory, label: "Activity", href: "/office/workspace/activity" },
-  { icon: IconRoute, label: "Routing", href: "/office/workspace/routing" },
-  { icon: IconSettings, label: "Preferences", href: "/office/workspace/settings" },
-] as const;
-
 export function OfficeNavigationSection({
   collapsed,
   section = "all",
 }: OfficeNavigationSectionProps) {
+  const { t } = useTranslation();
   const dashboard = useAppStore((s) => s.office.dashboard);
   const taskCount = dashboard?.task_count ?? 0;
   const routineCount = dashboard?.routine_count ?? 0;
   const skillCount = dashboard?.skill_count ?? 0;
+
+  const workItems = [
+    { icon: IconCircleDot, label: t("office.tasks"), href: "/office/tasks" },
+    { icon: IconRepeat, label: t("office.routines"), href: "/office/routines" },
+  ] as const;
+
+  const workspaceItems = [
+    {
+      icon: IconBoxMultiple,
+      label: t("office.workspace.skills"),
+      href: "/office/workspace/skills",
+    },
+    {
+      icon: IconCurrencyDollar,
+      label: t("office.workspace.costs"),
+      href: "/office/workspace/costs",
+    },
+    {
+      icon: IconHistory,
+      label: t("office.workspace.activity"),
+      href: "/office/workspace/activity",
+    },
+    { icon: IconRoute, label: t("office.workspace.routing"), href: "/office/workspace/routing" },
+    {
+      icon: IconSettings,
+      label: t("common.navigation.settings"),
+      href: "/office/workspace/settings",
+    },
+  ] as const;
 
   return (
     <>
       {(section === "all" || section === "work") && (
         <AppSidebarSection
           id={APP_SIDEBAR_SECTION_IDS.officeWork}
-          label="Work"
+          label={t("sidebar.sections.work")}
           collapsed={collapsed}
           icon={IconCircleDot}
           defaultExpanded
@@ -66,7 +84,7 @@ export function OfficeNavigationSection({
       {(section === "all" || section === "office") && (
         <AppSidebarSection
           id={APP_SIDEBAR_SECTION_IDS.officeWorkspace}
-          label="Office"
+          label={t("sidebar.sections.office")}
           collapsed={collapsed}
           icon={IconSettings}
           defaultExpanded
@@ -87,20 +105,13 @@ export function OfficeNavigationSection({
   );
 }
 
-function getWorkBadge(
-  href: (typeof workItems)[number]["href"],
-  taskCount: number,
-  routineCount: number,
-): number | undefined {
+function getWorkBadge(href: string, taskCount: number, routineCount: number): number | undefined {
   if (href === "/office/tasks" && taskCount > 0) return taskCount;
   if (href === "/office/routines" && routineCount > 0) return routineCount;
   return undefined;
 }
 
-function getWorkspaceBadge(
-  href: (typeof workspaceItems)[number]["href"],
-  skillCount: number,
-): number | undefined {
+function getWorkspaceBadge(href: string, skillCount: number): number | undefined {
   if (href === "/office/workspace/skills" && skillCount > 0) return skillCount;
   return undefined;
 }

@@ -684,6 +684,10 @@ func startGatewayAndServe(
 		return false
 	}
 
+	if ok := initDesignServices(ctx, cfg, log, repos, services); !ok {
+		return false
+	}
+
 	// Wire subscription usage provider into the office agents service so the
 	// /agents/:id/utilization endpoint can fetch live utilization data.
 	// Skipped when the Office feature flag is off (services.OfficeSvcs is nil).

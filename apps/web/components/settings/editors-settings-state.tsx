@@ -11,6 +11,7 @@ import {
   parseChangesPanelLayout,
   parseSystemMetricsDisplay,
   parseTerminalLinkBehavior,
+  parseUiLanguage,
   parseVoiceMode,
 } from "@/lib/ssr/user-settings";
 import { fromApiSidebarDraft, fromApiSidebarView } from "@/lib/state/slices/ui/sidebar-view-wire";
@@ -298,6 +299,7 @@ function buildUserSettingsFromResponse(
     terminalFontFamily: s.terminal_font_family || null,
     terminalFontSize: s.terminal_font_size || null,
     changesPanelLayout: parseChangesPanelLayout(s.changes_panel_layout),
+    uiLanguage: parseUiLanguage(s.ui_language),
     systemMetricsDisplay: parseSystemMetricsDisplay(s.system_metrics_display),
     voiceMode: parseVoiceMode(s.voice_mode),
     ...mapEditorSettingsFields(s),

@@ -1,0 +1,550 @@
+{
+  "common": {
+    "time": {
+      "justNow": "just now",
+      "secondsAgo": "{{count}}s ago",
+      "minutesAgo": "{{count}}m ago",
+      "hoursAgo": "{{count}}h ago",
+      "yesterday": "yesterday",
+      "daysAgo": "{{count}}d ago",
+      "today": "Today, {{time}}",
+      "yesterdayAt": "Yesterday, {{time}}"
+    },
+    "actions": {
+      "save": "Save",
+      "saving": "Saving...",
+      "cancel": "Cancel",
+      "delete": "Delete",
+      "deleting": "Deleting...",
+      "create": "Create",
+      "creating": "Creating...",
+      "update": "Update",
+      "updating": "Updating...",
+      "edit": "Edit",
+      "close": "Close",
+      "confirm": "Confirm",
+      "submit": "Submit",
+      "submitting": "Submitting...",
+      "back": "Back",
+      "next": "Next",
+      "skip": "Skip",
+      "done": "Done",
+      "copy": "Copy",
+      "copied": "Copied",
+      "refresh": "Refresh",
+      "refreshing": "Refreshing...",
+      "search": "Search",
+      "filter": "Filter",
+      "sort": "Sort",
+      "show": "Show",
+      "hide": "Hide",
+      "enable": "Enable",
+      "disable": "Disable",
+      "import": "Import",
+      "export": "Export",
+      "add": "Add",
+      "remove": "Remove",
+      "reset": "Reset",
+      "retry": "Retry",
+      "undo": "Undo",
+      "redo": "Redo",
+      "start": "Start",
+      "stop": "Stop",
+      "pause": "Pause",
+      "resume": "Resume",
+      "restart": "Restart",
+      "getStarted": "Get Started",
+      "learnMore": "Learn more",
+      "openFullPage": "Open full page",
+      "moreOptions": "More options"
+    },
+    "status": {
+      "loading": "Loading...",
+      "error": "Error",
+      "warning": "Warning",
+      "success": "Success",
+      "info": "Info",
+      "none": "None",
+      "all": "All",
+      "yes": "Yes",
+      "no": "No",
+      "ok": "OK",
+      "enabled": "Enabled",
+      "disabled": "Disabled",
+      "paused": "paused"
+    },
+    "navigation": {
+      "home": "Home",
+      "inbox": "Inbox",
+      "settings": "Settings",
+      "tasks": "Tasks",
+      "projects": "Projects",
+      "agents": "Agents",
+      "integrations": "Integrations",
+      "work": "Work",
+      "office": "Office"
+    }
+  },
+  "sidebar": {
+    "sections": {
+      "tasks": "Tasks",
+      "projects": "Projects",
+      "agents": "Agents",
+      "integrations": "Integrations",
+      "work": "Work",
+      "office": "Office"
+    },
+    "nav": {
+      "home": "Home",
+      "inbox": "Inbox",
+      "quickChat": "Quick Chat",
+      "newTask": "New Task",
+      "newSubtask": "New subtask of current task",
+      "settings": "Settings",
+      "closeSettings": "Close settings",
+      "stats": "Stats",
+      "improveKandev": "Improve Kandev",
+      "whatsNew": "What's new",
+      "kanban": "Kanban"
+    },
+    "empty": {
+      "noProjects": "No projects yet",
+      "noAgents": "No agents yet"
+    },
+    "agent": {
+      "topology": "Agent topology",
+      "addAgent": "Add agent",
+      "errors": "{{count}} error",
+      "errors_plural": "{{count}} errors"
+    },
+    "project": {
+      "addProject": "Add project"
+    }
+  },
+  "settings": {
+    "sidebar": {
+      "general": "General"
+    },
+    "nav": {
+      "general": {
+        "label": "General",
+        "description": "Theme, language, metrics, and changes panel preferences"
+      },
+      "terminal": {
+        "label": "Terminal",
+        "description": "Shell, terminal fonts, and link behavior"
+      },
+      "notifications": {
+        "label": "Notifications",
+        "description": "Providers and notification events"
+      },
+      "editors": {
+        "label": "Editors",
+        "description": "Editor integrations and defaults"
+      },
+      "keyboardShortcuts": {
+        "label": "Keyboard Shortcuts",
+        "description": "Chat input and command shortcuts"
+      },
+      "workspaces": {
+        "label": "Workspaces",
+        "description": "Workspace settings and repositories"
+      },
+      "integrations": {
+        "label": "Integrations",
+        "description": "Connected services and integrations"
+      },
+      "agents": {
+        "label": "Agents",
+        "description": "Agent profiles and configurations"
+      },
+      "executors": {
+        "label": "Executors",
+        "description": "Execution environments and configurations"
+      },
+      "system": {
+        "label": "System",
+        "description": "System settings and diagnostics"
+      },
+      "automations": {
+        "label": "Automations",
+        "description": "Workflow automations and triggers"
+      },
+      "prompts": {
+        "label": "Prompts",
+        "description": "Custom prompt templates"
+      },
+      "voiceMode": {
+        "label": "Voice Mode",
+        "description": "Voice input and output settings"
+      },
+      "utilityAgents": {
+        "label": "Utility Agents",
+        "description": "Utility agent configurations"
+      },
+      "secrets": {
+        "label": "Secrets",
+        "description": "Manage API keys and secrets"
+      },
+      "externalMcp": {
+        "label": "External MCP",
+        "description": "External MCP server configurations"
+      }
+    },
+    "general": {
+      "title": "General",
+      "description": "Customize how the application looks",
+      "nav": {
+        "appearance": {
+          "label": "Appearance",
+          "description": "Theme, language, metrics, and changes panel preferences"
+        },
+        "terminal": {
+          "label": "Terminal",
+          "description": "Shell, terminal fonts, and link behavior"
+        },
+        "notifications": {
+          "label": "Notifications",
+          "description": "Providers and notification events"
+        },
+        "editors": {
+          "label": "Editors",
+          "description": "Editor integrations and defaults"
+        },
+        "keyboardShortcuts": {
+          "label": "Keyboard Shortcuts",
+          "description": "Chat input and command shortcuts"
+        }
+      },
+      "appearance": {
+        "title": "Appearance",
+        "description": "Customize how the application looks",
+        "theme": {
+          "title": "Color Theme",
+          "system": "System",
+          "light": "Light",
+          "dark": "Dark"
+        },
+        "language": {
+          "title": "Language",
+          "label": "Display language",
+          "description": "Choose the language used for settings and shared UI labels.",
+          "en": "English",
+          "zhCN": "简体中文"
+        },
+        "changesPanel": {
+          "title": "Changes Panel",
+          "sectionTitle": "Changes Panel",
+          "sectionDescription": "Customize how changed files are displayed",
+          "fileListLabel": "File list view",
+          "flat": "Flat list",
+          "tree": "Tree",
+          "help": "Display changed files as a flat list with full paths, or as a folder tree."
+        },
+        "resourceMetrics": {
+          "title": "Resource Metrics",
+          "sectionDescription": "Configure backend and execution resource sampling",
+          "cardTitle": "Resource Metrics",
+          "intro": "Useful when Kandev is self-hosted on a remote server and you want a lightweight view of the machine resources from the kanban or task topbar.",
+          "showInTopbar": "Show in desktop topbars",
+          "showInTopbarHelp": "Collection starts only while at least one desktop or tablet client displays metrics.",
+          "metrics": "Metrics",
+          "frequency": "Frequency (seconds)",
+          "diskPath": "Disk path",
+          "collectExecution": "Collect execution environment metrics",
+          "collectExecutionHelp": "Adds agentctl values for Docker, SSH, Sprites, and remote executors.",
+          "metricLabels": {
+            "cpu_percent": "CPU %",
+            "memory_percent": "Memory %",
+            "disk_percent": "Disk %",
+            "cpu_temp": "CPU temp",
+            "io_load": "Load avg"
+          }
+        }
+      },
+      "submitShortcut": {
+        "title": "Submit Shortcut",
+        "chatSubmitKey": "Message Submit Key",
+        "cmdEnter": "Cmd/Ctrl+Enter to send",
+        "enter": "Enter to send",
+        "cmdEnterHint": "Press Cmd/Ctrl+Enter to send messages. Press Enter for newlines.",
+        "enterHint": "Press Enter to send messages. Press Shift+Enter for newlines."
+      },
+      "chatInput": {
+        "title": "Chat Input",
+        "description": "Configure chat input behavior"
+      },
+      "keyboardShortcuts": {
+        "title": "Keyboard Shortcuts",
+        "description": "Customize keyboard shortcuts for the command panel"
+      }
+    }
+  },
+  "task": {
+    "create": {
+      "title": "New task",
+      "editTitle": "Edit task",
+      "newSession": "new session",
+      "taskLabel": "Task",
+      "startTask": "Start task",
+      "starting": "Starting...",
+      "createSession": "Create Session",
+      "startPlanMode": "Start Plan Mode",
+      "planMode": "Plan mode",
+      "createOnly": "Create only",
+      "createWithoutStarting": "Create without starting agent",
+      "updateTask": "Update task",
+      "update": "Update",
+      "cancel": "Cancel",
+      "noAgents": "No agents found.",
+      "addAgent": "Add agent",
+      "loadingAgents": "Loading agents...",
+      "selectAgent": "Select agent",
+      "loadingProfiles": "Loading profiles...",
+      "selectProfile": "Select profile",
+      "loadingAgentProfiles": "Loading agent profiles...",
+      "selectAgentProfile": "Select agent profile",
+      "agentSetByWorkflow": "Agent set by workflow",
+      "noCompatibleAgent": "No compatible agent profiles for {{target}}.",
+      "configureCredentials": "Configure credentials"
+    },
+    "reasons": {
+      "addTitle": "Add a task title",
+      "selectRepo": "Select a repository",
+      "selectBranch": "Select a branch",
+      "selectWorkspace": "Select a workspace",
+      "selectWorkflow": "Select a workflow",
+      "selectAgent": "Select an agent",
+      "addDescription": "Add a session description",
+      "noCompatibleAgent": "No compatible agent profile is configured for {{target}}. Configure agent credentials in Settings → Executors."
+    },
+    "card": {
+      "subtask": "Subtask",
+      "sessions": "{{count}} sessions",
+      "approvalRequired": "Approval Required",
+      "changesRequested": "Changes Requested",
+      "openFullPage": "Open full page"
+    },
+    "sidebar": {
+      "all": "All",
+      "none": "None"
+    },
+    "details": "Task details",
+    "title": {
+      "placeholder": "Task title"
+    },
+    "status": "Status",
+    "priority": "Priority",
+    "labels": "Labels",
+    "assignee": "Assignee",
+    "project": "Project",
+    "parent": "Parent",
+    "blockedBy": "Blocked by",
+    "blocking": "Blocking",
+    "subIssues": "Sub-issues",
+    "reviewers": "Reviewers",
+    "approvers": "Approvers",
+    "createdBy": "Created by",
+    "started": "Started",
+    "completed": "Completed",
+    "created": "Created",
+    "updated": "Updated",
+    "treeCost": "Tree cost",
+    "treeTasks": "Tree tasks",
+    "inputTokens": "Input tokens",
+    "cachedInput": "Cached input",
+    "outputTokens": "Output tokens",
+    "archived": "Archived",
+    "taskActions": "Task actions",
+    "statusAndAttention": "Task status and attention",
+    "tools": "Task tools",
+    "hasError": "Task has an agent error",
+    "expandSubtasks": "Expand subtasks",
+    "collapseSubtasks": "Collapse subtasks",
+    "documents": "Documents",
+    "newDocument": "New document",
+    "planHistory": "Plan history",
+    "viewPlanHistory": "View plan history",
+    "openInOffice": "Open in office view",
+    "delete": {
+      "title": "Delete task",
+      "bulkTitle": "Delete {{count}} tasks",
+      "description": "Are you sure you want to delete \"{{title}}\"? This action cannot be undone.",
+      "bulkDescription": "Are you sure you want to delete {{count}} tasks? This action cannot be undone.",
+      "alsoDelete": "Also delete {{count}} subtask",
+      "alsoDeletePlural": "Also delete {{count}} subtasks",
+      "cascadeHint": "Subtasks become root tasks unless you tick this. They may still be in progress."
+    },
+    "archive": {
+      "title": "Archive task?",
+      "bulkTitle": "Archive {{count}} tasks?",
+      "description": "Are you sure you want to archive \"{{title}}\"?",
+      "bulkDescription": "Are you sure you want to archive {{count}} tasks?",
+      "alsoArchive": "Also archive {{count}} subtask",
+      "alsoArchivePlural": "Also archive {{count}} subtasks",
+      "cascadeHint": "Subtasks stay active unless you tick this. They may still be in progress."
+    },
+    "plan": {
+      "noRevisions": "No revisions yet. Edits will appear here.",
+      "current": "current",
+      "restoredFrom": "restored from earlier version",
+      "restore": "Restore",
+      "restoring": "Restoring...",
+      "restoreConfirmTitle": "Restore to version {{version}}?",
+      "restoreConfirmDesc": "This creates a new version with v{{version}}'s content. Nothing is lost; the current version stays in history.",
+      "restoredSuccess": "Plan restored to v{{version}}",
+      "restoreFailed": "Failed to restore plan"
+    },
+    "document": {
+      "keyPlaceholder": "Key (e.g. plan, notes)",
+      "titlePlaceholder": "Title (optional)",
+      "contentPlaceholder": "Content (markdown supported)",
+      "keyAndContentRequired": "Key and content are required",
+      "saved": "Document saved",
+      "saveFailed": "Failed to save document",
+      "deleted": "Document deleted",
+      "deleteFailed": "Failed to delete document",
+      "loadFailed": "Failed to load documents",
+      "noContent": "No content",
+      "noDocuments": "No documents yet."
+    },
+    "changes": {
+      "allChanges": "All changes",
+      "noChanges": "No changes",
+      "discardChanges": "Changes discarded",
+      "discardFailed": "Discard failed",
+      "errorOccurred": "An error occurred",
+      "sendCommentsFailed": "Failed to send comments",
+      "failedToOpen": "Failed to open file"
+    },
+    "approval": {
+      "reviewRequested": "Your review is requested on this task.",
+      "approve": "Approve",
+      "requestChanges": "Request changes",
+      "optionalComment": "Add an optional comment",
+      "describeChanges": "Describe what needs to change"
+    },
+    "planPreview": {
+      "compareWithPrevious": "Compare with previous",
+      "compareWithCurrent": "Compare with current"
+    }
+  },
+  "kanban": {
+    "header": {
+      "tasks": "Tasks",
+      "home": "Home"
+    }
+  },
+  "onboarding": {
+    "skip": "Skip",
+    "back": "Back",
+    "next": "Next",
+    "getStarted": "Get Started",
+    "steps": {
+      "agents": {
+        "title": "AI Agents",
+        "description": "Manage discovered agents and install new ones."
+      },
+      "executors": {
+        "title": "Executors",
+        "description": "Agents can run in different executor environments — local, containerized, or remote."
+      },
+      "workflows": {
+        "title": "Agentic Workflows",
+        "description": "Workflows define the steps and automation for your tasks."
+      },
+      "commandPanel": {
+        "title": "Command Panel",
+        "description": "Quick access to actions from anywhere with a keyboard shortcut."
+      }
+    },
+    "runtimes": {
+      "local": {
+        "name": "Local",
+        "description": "Run agents directly on your machine with full access to your local filesystem."
+      },
+      "gitWorktree": {
+        "name": "Git Worktree",
+        "description": "Isolated branch environment under a worktree root for parallel work."
+      },
+      "docker": {
+        "name": "Docker",
+        "description": "Containerized execution for full isolation and reproducibility."
+      },
+      "sprites": {
+        "name": "Sprites (Remote sprites.dev)",
+        "description": "Hardware-isolated execution environment for arbitrary code."
+      }
+    },
+    "commandPanel": {
+      "typeCommand": "Type a command...",
+      "searchTasks": "Search Tasks",
+      "goToHome": "Go to Home",
+      "commitChanges": "Commit Changes",
+      "pull": "Pull",
+      "addTerminal": "Add Terminal Panel",
+      "navigate": "Navigate",
+      "select": "Select",
+      "pressToOpen": "Press {{shortcut}} to open it anytime",
+      "description": "Navigate between pages, search tasks, trigger git operations, and manage panels — all without leaving the keyboard. Context-aware commands appear based on the active page."
+    },
+    "workflows": {
+      "loading": "Loading workflow templates...",
+      "availableTemplates": "Available templates",
+      "default": "Default",
+      "description": "Workflows control the steps, automation, and agent behavior for your tasks. You can add more workflows from Settings."
+    },
+    "executorHint": "Configure executors in Settings to control where agents execute."
+  },
+  "improveKandev": {
+    "title": "Improve Kandev",
+    "description": "Kandev is open source, and you can help make it better.",
+    "description2": "Describe a bug you hit or a feature you'd like, and we'll create a task on your own agent to implement it in the kandev codebase.",
+    "description3": "When it's done, the agent opens a pull request to {{repo}} for the maintainers to review, saving them time and shipping the improvement to everyone.",
+    "steps": {
+      "createTask": "Create a task describing your bug or feature request",
+      "agentImplements": "Your agent implements it in the kandev repository, with tests",
+      "verify": "You verify and test the change in a second kandev instance",
+      "pr": "The agent forks {{repo}} to your GitHub account and opens a PR from your fork, credited to you"
+    },
+    "contribute": "Contribute",
+    "cancel": "Cancel",
+    "githubAuthMissing": "GitHub CLI not authenticated",
+    "githubAuthMessage": "The final step of this workflow opens a pull request, which needs the <code>gh</code> CLI to be authenticated.",
+    "cannotContribute": "Cannot contribute from this account",
+    "couldNotPrepare": "Could not prepare Improve Kandev"
+  },
+  "integrations": {
+    "github": "GitHub",
+    "gitlab": "GitLab",
+    "jira": "Jira",
+    "linear": "Linear",
+    "configure": "Configure"
+  },
+  "office": {
+    "dashboard": "Dashboard",
+    "inbox": "Inbox",
+    "tasks": "Tasks",
+    "routines": "Routines",
+    "projects": "Projects",
+    "agents": "Agents",
+    "workspace": {
+      "org": "Org Chart",
+      "skills": "Skills",
+      "costs": "Costs",
+      "activity": "Activity",
+      "routing": "Provider Routing",
+      "preferences": "Preferences"
+    }
+  },
+  "commands": {
+    "group": {
+      "tasks": "Tasks"
+    }
+  },
+  "debug": {
+    "showDebugInfo": "Show Debug Info",
+    "hideDebugInfo": "Hide Debug Info",
+    "gitPoll": "Git poll"
+  }
+}

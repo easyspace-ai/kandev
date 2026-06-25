@@ -2,8 +2,8 @@ package runtimeflags
 
 var definitions = []RuntimeFlagDefinition{
 	{
-		Key:         "features.office",
-		EnvVar:      "KANDEV_FEATURES_OFFICE",
+		Key:         flagKeyFeaturesOffice,
+		EnvVar:      envFeaturesOffice,
 		Kind:        KindFeature,
 		Label:       "Office mode",
 		Description: "Enables autonomous agent office workflows and related settings.",
@@ -15,7 +15,20 @@ var definitions = []RuntimeFlagDefinition{
 		Mutable:         true,
 	},
 	{
-		Key:         "debug.devMode",
+		Key:         flagKeyFeaturesDesign,
+		EnvVar:      envFeaturesDesign,
+		Kind:        KindFeature,
+		Label:       "Design workspace",
+		Description: "Enables the Design workspace for website/PPT projects with preview and agent tools.",
+		Stability:   StabilityExperimental,
+		RiskLevel:   RiskMedium,
+		RiskDescription: "Design workspace is still evolving. Routes, project runtime, and agent tools " +
+			"may change between releases.",
+		RestartRequired: true,
+		Mutable:         true,
+	},
+	{
+		Key:         flagKeyDebugDevMode,
 		EnvVar:      "KANDEV_DEBUG_DEV_MODE",
 		Kind:        KindDebug,
 		Label:       "Debug mode",

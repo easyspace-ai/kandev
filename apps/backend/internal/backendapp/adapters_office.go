@@ -240,6 +240,14 @@ func (a *workflowEnsurerAdapter) EnsureRoutineWorkflow(ctx context.Context, work
 	return a.repo.EnsureRoutineWorkflow(ctx, workspaceID)
 }
 
+func (a *workflowEnsurerAdapter) EnsureDesignWorkflow(ctx context.Context, workspaceID string) (string, error) {
+	return a.repo.EnsureDesignWorkflow(ctx, workspaceID)
+}
+
+func (a *workflowEnsurerAdapter) EnsureDesignDefaultWorkflow(ctx context.Context, workspaceID string) (string, error) {
+	return a.repo.EnsureDesignDefaultWorkflow(ctx, workspaceID)
+}
+
 // workspaceSettingsProviderAdapter implements dashboard.SettingsProvider using
 // the filesystem-based config loader and writer.
 type workspaceSettingsProviderAdapter struct {

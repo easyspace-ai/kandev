@@ -33,7 +33,7 @@ vi.mock("@kandev/ui/dropdown-menu", () => ({
 }));
 
 const storeState = {
-  features: { office: false },
+  features: { office: false, design: false },
   workspaces: {
     items: [
       { id: "w1", name: "Default Workspace", office_workflow_id: "" },

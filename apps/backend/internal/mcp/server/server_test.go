@@ -290,6 +290,33 @@ func TestServerModeOffice_RegistersCorrectTools(t *testing.T) {
 	assert.NotContains(t, tools, "update_agent_kandev")
 }
 
+func TestServerModeDesign_RegistersCorrectTools(t *testing.T) {
+	log := newTestLogger(t)
+	backend := NewChannelBackendClient(log)
+	defer backend.Close()
+
+	s := New(backend, "test-session", "test-task", 10005, log, "", false, ModeDesign)
+	require.NotNil(t, s)
+
+	tools := getRegisteredToolNames(s)
+
+	assert.Contains(t, tools, "design_read_file")
+	assert.Contains(t, tools, "design_write_file")
+	assert.Contains(t, tools, "design_list_files")
+	assert.Contains(t, tools, "design_run_command")
+	assert.Contains(t, tools, "design_data_schema")
+	assert.Contains(t, tools, "design_data_query")
+	assert.Contains(t, tools, "design_data_migrate")
+	assert.Contains(t, tools, "create_task_plan_kandev")
+	assert.Contains(t, tools, "ask_user_question_kandev")
+	assert.Contains(t, tools, "list_related_tasks_kandev")
+	assert.Contains(t, tools, "step_complete_kandev")
+
+	assert.NotContains(t, tools, "list_tasks_kandev")
+	assert.NotContains(t, tools, "create_task_kandev")
+	assert.NotContains(t, tools, "move_task_kandev")
+}
+
 func TestServerModeOffice_ToolCount(t *testing.T) {
 	log := newTestLogger(t)
 	backend := NewChannelBackendClient(log)
@@ -326,6 +353,7 @@ func TestServerModeConstants(t *testing.T) {
 	assert.Equal(t, "config", ModeConfig)
 	assert.Equal(t, "external", ModeExternal)
 	assert.Equal(t, "office", ModeOffice)
+	assert.Equal(t, "design", ModeDesign)
 }
 
 func TestServerModeExternal_RegistersCorrectTools(t *testing.T) {

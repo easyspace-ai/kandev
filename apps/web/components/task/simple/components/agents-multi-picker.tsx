@@ -1,11 +1,13 @@
 "use client";
 
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { IconCheck, IconCircleDashed, IconX } from "@tabler/icons-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@kandev/ui/tooltip";
 import { useAppStore } from "@/components/state-provider";
 import { useOptimisticTaskMutation } from "@/hooks/use-optimistic-task-mutation";
 import { formatRelativeTime } from "@/lib/utils";
+import i18n from "@/lib/i18n";
 import type { AgentProfile } from "@/lib/state/slices/office/types";
 import type { Task, TaskDecision } from "@/app/office/tasks/[id]/types";
 import { MultiSelectPopover, type MultiSelectItem } from "./multi-select-popover";
@@ -56,8 +58,11 @@ const DECISION_ICON_COMPONENT: Record<AgentDecisionStatus, typeof IconCheck> = {
 };
 
 function decisionTooltip(decision: TaskDecision | undefined): string {
-  if (!decision) return "No decision yet";
-  const verb = decision.decision === "approved" ? "Approved" : "Requested changes";
+  if (!decision) return i18n.t("approval.noDecision");
+  const verb =
+    decision.decision === "approved"
+      ? i18n.t("approval.approved")
+      : i18n.t("approval.requestedChanges");
   const when = formatRelativeTime(decision.createdAt);
   const note = decision.comment ? ` — ${decision.comment}` : "";
   return `${verb} ${when}${note}`;
@@ -113,6 +118,7 @@ export function AgentsMultiPicker({
   apiRemove,
   decisionsByAgent,
 }: AgentsMultiPickerProps) {
+  const { t } = useTranslation();
   const agents = useAppStore((s) => s.office.agentProfiles);
   const mutate = useOptimisticTaskMutation();
   const items = useMemo(() => buildAgentItems(agents), [agents]);
@@ -183,8 +189,8 @@ export function AgentsMultiPicker({
       renderChip={renderChip}
       renderItem={renderItem}
       addLabel={addLabel}
-      searchPlaceholder="Search agents..."
-      emptyMessage="No agents found."
+      searchPlaceholder={t("picker.searchAgents")}
+      emptyMessage={t("picker.noAgentsFound")}
       testId={testId}
     />
   );

@@ -1,19 +1,24 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
+  DESIGN_ACTIVE_WORKSPACE_COOKIE,
   LAST_KANBAN_WORKSPACE_KEY,
   OFFICE_ACTIVE_WORKSPACE_COOKIE,
+  rememberLastDesignWorkspace,
   rememberLastOfficeWorkspace,
   rememberLastKanbanWorkspace,
+  resolveLastDesignWorkspace,
   resolveLastOfficeWorkspace,
   resolveLastKanbanWorkspace,
   workspaceHomeHref,
 } from "./app-sidebar-workspace-navigation";
 
 const ACTIVE_WORKSPACE_COOKIE = "kandev-active-workspace";
-const kanban = { id: "kanban-1", office_workflow_id: "" };
-const kanbanTwo = { id: "kanban-2", office_workflow_id: null };
+const kanban = { id: "kanban-1", office_workflow_id: "", design_workflow_id: "" };
+const kanbanTwo = { id: "kanban-2", office_workflow_id: null, design_workflow_id: null };
 const office = { id: "office-1", office_workflow_id: "wf-office" };
 const officeTwo = { id: "office-2", office_workflow_id: "wf-office-2" };
+const design = { id: "design-1", design_workflow_id: "wf-design" };
+const designTwo = { id: "design-2", design_workflow_id: "wf-design-2" };
 const officeWithReservedChars = {
   id: "office/2;mode",
   office_workflow_id: "wf-office-reserved",
@@ -24,11 +29,13 @@ describe("app sidebar workspace navigation", () => {
     window.localStorage.clear();
     document.cookie = "kandev-active-workspace=; path=/; max-age=0";
     document.cookie = "office-active-workspace=; path=/; max-age=0";
+    document.cookie = "design-active-workspace=; path=/; max-age=0";
   });
 
   it("routes workspace home by active workspace type", () => {
     expect(workspaceHomeHref(kanban)).toBe("/?workspaceId=kanban-1");
     expect(workspaceHomeHref(office)).toBe("/office?workspaceId=office-1");
+    expect(workspaceHomeHref(design)).toBe("/design?workspaceId=design-1");
     expect(workspaceHomeHref(undefined)).toBe("/");
   });
 
@@ -47,11 +54,12 @@ describe("app sidebar workspace navigation", () => {
     expect(resolveLastKanbanWorkspace([kanban, office, kanbanTwo])).toBe(kanbanTwo);
   });
 
-  it("does not overwrite the last kanban workspace with office workspaces", () => {
+  it("does not overwrite the last kanban workspace with office or design workspaces", () => {
     rememberLastKanbanWorkspace(kanban);
     rememberLastKanbanWorkspace(office);
+    rememberLastKanbanWorkspace(design);
 
-    expect(resolveLastKanbanWorkspace([kanban, office])).toBe(kanban);
+    expect(resolveLastKanbanWorkspace([kanban, office, design])).toBe(kanban);
   });
 
   it("writes active and legacy office workspace cookies with an encoded id", () => {
@@ -97,5 +105,23 @@ describe("app sidebar workspace navigation", () => {
     document.cookie = "office-active-workspace=kanban-1; path=/";
 
     expect(resolveLastOfficeWorkspace([kanban, office, officeTwo])).toBe(office);
+  });
+
+  it("writes design workspace cookies and resolves the last design workspace", () => {
+    rememberLastDesignWorkspace(design);
+
+    expect(document.cookie).toContain(
+      `${ACTIVE_WORKSPACE_COOKIE}=${encodeURIComponent(design.id)}`,
+    );
+    expect(document.cookie).toContain(
+      `${DESIGN_ACTIVE_WORKSPACE_COOKIE}=${encodeURIComponent(design.id)}`,
+    );
+    expect(resolveLastDesignWorkspace([kanban, design, designTwo])).toBe(design);
+  });
+
+  it("resolves the last design workspace from the design-active-workspace cookie", () => {
+    document.cookie = "design-active-workspace=design-2; path=/";
+
+    expect(resolveLastDesignWorkspace([kanban, design, designTwo])).toBe(designTwo);
   });
 });

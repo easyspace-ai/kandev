@@ -36,11 +36,12 @@ func (r *Repository) CreateWorkspace(ctx context.Context, workspace *models.Work
 			task_prefix,
 			task_sequence,
 			office_workflow_id,
+			design_workflow_id,
 			created_at,
 			updated_at
 		)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-	`), workspace.ID, workspace.Name, workspace.Description, workspace.OwnerID, workspace.DefaultExecutorID, workspace.DefaultEnvironmentID, workspace.DefaultAgentProfileID, workspace.DefaultConfigAgentProfileID, workspace.TaskPrefix, workspace.TaskSequence, workspace.OfficeWorkflowID, workspace.CreatedAt, workspace.UpdatedAt)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+	`), workspace.ID, workspace.Name, workspace.Description, workspace.OwnerID, workspace.DefaultExecutorID, workspace.DefaultEnvironmentID, workspace.DefaultAgentProfileID, workspace.DefaultConfigAgentProfileID, workspace.TaskPrefix, workspace.TaskSequence, workspace.OfficeWorkflowID, workspace.DesignWorkflowID, workspace.CreatedAt, workspace.UpdatedAt)
 
 	return err
 }
@@ -54,7 +55,7 @@ func (r *Repository) GetWorkspace(ctx context.Context, id string) (*models.Works
 	var defaultConfigAgentProfileID sql.NullString
 
 	err := r.ro.QueryRowContext(ctx, r.ro.Rebind(`
-		SELECT id, name, description, owner_id, default_executor_id, default_environment_id, default_agent_profile_id, default_config_agent_profile_id, task_prefix, task_sequence, office_workflow_id, created_at, updated_at
+		SELECT id, name, description, owner_id, default_executor_id, default_environment_id, default_agent_profile_id, default_config_agent_profile_id, task_prefix, task_sequence, office_workflow_id, design_workflow_id, created_at, updated_at
 		FROM workspaces WHERE id = ?
 	`), id).Scan(
 		&workspace.ID,
@@ -68,6 +69,7 @@ func (r *Repository) GetWorkspace(ctx context.Context, id string) (*models.Works
 		&workspace.TaskPrefix,
 		&workspace.TaskSequence,
 		&workspace.OfficeWorkflowID,
+		&workspace.DesignWorkflowID,
 		&workspace.CreatedAt,
 		&workspace.UpdatedAt,
 	)
@@ -133,7 +135,7 @@ func (r *Repository) DeleteWorkspace(ctx context.Context, id string) error {
 // ListWorkspaces returns all workspaces
 func (r *Repository) ListWorkspaces(ctx context.Context) ([]*models.Workspace, error) {
 	rows, err := r.ro.QueryContext(ctx, `
-		SELECT id, name, description, owner_id, default_executor_id, default_environment_id, default_agent_profile_id, default_config_agent_profile_id, task_prefix, task_sequence, office_workflow_id, created_at, updated_at
+		SELECT id, name, description, owner_id, default_executor_id, default_environment_id, default_agent_profile_id, default_config_agent_profile_id, task_prefix, task_sequence, office_workflow_id, design_workflow_id, created_at, updated_at
 		FROM workspaces ORDER BY created_at DESC
 	`)
 	if err != nil {
@@ -160,6 +162,7 @@ func (r *Repository) ListWorkspaces(ctx context.Context) ([]*models.Workspace, e
 			&workspace.TaskPrefix,
 			&workspace.TaskSequence,
 			&workspace.OfficeWorkflowID,
+			&workspace.DesignWorkflowID,
 			&workspace.CreatedAt,
 			&workspace.UpdatedAt,
 		); err != nil {

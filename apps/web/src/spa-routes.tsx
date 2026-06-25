@@ -31,6 +31,9 @@ import { TaskDetailRoute } from "./task-detail-route";
 const OfficeRoutes = lazy(() =>
   import("./office-routes").then((mod) => ({ default: mod.OfficeRoutes })),
 );
+const DesignRoutes = lazy(() =>
+  import("./design-routes").then((mod) => ({ default: mod.DesignRoutes })),
+);
 const SettingsRoutes = lazy(() =>
   import("./settings-routes").then((mod) => ({ default: mod.SettingsRoutes })),
 );
@@ -60,9 +63,10 @@ type SpaRoute =
   | { kind: "linear" }
   | { kind: "stats"; range?: RangeKey }
   | { kind: "settings"; pathname: string }
-  | { kind: "office"; pathname: string };
+  | { kind: "office"; pathname: string }
+  | { kind: "design"; pathname: string };
 
-type DataBackedSpaRoute = Exclude<SpaRoute, { kind: "kanban" | "settings" | "office" }>;
+type DataBackedSpaRoute = Exclude<SpaRoute, { kind: "kanban" | "settings" | "office" | "design" }>;
 
 type RouteDataState = {
   activeWorkspaceId: string | null;
@@ -125,6 +129,9 @@ function resolveNestedRoute(normalized: string): SpaRoute | null {
   if (normalized === "/office" || normalized.startsWith("/office/")) {
     return { kind: "office", pathname: normalized };
   }
+  if (normalized === "/design" || normalized.startsWith("/design/")) {
+    return { kind: "design", pathname: normalized };
+  }
   return null;
 }
 
@@ -169,6 +176,13 @@ export function SpaRoutes({ routeData }: { routeData?: BootRouteData }) {
     return (
       <Suspense fallback={null}>
         <OfficeRoutes pathname={route.pathname} />
+      </Suspense>
+    );
+  }
+  if (route.kind === "design") {
+    return (
+      <Suspense fallback={null}>
+        <DesignRoutes pathname={route.pathname} />
       </Suspense>
     );
   }

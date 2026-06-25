@@ -427,6 +427,7 @@ type Workspace struct {
 	TaskPrefix       string `json:"task_prefix,omitempty"`        // e.g. "KAN"
 	TaskSequence     int    `json:"task_sequence,omitempty"`      // auto-incrementing counter
 	OfficeWorkflowID string `json:"office_workflow_id,omitempty"` // FK to system office workflow
+	DesignWorkflowID string `json:"design_workflow_id,omitempty"` // FK to system design workflow
 }
 
 // TaskRepository represents a repository associated with a task

@@ -35,6 +35,8 @@ import (
 	"github.com/kandev/kandev/internal/common/logger"
 	"github.com/kandev/kandev/internal/common/ports"
 	debughandlers "github.com/kandev/kandev/internal/debug"
+	"github.com/kandev/kandev/internal/design"
+	designtools "github.com/kandev/kandev/internal/design/tools"
 	editorcontroller "github.com/kandev/kandev/internal/editors/controller"
 	editorhandlers "github.com/kandev/kandev/internal/editors/handlers"
 	"github.com/kandev/kandev/internal/events/bus"
@@ -920,6 +922,13 @@ func registerSecondaryRoutes(
 		office.RegisterAllRoutes(api, p.services.OfficeSvcs, p.log)
 		p.log.Debug("Registered Office handlers (HTTP)")
 	}
+
+	// Register design routes
+	if p.services.DesignSvcs != nil {
+		api := p.router.Group("/api/v1/design")
+		design.RegisterAllRoutes(api, p.services.DesignSvcs, p.log)
+		p.log.Debug("Registered Design handlers (HTTP)")
+	}
 }
 
 func dockerTaskTitleProvider(taskRepo *sqliterepo.Repository, log *logger.Logger) docker.TaskTitleProvider {
@@ -1062,6 +1071,9 @@ func registerMCPAndDebugRoutes(
 	// workspace-group state stays consistent across both surfaces.
 	if handoffSvc != nil {
 		mcpHandlers.SetHandoffService(handoffSvc)
+	}
+	if p.services.DesignSvcs != nil && p.services.DesignSvcs.Core != nil {
+		mcpHandlers.SetDesignTools(designtools.NewExecutor(p.services.DesignSvcs.Core.Repo()))
 	}
 
 	mcpHandlers.RegisterHandlers(p.gateway.Dispatcher)

@@ -4,6 +4,8 @@ import (
 	settingsstore "github.com/kandev/kandev/internal/agent/settings/store"
 	analyticsrepository "github.com/kandev/kandev/internal/analytics/repository"
 	"github.com/kandev/kandev/internal/automation"
+	"github.com/kandev/kandev/internal/design"
+	designsqlite "github.com/kandev/kandev/internal/design/repository/sqlite"
 	editorservice "github.com/kandev/kandev/internal/editors/service"
 	editorstore "github.com/kandev/kandev/internal/editors/store"
 	"github.com/kandev/kandev/internal/github"
@@ -47,6 +49,7 @@ type Repositories struct {
 	Workflow      *workflowrepository.Repository
 	Secrets       secrets.SecretStore
 	Office        *officesqlite.Repository
+	Design        *designsqlite.Repository
 	Terminal      *terminalrepo.Repository
 	RuntimeFlags  *runtimeflags.SQLiteStore
 }
@@ -68,6 +71,7 @@ type Services struct {
 	Share        *share.HTTPHandlers
 	Office       *officeservice.Service
 	OfficeSvcs   *office.Services
+	DesignSvcs   *design.Services
 	// OrchScheduler is the office SchedulerIntegration constructed by
 	// startOfficeSchedulersAndGC. Exposed here so registerRoutes can
 	// wire SetTaskContextProvider after the HandoffService is built.

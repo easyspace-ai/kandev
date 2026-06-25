@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { CSS, type Transform } from "@dnd-kit/utilities";
 import type { DraggableAttributes, DraggableSyntheticListeners } from "@dnd-kit/core";
+import { useTranslation } from "react-i18next";
 import {
   IconAlertCircle,
   IconArrowsMaximize,
@@ -142,6 +143,7 @@ export function KanbanCardBody({
 }
 
 function KanbanCardBadges({ task }: { task: Task }) {
+  const { t } = useTranslation();
   const parentTitle = useAppStore((s) => {
     if (!task.parentTaskId) return null;
     return s.kanban.tasks.find((t) => t.id === task.parentTaskId)?.title ?? null;
@@ -160,18 +162,18 @@ function KanbanCardBadges({ task }: { task: Task }) {
       {task.parentTaskId && (
         <Badge variant="outline" className="text-xs h-5 gap-1 max-w-[160px] min-w-0">
           <IconSubtask className="h-3 w-3 shrink-0" />
-          <span className="truncate">{parentTitle ?? "Subtask"}</span>
+          <span className="truncate">{parentTitle ?? t("task.card.subtask")}</span>
         </Badge>
       )}
       {task.sessionCount && task.sessionCount > 1 && (
         <Badge variant="secondary" className="text-xs h-5">
-          {task.sessionCount} sessions
+          {t("task.card.sessions", { count: task.sessionCount })}
         </Badge>
       )}
       {task.reviewStatus === "pending" && task.state !== "IN_PROGRESS" && (
         <div className="flex items-center gap-1 text-amber-700 dark:text-amber-600">
           <IconAlertCircle className="h-3.5 w-3.5" />
-          <span className="text-[10px] font-medium">Approval Required</span>
+          <span className="text-[10px] font-medium">{t("task.card.approvalRequired")}</span>
         </div>
       )}
       {task.reviewStatus === "changes_requested" && (
@@ -179,7 +181,7 @@ function KanbanCardBadges({ task }: { task: Task }) {
           variant="outline"
           className="border-amber-500 text-amber-600 bg-amber-50 dark:bg-amber-950/50 text-xs h-5"
         >
-          Changes Requested
+          {t("task.card.changesRequested")}
         </Badge>
       )}
     </div>
@@ -194,6 +196,7 @@ function KanbanCardActions({
   isDeleting,
   isArchiving,
 }: KanbanCardActionProps) {
+  const { t } = useTranslation();
   const [menuOpen, setMenuOpen] = useState(false);
   const effectiveMenuOpen = menuOpen || Boolean(isDeleting) || Boolean(isArchiving);
   const hasPendingClarificationRequest = useTaskPendingClarification(task.primarySessionId);
@@ -219,8 +222,8 @@ function KanbanCardActions({
             onOpenFullPage(task);
           }}
           onPointerDown={(event) => event.stopPropagation()}
-          aria-label="Open full page"
-          title="Open full page"
+          aria-label={t("task.card.openFullPage")}
+          title={t("task.card.openFullPage")}
         >
           <IconArrowsMaximize className="h-4 w-4" />
         </button>
@@ -243,6 +246,7 @@ type KanbanCardMenuProps = KanbanCardActionProps & {
 };
 
 function KanbanCardMenu(props: KanbanCardMenuProps) {
+  const { t } = useTranslation();
   const { effectiveMenuOpen, setMenuOpen, isDeleting, isArchiving } = props;
   const { menuEntries } = props;
   const isProcessing = isDeleting || isArchiving;
@@ -261,7 +265,7 @@ function KanbanCardMenu(props: KanbanCardMenuProps) {
           className="text-muted-foreground hover:text-foreground hover:bg-muted rounded-sm p-1 -m-1 transition-colors cursor-pointer"
           onClick={(e) => e.stopPropagation()}
           onPointerDown={(e) => e.stopPropagation()}
-          aria-label="More options"
+          aria-label={t("common.actions.moreOptions")}
         >
           <IconDots className="h-4 w-4" />
         </button>

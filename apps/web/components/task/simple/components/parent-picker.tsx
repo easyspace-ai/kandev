@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Combobox, type ComboboxOption } from "@/components/combobox";
 import { useAppStore } from "@/components/state-provider";
 import { searchTasks, updateTask } from "@/lib/api/domains/office-extended-api";
+import i18n from "@/lib/i18n";
 import { useOptimisticTaskMutation } from "@/hooks/use-optimistic-task-mutation";
 import type { OfficeTask } from "@/lib/state/slices/office/types";
 import type { Task } from "@/app/office/tasks/[id]/types";
@@ -17,9 +19,9 @@ const NO_PARENT = "__none__";
 function buildOptions(candidates: OfficeTask[], currentTaskId: string): ComboboxOption[] {
   const noOpt: ComboboxOption = {
     value: NO_PARENT,
-    label: "No parent",
+    label: i18n.t("picker.noParent"),
     keywords: ["none"],
-    renderLabel: () => <span className="text-muted-foreground">No parent</span>,
+    renderLabel: () => <span className="text-muted-foreground">{i18n.t("picker.noParent")}</span>,
   };
   const taskOpts = candidates
     .filter((t) => t.id !== currentTaskId)
@@ -38,6 +40,7 @@ function buildOptions(candidates: OfficeTask[], currentTaskId: string): Combobox
 }
 
 export function ParentPicker({ task }: ParentPickerProps) {
+  const { t } = useTranslation();
   const storeTasks = useAppStore((s) => s.office.tasks.items);
   const workspaceId = useAppStore((s) => s.workspaces.activeId);
   const [fetched, setFetched] = useState<OfficeTask[]>([]);
@@ -89,9 +92,9 @@ export function ParentPicker({ task }: ParentPickerProps) {
       options={options}
       value={currentValue}
       onValueChange={handleSelect}
-      placeholder="No parent"
-      searchPlaceholder="Search tasks..."
-      emptyMessage="No tasks found."
+      placeholder={t("picker.noParent")}
+      searchPlaceholder={t("picker.searchTasks")}
+      emptyMessage={t("picker.noTasksFound")}
       triggerClassName="h-7 w-full justify-end px-2"
       popoverAlign="end"
       testId="parent-picker-trigger"

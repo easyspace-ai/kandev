@@ -111,10 +111,17 @@ export const dockviewComponents: Record<string, React.FunctionComponent<IDockvie
   vscode: PortalSlot,
   plan: PortalSlot,
   "pr-detail": PortalSlot,
+  // Design workspace panels (rendered via renderDesignPanel portal host)
+  data: PortalSlot,
+  slides: PortalSlot,
+  ppt: PortalSlot,
   // Backwards compat aliases for saved layouts
   "diff-files": PortalSlot,
   "all-files": PortalSlot,
 };
+
+/** Dockview component map for Design editor — same portal slots as task/office. */
+export const designDockviewComponents = dockviewComponents;
 
 // --- TAB COMPONENTS ---
 function PermanentTab(props: IDockviewPanelHeaderProps) {

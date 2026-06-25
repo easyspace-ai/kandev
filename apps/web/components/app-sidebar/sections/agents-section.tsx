@@ -3,6 +3,7 @@
 import { useCallback, useEffect } from "react";
 import Link from "@/components/routing/app-link";
 import { usePathname, useRouter } from "@/lib/routing/client-router";
+import { useTranslation } from "react-i18next";
 import { IconPlus, IconRobot, IconSitemap } from "@tabler/icons-react";
 import { Button } from "@kandev/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@kandev/ui/tooltip";
@@ -28,6 +29,7 @@ type AgentsSectionProps = {
 };
 
 export function AgentsSection({ collapsed }: AgentsSectionProps) {
+  const { t } = useTranslation();
   const router = useRouter();
   const inOffice = useInOffice();
   const agents = useAppStore((s) => s.office.agentProfiles);
@@ -57,14 +59,14 @@ export function AgentsSection({ collapsed }: AgentsSectionProps) {
             variant="ghost"
             size="icon"
             className="h-5 w-5 cursor-pointer"
-            aria-label="Agent topology"
+            aria-label={t("sidebar.agent.topology")}
           >
             <Link href="/office/workspace/org">
               <IconSitemap className="h-3 w-3 text-muted-foreground/60" />
             </Link>
           </Button>
         </TooltipTrigger>
-        <TooltipContent>Agent topology</TooltipContent>
+        <TooltipContent>{t("sidebar.agent.topology")}</TooltipContent>
       </Tooltip>
       <Tooltip>
         <TooltipTrigger asChild>
@@ -72,13 +74,13 @@ export function AgentsSection({ collapsed }: AgentsSectionProps) {
             variant="ghost"
             size="icon"
             className="h-5 w-5 cursor-pointer"
-            aria-label="Add agent"
+            aria-label={t("sidebar.agent.addAgent")}
             onClick={() => router.push("/office/agents")}
           >
             <IconPlus className="h-3 w-3 text-muted-foreground/60" />
           </Button>
         </TooltipTrigger>
-        <TooltipContent>Add agent</TooltipContent>
+        <TooltipContent>{t("sidebar.agent.addAgent")}</TooltipContent>
       </Tooltip>
     </div>
   );
@@ -86,7 +88,7 @@ export function AgentsSection({ collapsed }: AgentsSectionProps) {
   return (
     <AppSidebarSection
       id={APP_SIDEBAR_SECTION_IDS.agents}
-      label="Agents"
+      label={t("sidebar.sections.agents")}
       collapsed={collapsed}
       icon={IconRobot}
       headerAction={headerAction}
@@ -94,7 +96,7 @@ export function AgentsSection({ collapsed }: AgentsSectionProps) {
       defaultExpanded
     >
       {agents.length === 0 ? (
-        <p className="px-3 py-2 text-xs text-muted-foreground">No agents yet</p>
+        <p className="px-3 py-2 text-xs text-muted-foreground">{t("sidebar.empty.noAgents")}</p>
       ) : (
         agents.map((agent) => <AgentRow key={agent.id} agent={agent} />)
       )}
@@ -103,6 +105,7 @@ export function AgentsSection({ collapsed }: AgentsSectionProps) {
 }
 
 function AgentRow({ agent }: { agent: AgentProfile }) {
+  const { t } = useTranslation();
   const pathname = usePathname();
   const href = `/office/agents/${agent.id}`;
   const isActive = pathname === href;
@@ -133,12 +136,12 @@ function AgentRow({ agent }: { agent: AgentProfile }) {
           title={agent.pauseReason}
           className="rounded-full bg-red-500/15 text-red-600 dark:text-red-400 px-1.5 py-0.5 text-[10px] font-medium"
         >
-          paused
+          {t("common.status.paused")}
         </span>
       ) : null}
       {!isAutoPaused && errorCount > 0 ? (
         <span className="rounded-full bg-red-500/15 text-red-600 dark:text-red-400 px-1.5 py-0.5 text-[10px] font-medium">
-          {errorCount} error{errorCount === 1 ? "" : "s"}
+          {t("sidebar.agent.errors", { count: errorCount })}
         </span>
       ) : null}
       {liveCount > 0 && <LiveAgentIndicator count={liveCount} />}

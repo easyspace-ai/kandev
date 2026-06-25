@@ -176,6 +176,15 @@ func (s *Service) PrepareTaskSession(ctx context.Context, taskID string, agentPr
 		}
 	}
 
+	if agentProfileID == "" || executorID == "" {
+		agentProfileID, executorID = s.fillSessionDefaultsFromWorkspace(
+			ctx, task.WorkspaceID, agentProfileID, executorID,
+		)
+		if agentProfileID != "" || executorID != "" {
+			s.backfillTaskLaunchMetadata(ctx, task.ID, agentProfileID, executorID)
+		}
+	}
+
 	// Fall back to the task's current workflow step when the caller didn't provide one.
 	// This ensures sessions created via the kanban card (which doesn't send workflow_step_id)
 	// inherit the task's step and participate in workflow events.
@@ -651,6 +660,8 @@ func (s *Service) startTask(ctx context.Context, taskID string, agentProfileID s
 	mcpMode := ""
 	if s.isOfficeTask(ctx, taskID) {
 		mcpMode = executor.McpModeOffice
+	} else if s.isDesignTask(ctx, taskID) {
+		mcpMode = executor.McpModeDesign
 	}
 
 	// Cache the raw prompt so a transient-provider-error (529) retry can
@@ -685,6 +696,19 @@ func (s *Service) startTask(ctx context.Context, taskID string, agentProfileID s
 func (s *Service) isOfficeTask(ctx context.Context, taskID string) bool {
 	dbTask, err := s.repo.GetTask(ctx, taskID)
 	return err == nil && dbTask != nil && dbTask.AssigneeAgentProfileID != ""
+}
+
+// isDesignTask returns true when the task belongs to the workspace design workflow.
+func (s *Service) isDesignTask(ctx context.Context, taskID string) bool {
+	dbTask, err := s.repo.GetTask(ctx, taskID)
+	if err != nil || dbTask == nil || dbTask.WorkflowID == "" || dbTask.WorkspaceID == "" {
+		return false
+	}
+	ws, err := s.repo.GetWorkspace(ctx, dbTask.WorkspaceID)
+	if err != nil || ws == nil || ws.DesignWorkflowID == "" {
+		return false
+	}
+	return dbTask.WorkflowID == ws.DesignWorkflowID
 }
 
 // prepareSessionForStart creates the session for a launch and propagates any

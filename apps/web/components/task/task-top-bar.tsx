@@ -1,6 +1,7 @@
 "use client";
 
 import { memo, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import Link from "@/components/routing/app-link";
 import { IconBug, IconCircleDot } from "@tabler/icons-react";
 import { Button } from "@kandev/ui/button";
@@ -156,6 +157,7 @@ function TopBarLeft({
   remoteExecutorType,
   isArchived,
 }: TopBarLeftProps) {
+  const { t } = useTranslation();
   const showExecutorSettings = shouldShowExecutorEnvironmentControls(remoteExecutorType);
   return (
     <div className="flex items-center gap-2.5 min-w-0 overflow-hidden">
@@ -165,10 +167,10 @@ function TopBarLeft({
             <Tooltip>
               <TooltipTrigger asChild>
                 <BreadcrumbPage className="font-medium truncate">
-                  {taskTitle ?? "Task details"}
+                  {taskTitle ?? t("task.details")}
                 </BreadcrumbPage>
               </TooltipTrigger>
-              <TooltipContent>{taskTitle ?? "Task details"}</TooltipContent>
+              <TooltipContent>{taskTitle ?? t("task.details")}</TooltipContent>
             </Tooltip>
           </BreadcrumbItem>
         </BreadcrumbList>
@@ -207,7 +209,8 @@ function DebugOverlayToggle({
   showDebugOverlay?: boolean;
   onToggleDebugOverlay: () => void;
 }) {
-  const label = showDebugOverlay ? "Hide Debug Info" : "Show Debug Info";
+  const { t } = useTranslation();
+  const label = showDebugOverlay ? t("debug.hideDebugInfo") : t("debug.showDebugInfo");
   return (
     <Tooltip>
       <TooltipTrigger asChild>
@@ -247,9 +250,10 @@ function AttentionStatusGroup({
   issueUrl?: string;
   issueNumber?: number;
 }) {
+  const { t } = useTranslation();
   return (
     <TopbarCluster
-      label="Task status and attention"
+      label={t("task.statusAndAttention")}
       className={[
         "[&_button]:h-7",
         "[&_button]:text-xs",
@@ -323,10 +327,11 @@ function TopbarToolsGroup({
   onToggleDebugOverlay?: () => void;
   isArchived?: boolean;
 }) {
+  const { t } = useTranslation();
   const showDebugToggle = isDebugUI() && onToggleDebugOverlay;
 
   return (
-    <TopbarCluster label="Task tools" className="[&_button]:h-7 [&_button]:text-xs">
+    <TopbarCluster label={t("task.tools")} className="[&_button]:h-7 [&_button]:text-xs">
       {!isArchived && (
         <>
           <LayoutPresetSelector />
@@ -373,13 +378,14 @@ function TopBarRight({
   issueNumber?: number;
   officeTaskHref?: string | null;
 }) {
+  const { t } = useTranslation();
   return (
     <div className="flex items-center justify-self-end gap-2 [&_button]:whitespace-nowrap">
       <TopbarMetrics activeSessionId={activeSessionId} />
       {officeTaskHref && (
-        <TopbarCluster label="Open in office view" className="[&_a]:h-7 [&_a]:text-xs">
+        <TopbarCluster label={t("task.openInOffice")} className="[&_a]:h-7 [&_a]:text-xs">
           <Button asChild size="sm" variant="outline" className="h-7 cursor-pointer px-2">
-            <Link href={officeTaskHref}>Open in office view</Link>
+            <Link href={officeTaskHref}>{t("task.openInOffice")}</Link>
           </Button>
         </TopbarCluster>
       )}

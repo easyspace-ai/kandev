@@ -21,6 +21,7 @@ import (
 // the embedded YAML at config/workflows/.
 const (
 	templateIDOfficeDefault = "office-default"
+	templateIDDesignDefault = "design-default"
 	templateIDRoutine       = "routine"
 )
 
@@ -151,6 +152,40 @@ func (r *Repository) stampWorkspaceOfficeWorkflow(ctx context.Context, workspace
 		`UPDATE workspaces SET office_workflow_id = ? WHERE id = ?`,
 	), workflowID, workspaceID); err != nil {
 		return fmt.Errorf("update workspace office_workflow_id: %w", err)
+	}
+	return nil
+}
+
+// EnsureDesignWorkflow makes sure the workspace has a design workflow and
+// that workspaces.design_workflow_id points at it. Idempotent.
+func (r *Repository) EnsureDesignWorkflow(ctx context.Context, workspaceID string) (string, error) {
+	workflowID, err := r.EnsureDesignDefaultWorkflow(ctx, workspaceID)
+	if err != nil {
+		return "", err
+	}
+	if err := r.stampWorkspaceDesignWorkflow(ctx, workspaceID, workflowID); err != nil {
+		return "", err
+	}
+	return workflowID, nil
+}
+
+// stampWorkspaceDesignWorkflow sets workspaces.design_workflow_id to
+// workflowID when the column is empty. Existing non-empty values are
+// preserved so manual overrides aren't clobbered.
+func (r *Repository) stampWorkspaceDesignWorkflow(ctx context.Context, workspaceID, workflowID string) error {
+	var existing string
+	if err := r.db.QueryRowContext(ctx, r.db.Rebind(
+		`SELECT COALESCE(design_workflow_id, '') FROM workspaces WHERE id = ?`,
+	), workspaceID).Scan(&existing); err != nil {
+		return fmt.Errorf("query workspace design workflow: %w", err)
+	}
+	if existing != "" {
+		return nil
+	}
+	if _, err := r.db.ExecContext(ctx, r.db.Rebind(
+		`UPDATE workspaces SET design_workflow_id = ? WHERE id = ?`,
+	), workflowID, workspaceID); err != nil {
+		return fmt.Errorf("update workspace design_workflow_id: %w", err)
 	}
 	return nil
 }
@@ -296,6 +331,13 @@ func (r *Repository) updateDefaultEnvironment(ctx context.Context) error {
 // office tasks have a workflow with the new event-driven triggers wired.
 func (r *Repository) EnsureOfficeDefaultWorkflow(ctx context.Context, workspaceID string) (string, error) {
 	return r.ensureBuiltinWorkflow(ctx, workspaceID, templateIDOfficeDefault, "Office Default", "System workflow with primary work, multi-agent review, and multi-agent approval")
+}
+
+// EnsureDesignDefaultWorkflow materialises the built-in Design Default
+// workflow (Plan → Build → Preview Review → Publish) for a workspace.
+// Idempotent: keyed off (workspace_id, workflow_template_id="design-default").
+func (r *Repository) EnsureDesignDefaultWorkflow(ctx context.Context, workspaceID string) (string, error) {
+	return r.ensureBuiltinWorkflow(ctx, workspaceID, templateIDDesignDefault, "Design Default", "System workflow for design projects with plan, build, preview review, and publish")
 }
 
 // EnsureRoutineWorkflow materialises the built-in Routine workflow

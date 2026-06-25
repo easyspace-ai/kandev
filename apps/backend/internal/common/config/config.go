@@ -175,6 +175,9 @@ type FeaturesConfig struct {
 	// Office gates the autonomous-agent feature: backend service construction,
 	// HTTP/WS route registration, and frontend nav/route visibility.
 	Office bool `mapstructure:"office" json:"office"`
+	// Design gates the Design workspace: project runtime, HTTP routes, and
+	// frontend /design navigation.
+	Design bool `mapstructure:"design" json:"design"`
 }
 
 // LoggingConfig holds logging configuration.

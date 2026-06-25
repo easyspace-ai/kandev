@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import {
   IconArchive,
   IconArrowRight,
@@ -35,6 +36,7 @@ import {
   type TaskMoveWorkflow,
 } from "@/components/task/task-move-context-menu";
 import { cn } from "@/lib/utils";
+import i18n from "@/lib/i18n";
 
 type ItemEntry = {
   kind: "item";
@@ -88,14 +90,17 @@ type BuildKanbanCardMenuEntriesArgs = {
 };
 
 function StepBadges({ step, isCurrent }: { step: TaskMoveStep; isCurrent: boolean }) {
+  const { t } = useTranslation();
   const hasAutoStart = stepHasAutoStart(step);
   if (!isCurrent && !hasAutoStart) return null;
 
   return (
     <span className="ml-auto flex items-center gap-1 text-[10px] text-muted-foreground">
-      {isCurrent && <span data-testid={`task-context-step-current-${step.id}`}>Current</span>}
+      {isCurrent && (
+        <span data-testid={`task-context-step-current-${step.id}`}>{t("kanban.current")}</span>
+      )}
       {hasAutoStart && (
-        <span data-testid={`task-context-step-autostart-${step.id}`}>Auto-start</span>
+        <span data-testid={`task-context-step-autostart-${step.id}`}>{t("kanban.autoStart")}</span>
       )}
     </span>
   );
@@ -138,7 +143,7 @@ function buildMoveToCurrentWorkflowSubmenu({
     key: "move-to",
     testId: "task-context-move-to",
     icon: <IconArrowRight className="mr-2 h-4 w-4" />,
-    label: "Move to",
+    label: i18n.t("kanban.moveTo"),
     disabled,
     className: "w-48",
     children: steps.map((step) => buildStepEntry(step, currentStepId, onMoveToStep)),
@@ -165,7 +170,7 @@ function buildWorkflowTargetEntry({
       label: <span className="flex-1 truncate">{workflow.name}</span>,
       trailing: (
         <span data-testid="task-context-disabled-reason" className="ml-2 text-[10px]">
-          No steps
+          {i18n.t("kanban.noSteps")}
         </span>
       ),
     };
@@ -204,7 +209,7 @@ function buildSendToWorkflowSubmenu({
     key: "send-to-workflow",
     testId: "task-context-send-to-workflow",
     icon: <IconLogicBuffer className="mr-2 h-4 w-4" />,
-    label: "Send to workflow",
+    label: i18n.t("kanban.sendToWorkflow"),
     disabled,
     className: "w-56",
     children: targets.map((workflow) =>
@@ -233,7 +238,7 @@ function buildLinkSubmenu({
     key: "link",
     testId: "task-context-link",
     icon: <IconLink className="mr-2 h-4 w-4" />,
-    label: "Link",
+    label: i18n.t("kanban.link"),
     disabled,
     className: "w-56",
     children: [
@@ -242,7 +247,7 @@ function buildLinkSubmenu({
         key: "link-github-pull-request",
         testId: "task-context-link-github-pull-request",
         icon: <IconGitPullRequest className="mr-2 h-4 w-4" />,
-        label: "GitHub Pull Request",
+        label: i18n.t("kanban.linkGitHubPR"),
         disabled: disabled || !onLinkPullRequest,
         onSelect: onLinkPullRequest,
       },
@@ -251,7 +256,7 @@ function buildLinkSubmenu({
         key: "link-github-issue",
         testId: "task-context-link-github-issue",
         icon: <IconCircleDot className="mr-2 h-4 w-4" />,
-        label: "GitHub Issue",
+        label: i18n.t("kanban.linkGitHubIssue"),
         disabled: disabled || !onLinkIssue,
         onSelect: onLinkIssue,
       },
@@ -283,7 +288,7 @@ export function buildKanbanCardMenuEntries({
       kind: "item",
       key: "edit",
       icon: <IconPencil className="mr-2 h-4 w-4" />,
-      label: "Edit",
+      label: i18n.t("common.edit"),
       disabled: isProcessing || !onEdit,
       onSelect: onEdit,
     },
@@ -321,7 +326,7 @@ export function buildKanbanCardMenuEntries({
     ) : (
       <IconArchive className="mr-2 h-4 w-4" />
     ),
-    label: "Archive",
+    label: i18n.t("common.archive"),
     disabled: isProcessing || !onArchive,
     onSelect: onArchive,
   });
@@ -335,7 +340,7 @@ export function buildKanbanCardMenuEntries({
     ) : (
       <IconTrash className="mr-2 h-4 w-4" />
     ),
-    label: "Delete",
+    label: i18n.t("common.delete"),
     destructive: true,
     disabled: isProcessing || !onDelete,
     onSelect: onDelete,

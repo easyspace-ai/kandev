@@ -1,6 +1,7 @@
 "use client";
 
 import { memo } from "react";
+import { useTranslation } from "react-i18next";
 import {
   IconLoader2,
   IconFileInvoice,
@@ -26,6 +27,8 @@ type UpdateButtonProps = {
 };
 
 function UpdateButton({ isCreatingTask, hasTitle, onUpdate }: UpdateButtonProps) {
+  const { t } = useTranslation();
+
   return (
     <Button
       type="button"
@@ -37,10 +40,10 @@ function UpdateButton({ isCreatingTask, hasTitle, onUpdate }: UpdateButtonProps)
       {isCreatingTask ? (
         <>
           <IconLoader2 className="h-3.5 w-3.5 animate-spin" />
-          Updating...
+          {t("common.actions.updating")}
         </>
       ) : (
-        "Update"
+        t("common.actions.update")
       )}
     </Button>
   );
@@ -63,7 +66,8 @@ function StartTaskSplitButton({
   onAltAction,
   onPlanModeAction,
 }: StartTaskSplitButtonProps) {
-  const altLabel = isEditMode ? "Update task" : "Create only";
+  const { t } = useTranslation();
+  const altLabel = isEditMode ? t("task.create.updateTask") : t("task.create.createOnly");
 
   return (
     <div className="flex flex-col w-full sm:w-auto gap-2 sm:gap-0">
@@ -80,7 +84,7 @@ function StartTaskSplitButton({
           ) : (
             <IconSend className="h-3.5 w-3.5" />
           )}
-          {isCreatingTask ? "Starting..." : "Start task"}
+          {isCreatingTask ? t("task.create.starting") : t("task.create.startTask")}
         </Button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -102,7 +106,7 @@ function StartTaskSplitButton({
                 data-testid="submit-plan-mode"
               >
                 <IconFileInvoice className="h-3.5 w-3.5 mr-1.5" />
-                Start task in plan mode
+                {t("task.create.startPlanMode")}
               </DropdownMenuItem>
             )}
             <DropdownMenuItem
@@ -111,7 +115,7 @@ function StartTaskSplitButton({
               data-testid="submit-create-without-agent"
             >
               <IconPlus className="h-3.5 w-3.5 mr-1.5" />
-              {isEditMode ? "Update task" : "Create without starting agent"}
+              {isEditMode ? t("task.create.updateTask") : t("task.create.createWithoutStarting")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -127,7 +131,7 @@ function StartTaskSplitButton({
           data-testid="mobile-plan-mode"
         >
           <IconFileInvoice className="h-3.5 w-3.5" />
-          Plan mode
+          {t("task.create.planMode")}
         </Button>
       )}
       <Button
@@ -163,6 +167,7 @@ function DefaultSubmitButton({
   hasDescription,
   disabled,
 }: DefaultSubmitButtonProps) {
+  const { t } = useTranslation();
   const planModeStyle =
     isCreateMode && !hasDescription
       ? "bg-blue-600 border-blue-500 text-white hover:bg-blue-700 hover:text-white"
@@ -182,20 +187,20 @@ function DefaultSubmitButton({
           return (
             <>
               <IconLoader2 className="h-3.5 w-3.5 animate-spin" />
-              {isEditMode ? "Updating..." : "Starting..."}
+              {isEditMode ? t("common.actions.updating") : t("task.create.starting")}
             </>
           );
         }
-        if (isSessionMode) return "Create Session";
+        if (isSessionMode) return t("task.create.createSession");
         if (isCreateMode) {
           return (
             <>
               <IconFileInvoice className="h-3.5 w-3.5" />
-              Start Plan Mode
+              {t("task.create.startPlanMode")}
             </>
           );
         }
-        return "Update task";
+        return t("task.create.updateTask");
       })()}
     </Button>
   );
@@ -262,6 +267,16 @@ function computeBaseDisabled(props: TaskCreateDialogFooterProps) {
 
 export type ButtonKind = "update" | "start-task" | "default";
 
+// Translation keys for reason constants
+export const REASON_TITLE_KEY = "task.reasons.addTitle";
+export const REASON_REPO_KEY = "task.reasons.selectRepo";
+export const REASON_BRANCH_KEY = "task.reasons.selectBranch";
+export const REASON_WORKSPACE_KEY = "task.reasons.selectWorkspace";
+export const REASON_WORKFLOW_KEY = "task.reasons.selectWorkflow";
+export const REASON_AGENT_KEY = "task.reasons.selectAgent";
+export const REASON_DESCRIPTION_KEY = "task.reasons.addDescription";
+
+// Legacy constants for backward compatibility - will be deprecated
 export const REASON_TITLE = "Add a task title";
 export const REASON_REPO = "Select a repository";
 export const REASON_BRANCH = "Select a branch";

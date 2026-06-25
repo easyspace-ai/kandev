@@ -2,7 +2,9 @@ import { fromApiSidebarDraft, fromApiSidebarView } from "@/lib/state/slices/ui/s
 import type { SidebarView, SidebarViewDraft } from "@/lib/state/slices/ui/sidebar-view-types";
 import { DEFAULT_VOICE_MODE_STATE, type VoiceModeState } from "@/lib/state/slices/settings/types";
 import type { SavedLayout, SidebarTaskPrefsApi, UserSettingsResponse } from "@/lib/types/http";
+import type { UiLanguage } from "@/lib/types/http-user-settings";
 import type { VoiceModeSettings } from "@/lib/types/http-voice";
+import { normalizeUiLanguage } from "@/lib/i18n";
 
 export type UserSettingsData = NonNullable<UserSettingsResponse["settings"]>;
 
@@ -12,6 +14,10 @@ export function parseTerminalLinkBehavior(value: string | undefined): "new_tab" 
 
 export function parseChangesPanelLayout(value: string | undefined): "flat" | "tree" {
   return value === "flat" ? "flat" : "tree";
+}
+
+export function parseUiLanguage(value: string | undefined): UiLanguage {
+  return normalizeUiLanguage(value);
 }
 
 export function parseSystemMetricsDisplay(value: UserSettingsData["system_metrics_display"]) {
@@ -43,6 +49,7 @@ function buildTerminalFields(s: UserSettingsData) {
     terminalFontFamily: s.terminal_font_family || null,
     terminalFontSize: s.terminal_font_size || null,
     changesPanelLayout: parseChangesPanelLayout(s.changes_panel_layout),
+    uiLanguage: parseUiLanguage(s.ui_language),
   };
 }
 
@@ -165,6 +172,7 @@ export function mapUserSettingsResponse(response: UserSettingsResponse | null) {
       terminalFontFamily: null,
       terminalFontSize: null,
       changesPanelLayout: "tree" as const,
+      uiLanguage: "en" as const,
       ...buildSystemMetricsDisplayFields(undefined),
       voiceMode: { ...DEFAULT_VOICE_MODE_STATE },
       ...buildLspFields(undefined),

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { IconCheck, IconX } from "@tabler/icons-react";
 import { Button } from "@kandev/ui/button";
 import { Textarea } from "@kandev/ui/textarea";
@@ -90,6 +91,7 @@ type ApprovalActionBarProps = {
 type Mode = "idle" | "approve" | "request_changes";
 
 export function ApprovalActionBar({ task }: ApprovalActionBarProps) {
+  const { t } = useTranslation();
   const [mode, setMode] = useState<Mode>("idle");
   const [comment, setComment] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -141,7 +143,7 @@ export function ApprovalActionBar({ task }: ApprovalActionBarProps) {
       {mode === "idle" && (
         <div className="flex items-center gap-2">
           <p className="text-sm text-muted-foreground flex-1">
-            Your review is requested on this task.
+            {t("task.approval.reviewRequested")}
           </p>
           <Button
             type="button"
@@ -150,7 +152,7 @@ export function ApprovalActionBar({ task }: ApprovalActionBarProps) {
             data-testid="approval-action-approve"
             onClick={() => setMode("approve")}
           >
-            <IconCheck className="h-3.5 w-3.5 mr-1" /> Approve
+            <IconCheck className="h-3.5 w-3.5 mr-1" /> {t("task.approval.approve")}
           </Button>
           <Button
             type="button"
@@ -160,7 +162,7 @@ export function ApprovalActionBar({ task }: ApprovalActionBarProps) {
             data-testid="approval-action-request-changes"
             onClick={() => setMode("request_changes")}
           >
-            <IconX className="h-3.5 w-3.5 mr-1" /> Request changes
+            <IconX className="h-3.5 w-3.5 mr-1" /> {t("task.approval.requestChanges")}
           </Button>
         </div>
       )}
@@ -202,11 +204,13 @@ function ApprovalCommentForm({
   onCancel,
   onSubmit,
 }: ApprovalCommentFormProps) {
+  const { t } = useTranslation();
   const required = mode === "request_changes";
   const placeholder =
-    mode === "approve" ? "Add an optional comment" : "Describe what needs to change";
+    mode === "approve" ? t("task.approval.optionalComment") : t("task.approval.describeChanges");
   const submitDisabled = submitting || (required && !comment.trim());
-  const submitLabel = mode === "approve" ? "Approve" : "Request changes";
+  const submitLabel =
+    mode === "approve" ? t("task.approval.approve") : t("task.approval.requestChanges");
   return (
     <div className="space-y-2">
       <Textarea
@@ -225,7 +229,7 @@ function ApprovalCommentForm({
           onClick={onCancel}
           disabled={submitting}
         >
-          Cancel
+          {t("common.cancel")}
         </Button>
         <Button
           type="button"
