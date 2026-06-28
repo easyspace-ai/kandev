@@ -477,6 +477,9 @@ func startAgentInfrastructure(
 	// reconciler when its agent type left the registry) self-heal on the
 	// next poll instead of looping on "profile not found" forever.
 	orchestratorSvc.SetProfileLookup(&profileLookupAdapter{store: repos.AgentSettings})
+	// Watcher dispatch self-heals a binding whose repository was soft-deleted
+	// after the watch was configured, instead of creating an orphan task row.
+	orchestratorSvc.SetRepositoryChecker(&repositoryLookupAdapter{svc: services.Task})
 
 	// Wire the watcher-dependency enumerator into the agent settings
 	// controller so the profile-delete UI can surface "this will also
@@ -1679,6 +1682,9 @@ func awaitShutdown(
 	// ============================================
 	quit := make(chan os.Signal, 2)
 	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM, syscall.SIGHUP)
+	log.Debug("shutdown signal handler armed",
+		zap.Int("pid", os.Getpid()),
+		zap.Int("ppid", os.Getppid()))
 	sig := <-quit
 
 	// If we get a second signal, exit immediately.
@@ -1689,6 +1695,8 @@ func awaitShutdown(
 		os.Exit(1)
 	}()
 
-	log.Info("Received shutdown signal", zap.String("signal", sig.String()))
+	log.Info("Received shutdown signal",
+		zap.String("signal", sig.String()),
+		zap.Int("pid", os.Getpid()))
 	runGracefulShutdown(server, orchestratorSvc, lifecycleMgr, runCleanups, log)
 }

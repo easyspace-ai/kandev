@@ -16,17 +16,30 @@ import type {
   DialogFormState,
   StoreSelections,
   TaskCreateEffectsArgs,
+  TaskRepoRow,
 } from "@/components/task-create-dialog-types";
 import {
   useAgentProfileAutopickEffect,
   useWorkflowAgentProfileEffect,
 } from "@/components/task-create-dialog-autopick";
 import { computeSelectedRepoCount } from "@/components/task-create-dialog-computed";
+import { createDebugLogger, isDebug } from "@/lib/debug/log";
 
 // Re-export autopick hooks for callers that imported them from this module.
 export { useWorkflowAgentProfileEffect };
 // Also re-exported for the test file, which expects the symbol to live here.
 export { decideAgentProfileAutopick } from "@/components/task-create-dialog-autopick";
+
+const selectionDebug = createDebugLogger("task-create:selection");
+
+type RepositoryAutoPickDecision = {
+  pickId: string | null;
+  source: string;
+  localStorageRepoId: string | null;
+  localStorageValid: boolean;
+  settingsRepoId: string | null;
+  settingsValid: boolean;
+};
 
 export function useWorkflowStepsEffect(fs: DialogFormState, workflowId: string | null) {
   const { selectedWorkflowId, setFetchedSteps } = fs;
@@ -56,6 +69,7 @@ export function useRepositoryAutoSelectEffect(
   open: boolean,
   workspaceId: string | null,
   repositories: Repository[],
+  lastUsedRepositoryId?: string | null,
 ) {
   // On open, ensure there's always at least one chip rendered: prefer the
   // user's last-used repo (or the workspace's only repo) so the chip lands
@@ -65,14 +79,10 @@ export function useRepositoryAutoSelectEffect(
   const { repositories: rows, useRemote, setRepositories } = fs;
   useEffect(() => {
     if (!open || !workspaceId || useRemote) return;
-    if (rows.length > 0) return;
-    const lastUsedRepoId = getLocalStorage<string | null>(STORAGE_KEYS.LAST_REPOSITORY_ID, null);
-    let pickId: string | null = null;
-    if (lastUsedRepoId && repositories.some((r: Repository) => r.id === lastUsedRepoId)) {
-      pickId = lastUsedRepoId;
-    } else if (repositories.length === 1) {
-      pickId = repositories[0].id;
-    }
+    const decision = decideRepositoryAutoPick(repositories, lastUsedRepositoryId);
+    const { pickId } = decision;
+    if (rows.length > 0 && !canReplaceEmptyRepositoryPlaceholder(rows, pickId)) return;
+    logRepositoryAutoPick(workspaceId, repositories.length, decision);
     // Use the functional setter so the deferred microtask sees fresh state.
     // Without this, a sibling effect (resetTaskForm / useLockedFieldSync) that
     // seeds rows from `initialValues.repositoryId` synchronously races with
@@ -80,15 +90,94 @@ export function useRepositoryAutoSelectEffect(
     // and would blindly clobber the initialValues-seeded row.
     void Promise.resolve().then(() => {
       setRepositories((prev) => {
-        if (prev.length > 0) return prev;
+        if (prev.length > 0) {
+          if (canReplaceEmptyRepositoryPlaceholder(prev, pickId)) {
+            return [buildRepositoryAutoPickRow(prev[0]?.key ?? "row-0", pickId!)];
+          }
+          if (isDebug()) {
+            selectionDebug("repository-autopick-skip", {
+              reason: "rows-seeded-before-microtask",
+              row_count: prev.length,
+            });
+          }
+          return prev;
+        }
         return [
-          pickId
-            ? { key: "row-0", repositoryId: pickId, branch: "" }
-            : { key: "row-0", branch: "" },
+          pickId ? buildRepositoryAutoPickRow("row-0", pickId) : { key: "row-0", branch: "" },
         ];
       });
     });
-  }, [open, repositories, rows, useRemote, workspaceId, setRepositories]);
+  }, [open, repositories, rows, useRemote, workspaceId, setRepositories, lastUsedRepositoryId]);
+}
+
+function decideRepositoryAutoPick(
+  repositories: Repository[],
+  lastUsedRepositoryId?: string | null,
+): RepositoryAutoPickDecision {
+  const localStorageRepoId = getLocalStorage<string | null>(STORAGE_KEYS.LAST_REPOSITORY_ID, null);
+  const settingsRepoId = lastUsedRepositoryId ?? null;
+  const localStorageValid = isRepositoryIdValid(localStorageRepoId, repositories);
+  const settingsValid = isRepositoryIdValid(settingsRepoId, repositories);
+  if (localStorageRepoId && localStorageValid) {
+    return {
+      pickId: localStorageRepoId,
+      source: "localStorage:lastRepositoryId",
+      localStorageRepoId,
+      localStorageValid,
+      settingsRepoId,
+      settingsValid,
+    };
+  }
+  if (settingsRepoId && settingsValid) {
+    return {
+      pickId: settingsRepoId,
+      source: "settings:taskCreateLastUsed",
+      localStorageRepoId,
+      localStorageValid,
+      settingsRepoId,
+      settingsValid,
+    };
+  }
+  return {
+    pickId: repositories.length === 1 ? repositories[0].id : null,
+    source: repositories.length === 1 ? "single-workspace-repo" : "empty-row",
+    localStorageRepoId,
+    localStorageValid,
+    settingsRepoId,
+    settingsValid,
+  };
+}
+
+function isRepositoryIdValid(repositoryId: string | null, repositories: Repository[]): boolean {
+  return Boolean(repositoryId && repositories.some((r: Repository) => r.id === repositoryId));
+}
+
+function logRepositoryAutoPick(
+  workspaceId: string,
+  repoCount: number,
+  decision: RepositoryAutoPickDecision,
+) {
+  if (!isDebug()) return;
+  selectionDebug("repository-autopick", {
+    workspace_id: workspaceId,
+    local_storage_id: decision.localStorageRepoId ?? "-",
+    local_storage_valid: decision.localStorageValid,
+    settings_id: decision.settingsRepoId ?? "-",
+    settings_valid: decision.settingsValid,
+    repo_count: repoCount,
+    source: decision.source,
+    pick: decision.pickId ?? "-",
+  });
+}
+
+function buildRepositoryAutoPickRow(key: string, repositoryId: string): TaskRepoRow {
+  return { key, repositoryId, branch: "" };
+}
+
+function canReplaceEmptyRepositoryPlaceholder(rows: TaskRepoRow[], pickId: string | null): boolean {
+  if (!pickId || rows.length !== 1) return false;
+  const row = rows[0];
+  return Boolean(row && !row.repositoryId && !row.localPath && !row.branch);
 }
 
 export function useDiscoverReposEffect(
@@ -275,6 +364,13 @@ function pickDefaultExecutorProfileId(
   return executorProfile?.id ?? eligibleProfiles[0].id;
 }
 
+type ExecutorAutopickContext = {
+  executors: Executor[];
+  workspaceDefaults: StoreSelections["workspaceDefaults"];
+  noRepository: boolean;
+  preferLocalExecutor: boolean;
+};
+
 function useMultiRepoGuardEffect(
   open: boolean,
   executorProfileId: string,
@@ -307,6 +403,96 @@ function useMultiRepoGuardEffect(
   }, [open, executorProfileId, executors, selectedRepoCount, setExecutorProfileId]);
 }
 
+function useExecutorIdAutopickEffect({
+  open,
+  executorId,
+  context,
+  setExecutorId,
+}: {
+  open: boolean;
+  executorId: string;
+  context: ExecutorAutopickContext;
+  setExecutorId: (id: string) => void;
+}) {
+  const { executors, workspaceDefaults, noRepository, preferLocalExecutor } = context;
+  useEffect(() => {
+    if (!open || executorId || executors.length === 0) return;
+    const pick = pickDefaultExecutorId(
+      executors,
+      workspaceDefaults,
+      noRepository,
+      preferLocalExecutor,
+    );
+    if (isDebug()) {
+      selectionDebug("executor-autopick", {
+        current: "-",
+        pick: pick ?? "-",
+        executor_count: executors.length,
+        workspace_default: workspaceDefaults?.default_executor_id ?? "-",
+        no_repository: noRepository,
+        prefer_local_executor: preferLocalExecutor,
+      });
+    }
+    if (pick) void Promise.resolve().then(() => setExecutorId(pick));
+  }, [
+    open,
+    executorId,
+    executors,
+    workspaceDefaults,
+    setExecutorId,
+    noRepository,
+    preferLocalExecutor,
+  ]);
+}
+
+function useExecutorProfileAutopickEffect({
+  open,
+  executorProfileId,
+  context,
+  setExecutorProfileId,
+}: {
+  open: boolean;
+  executorProfileId: string;
+  context: ExecutorAutopickContext;
+  setExecutorProfileId: (id: string) => void;
+}) {
+  const { executors, workspaceDefaults, noRepository, preferLocalExecutor } = context;
+  useEffect(() => {
+    // Auto-select executor profile: last used (localStorage) → source-aware
+    // executor default → first eligible profile.
+    if (!open || executorProfileId || executors.length === 0) return;
+    const pick = pickDefaultExecutorProfileId(
+      executors,
+      workspaceDefaults,
+      noRepository,
+      preferLocalExecutor,
+    );
+    if (isDebug()) {
+      const lastId = getLocalStorage<string | null>(STORAGE_KEYS.LAST_EXECUTOR_PROFILE_ID, null);
+      const allProfiles = flattenExecutorProfiles(executors);
+      selectionDebug("executor-profile-autopick", {
+        current: "-",
+        pick: pick ?? "-",
+        local_storage_id: lastId ?? "-",
+        local_storage_valid: Boolean(lastId && allProfiles.some((p) => p.id === lastId)),
+        profile_count: allProfiles.length,
+        workspace_default_executor: workspaceDefaults?.default_executor_id ?? "-",
+        no_repository: noRepository,
+        prefer_local_executor: preferLocalExecutor,
+      });
+    }
+    if (pick) void Promise.resolve().then(() => setExecutorProfileId(pick));
+  }, [
+    open,
+    executorProfileId,
+    executors,
+    workspaceDefaults,
+    setExecutorProfileId,
+    noRepository,
+    preferLocalExecutor,
+  ]);
+}
+
 export function useDefaultSelectionsEffect(
   fs: DialogFormState,
   open: boolean,
@@ -326,47 +512,23 @@ export function useDefaultSelectionsEffect(
   } = fs;
   const preferLocalExecutor =
     !noRepository && !useRemote && repositories.some((row) => Boolean(row.localPath));
+  const executorAutopickContext = useMemo(
+    () => ({ executors, workspaceDefaults, noRepository, preferLocalExecutor }),
+    [executors, workspaceDefaults, noRepository, preferLocalExecutor],
+  );
   useAgentProfileAutopickEffect(fs, open, sel, workflows);
-
-  useEffect(() => {
-    if (!open || executorId || executors.length === 0) return;
-    const pick = pickDefaultExecutorId(
-      executors,
-      workspaceDefaults,
-      noRepository,
-      preferLocalExecutor,
-    );
-    if (pick) void Promise.resolve().then(() => setExecutorId(pick));
-  }, [
+  useExecutorIdAutopickEffect({
     open,
     executorId,
-    executors,
-    workspaceDefaults,
+    context: executorAutopickContext,
     setExecutorId,
-    noRepository,
-    preferLocalExecutor,
-  ]);
-
-  useEffect(() => {
-    // Auto-select executor profile: last used (localStorage) → source-aware
-    // executor default → first eligible profile.
-    if (!open || executorProfileId || executors.length === 0) return;
-    const pick = pickDefaultExecutorProfileId(
-      executors,
-      workspaceDefaults,
-      noRepository,
-      preferLocalExecutor,
-    );
-    if (pick) void Promise.resolve().then(() => setExecutorProfileId(pick));
-  }, [
+  });
+  useExecutorProfileAutopickEffect({
     open,
     executorProfileId,
-    executors,
-    workspaceDefaults,
+    context: executorAutopickContext,
     setExecutorProfileId,
-    noRepository,
-    preferLocalExecutor,
-  ]);
+  });
 
   // Derive executorId from the selected executor profile
   useEffect(() => {
@@ -374,6 +536,12 @@ export function useDefaultSelectionsEffect(
     for (const executor of executors) {
       const match = (executor.profiles ?? []).find((p) => p.id === executorProfileId);
       if (match) {
+        if (isDebug()) {
+          selectionDebug("executor-derived-from-profile", {
+            executor_profile_id: executorProfileId,
+            executor_id: executor.id,
+          });
+        }
         void Promise.resolve().then(() => setExecutorId(executor.id));
         return;
       }
@@ -457,7 +625,7 @@ export function useTaskCreateDialogEffects(fs: DialogFormState, args: TaskCreate
   } = args;
   useWorkflowStepsEffect(fs, workflowId);
   useWorkflowAgentProfileEffect(fs, workflows, agentProfiles, compatibleAgentProfiles);
-  useRepositoryAutoSelectEffect(fs, open, workspaceId, repositories);
+  useRepositoryAutoSelectEffect(fs, open, workspaceId, repositories, args.lastUsedRepositoryId);
   useDiscoverReposEffect(fs, open, workspaceId, repositoriesLoading, toast);
   useCurrentLocalBranchEffect(fs, open, workspaceId, repositories);
   useResetBranchOnLocalSwitchEffect(fs, isLocalExecutor, args.preserveBranch);
