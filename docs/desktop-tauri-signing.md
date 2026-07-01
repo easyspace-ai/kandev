@@ -1,18 +1,20 @@
 # Tauri Desktop Signing
 
-Public recommended desktop releases require signing on macOS and Windows. The release workflow fails closed by default when those secrets are missing.
+The release workflow signs desktop artifacts opportunistically. Complete macOS and Windows signing inputs produce signed/notarized artifacts. Missing or incomplete inputs do not block the release; those platform artifacts are built unsigned and the GitHub release notes get an unsigned-artifact warning.
 
-Use `allow_unsigned_desktop=true` only for internal validation builds. That mode may upload workflow artifacts for maintainer inspection, but it does not publish a GitHub release, npm packages, Homebrew updates, or public container tags. Unsigned desktop artifacts are internal validation only and must not be presented as trusted public downloads.
+Unsigned desktop artifacts may require manual OS security bypasses and must not be presented as trusted downloads.
+
+Use `desktop_validation_only=true` for maintainer inspection builds. That mode uploads workflow artifacts but does not publish a GitHub release, npm packages, Homebrew updates, or public container tags.
 
 ## macOS
 
-Required signing secrets:
+Signing inputs:
 
 - `APPLE_CERTIFICATE`: base64 `.p12` Developer ID Application certificate.
 - `APPLE_CERTIFICATE_PASSWORD`: export password for the `.p12`.
 - `KEYCHAIN_PASSWORD`: temporary CI keychain password.
 
-Required notarization secrets, choose one path:
+Notarization inputs, choose one path:
 
 - Apple ID path: `APPLE_ID`, `APPLE_PASSWORD`, `APPLE_TEAM_ID`.
 - App Store Connect API path: `APPLE_API_KEY`, `APPLE_API_ISSUER`, `APPLE_API_KEY_P8`.
@@ -23,7 +25,7 @@ Optional:
 
 ## Windows
 
-Required signing secrets:
+Signing inputs:
 
 - `WINDOWS_CERTIFICATE`: base64 `.pfx` code signing certificate.
 - `WINDOWS_CERTIFICATE_PASSWORD`: export password for the `.pfx`.
