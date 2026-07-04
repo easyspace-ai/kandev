@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
+
 import Link from "@/components/routing/app-link";
 import { useAppStore } from "@/components/state-provider";
 import { useRouter } from "@/lib/routing/client-router";
@@ -8,18 +9,18 @@ import { useRouter } from "@/lib/routing/client-router";
 export default function AutomationsTopLevelPage() {
   const router = useRouter();
   const workspaces = useAppStore((s) => s.workspaces.items);
-  const redirected = useRef(false);
+
+  const soleWorkspaceId = workspaces.length === 1 ? workspaces[0].id : null;
 
   useEffect(() => {
-    if (workspaces.length !== 1 || redirected.current) return;
-    redirected.current = true;
-    router.replace(`/settings/workspace/${workspaces[0].id}/automations`);
-  }, [router, workspaces]);
+    if (soleWorkspaceId) {
+      router.replace(`/settings/workspace/${soleWorkspaceId}/automations`);
+    }
+  }, [soleWorkspaceId, router]);
 
-  if (workspaces.length === 1) {
-    return null;
-  }
-
+  // Render the picker even while a single-workspace redirect is pending: the
+  // effect navigates away on the next tick, but if navigation is delayed or
+  // blocked the page degrades to the workspace list instead of a blank panel.
   if (workspaces.length === 0) {
     return (
       <div className="rounded-lg border border-dashed p-8 text-center">

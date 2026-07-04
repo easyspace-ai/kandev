@@ -2,6 +2,83 @@
 
 All notable changes to Kandev.
 
+## 0.73.0 - 2026-07-03
+
+### Features
+
+- filter Jira tickets by project statuses ([#1588](https://github.com/kdlbs/kandev/pull/1588)) ([#1595](https://github.com/kdlbs/kandev/pull/1595))
+- add Devin ACP agent integration ([#1497](https://github.com/kdlbs/kandev/pull/1497)) by @jijiamoer
+
+### Bug Fixes
+
+- preserve active workspace on settings bootstrap ([#1591](https://github.com/kdlbs/kandev/pull/1591))
+- clear stale agent state on inactive workspace ([#1592](https://github.com/kdlbs/kandev/pull/1592))
+- support postgres database stats page ([#1589](https://github.com/kdlbs/kandev/pull/1589))
+- persist live executor runtime state ([#1585](https://github.com/kdlbs/kandev/pull/1585)) ([#1587](https://github.com/kdlbs/kandev/pull/1587))
+- correct Linear ticket-number search filter ([#1584](https://github.com/kdlbs/kandev/pull/1584)) by @dk-blackfuel
+- recover stale prompts and invalid monitors ([#1581](https://github.com/kdlbs/kandev/pull/1581))
+
+## 0.72.0 - 2026-07-02
+
+### Features
+
+- press Enter on a dialog to run its semantic action ([#1565](https://github.com/kdlbs/kandev/pull/1565))
+
+### Bug Fixes
+
+- pause on clarification timeout ([#1580](https://github.com/kdlbs/kandev/pull/1580))
+- keep slash command selections as drafts ([#1576](https://github.com/kdlbs/kandev/pull/1576))
+- preserve task create defaults after refresh ([#1575](https://github.com/kdlbs/kandev/pull/1575))
+- prevent infinite refetch loop on the automations settings page ([#1573](https://github.com/kdlbs/kandev/pull/1573)) by @dk-blackfuel
+- add task lifecycle diagnostics ([#1571](https://github.com/kdlbs/kandev/pull/1571))
+
+## 0.71.0 - 2026-07-01
+
+### Features
+
+- allow multiline custom answers in clarification overlay ([#1566](https://github.com/kdlbs/kandev/pull/1566))
+- add Download option to file browser context menu ([#1567](https://github.com/kdlbs/kandev/pull/1567)) by @StefanFVogel
+
+### Bug Fixes
+
+- avoid stale task worktree repository launches ([#1568](https://github.com/kdlbs/kandev/pull/1568))
+- refresh sidebar tasks when the active workspace changes ([#1564](https://github.com/kdlbs/kandev/pull/1564)) by @StefanFVogel
+- keep user-selected terminal session active instead of auto-handoff ([#1562](https://github.com/kdlbs/kandev/pull/1562)) by @jingrandev
+
+## 0.70.0 - 2026-07-01
+
+### Features
+
+- add per-watch dispatch sorting to the Linear issue watcher ([#1553](https://github.com/kdlbs/kandev/pull/1553)) by @nlenepveu
+- redirect and toast when focused task is auto-deleted ([#1544](https://github.com/kdlbs/kandev/pull/1544))
+- support remote macos ssh hosts ([#1534](https://github.com/kdlbs/kandev/pull/1534))
+
+### Bug Fixes
+
+- improve ci auto-fix delivery ([#1560](https://github.com/kdlbs/kandev/pull/1560))
+- preserve nested markdown code fences ([#1557](https://github.com/kdlbs/kandev/pull/1557))
+- trigger workflow on agent task messages ([#1555](https://github.com/kdlbs/kandev/pull/1555))
+- sync archived task websocket removals ([#1556](https://github.com/kdlbs/kandev/pull/1556))
+- keep acknowledged agent errors hidden ([#1558](https://github.com/kdlbs/kandev/pull/1558))
+- keep completed office comments editable ([#1548](https://github.com/kdlbs/kandev/pull/1548))
+- restore workspace deletion from settings ([#1547](https://github.com/kdlbs/kandev/pull/1547))
+- keep tasks active while sibling sessions run ([#1551](https://github.com/kdlbs/kandev/pull/1551))
+- persist task create last-used selections ([#1550](https://github.com/kdlbs/kandev/pull/1550))
+- coalesce ci auto-fix queue rounds ([#1552](https://github.com/kdlbs/kandev/pull/1552))
+- inherit current task profile for mcp tasks ([#1546](https://github.com/kdlbs/kandev/pull/1546))
+- skip cleanup block when stop fails for terminal sessions ([#1541](https://github.com/kdlbs/kandev/pull/1541)) by @dominikkucharski
+- focus changes panel for inactive task updates ([#1542](https://github.com/kdlbs/kandev/pull/1542))
+- prevent automatic session tab pinning ([#1538](https://github.com/kdlbs/kandev/pull/1538))
+- show repo slugs on kanban cards ([#1540](https://github.com/kdlbs/kandev/pull/1540))
+- show loading states for task detail ([#1536](https://github.com/kdlbs/kandev/pull/1536))
+- show sidebar spinner for created boot sessions ([#1537](https://github.com/kdlbs/kandev/pull/1537))
+- align ci chip with aggregate checks ([#1535](https://github.com/kdlbs/kandev/pull/1535))
+- prefer main for worktree base branches ([#1532](https://github.com/kdlbs/kandev/pull/1532))
+
+### Documentation
+
+- add debug log collection guide ([#1533](https://github.com/kdlbs/kandev/pull/1533))
+
 ## 0.69.0 - 2026-06-29
 
 ### Bug Fixes
