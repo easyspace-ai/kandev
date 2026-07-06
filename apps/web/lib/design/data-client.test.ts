@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { designTableBrowseSql } from "./data-client";
+import { designJobYamlPath, designTableBrowseSql } from "./data-client";
 
 describe("designTableBrowseSql", () => {
   it("quotes table names and applies limit", () => {
@@ -8,5 +8,11 @@ describe("designTableBrowseSql", () => {
 
   it("escapes embedded double quotes", () => {
     expect(designTableBrowseSql('weird"name')).toBe('SELECT * FROM "weird""name" LIMIT 100');
+  });
+});
+
+describe("designJobYamlPath", () => {
+  it("returns data/jobs path for job id", () => {
+    expect(designJobYamlPath("sync-mock")).toBe("data/jobs/sync-mock.yaml");
   });
 });

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslation } from "react-i18next";
 import type { FlatTaskNode } from "./use-tasks-tree";
 import type { TaskViewMode, OfficeTask } from "@/lib/state/slices/office/types";
 import { TaskRow } from "./task-row";
@@ -20,17 +21,19 @@ function IssueListView({
   expandedIds,
   onToggleExpand,
   agentMap,
+  t,
 }: {
   flatNodes: FlatTaskNode[];
   expandedIds: Set<string>;
   onToggleExpand: (id: string) => void;
   agentMap: Map<string, string>;
+  t: (key: string) => string;
 }) {
   if (flatNodes.length === 0)
     return (
       <EmptyState
-        message="No tasks found."
-        description="Create a task or let agents generate them from routines."
+        message={t("office.officeTasks.content.noTasks")}
+        description={t("office.officeTasks.content.noTasksDesc")}
       />
     );
 
@@ -64,7 +67,8 @@ export function TasksContent({
   onToggleExpand,
   agentMap,
 }: IssuesContentProps) {
-  if (isLoading) return <EmptyState message="Loading tasks..." />;
+  const { t } = useTranslation();
+  if (isLoading) return <EmptyState message={t("office.officeTasks.content.loading")} />;
 
   if (viewMode === "board") {
     return <TaskBoard tasks={flatNodes.map((n) => n.task)} />;
@@ -76,6 +80,7 @@ export function TasksContent({
       expandedIds={expandedIds}
       onToggleExpand={onToggleExpand}
       agentMap={agentMap}
+      t={t}
     />
   );
 }

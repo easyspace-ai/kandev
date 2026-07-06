@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@kandev/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@kandev/ui/tabs";
 import { IconPlus } from "@tabler/icons-react";
@@ -42,6 +43,7 @@ type RoutineFormData = {
 };
 
 function useRoutineActions(workspaceId: string | null, fetchRoutines: () => Promise<void>) {
+  const { t } = useTranslation();
   const handleToggle = useCallback(
     async (id: string, active: boolean) => {
       try {
@@ -50,12 +52,14 @@ function useRoutineActions(workspaceId: string | null, fetchRoutines: () => Prom
           unknown
         >);
         await fetchRoutines();
-        toast.success(active ? "Routine activated" : "Routine paused");
+        toast.success(
+          active ? t("office.routine.list.activated") : t("office.routine.list.paused"),
+        );
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Failed to update routine");
+        toast.error(err instanceof Error ? err.message : t("office.routine.list.saveFailed"));
       }
     },
-    [fetchRoutines],
+    [fetchRoutines, t],
   );
 
   const handleDelete = useCallback(
@@ -63,12 +67,12 @@ function useRoutineActions(workspaceId: string | null, fetchRoutines: () => Prom
       try {
         await deleteRoutine(id);
         await fetchRoutines();
-        toast.success("Routine deleted");
+        toast.success(t("office.routine.list.deleted"));
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Failed to delete routine");
+        toast.error(err instanceof Error ? err.message : t("office.routine.list.deleteFailed"));
       }
     },
-    [fetchRoutines],
+    [fetchRoutines, t],
   );
 
   const handleCreate = useCallback(
@@ -101,12 +105,12 @@ function useRoutineActions(workspaceId: string | null, fetchRoutines: () => Prom
         }
         onDone();
         await fetchRoutines();
-        toast.success("Routine created");
+        toast.success(t("office.routine.create.title"));
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Failed to create routine");
+        toast.error(err instanceof Error ? err.message : t("office.routine.list.saveFailed"));
       }
     },
-    [workspaceId, fetchRoutines],
+    [workspaceId, fetchRoutines, t],
   );
 
   return { handleToggle, handleDelete, handleCreate };
@@ -182,6 +186,7 @@ function useRoutinesData(workspaceId: string | null) {
 }
 
 export function RoutinesContent() {
+  const { t } = useTranslation();
   const workspaceId = useAppStore((s) => s.workspaces.activeId);
   const agents = useAppStore((s) => s.office.agentProfiles);
   const [showCreate, setShowCreate] = useState(false);
@@ -198,29 +203,29 @@ export function RoutinesContent() {
       try {
         await runRoutine(id);
         setRuns(await fetchRuns());
-        toast.success("Routine started");
+        toast.success(t("office.routine.list.started"));
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Failed to run routine");
+        toast.error(err instanceof Error ? err.message : t("office.routine.list.runFailed"));
       }
     },
-    [fetchRuns, setRuns],
+    [fetchRuns, setRuns, t],
   );
 
   return (
     <div className="space-y-4 p-6">
       <div className="flex justify-end">
         <Button size="sm" onClick={() => setShowCreate(true)} className="cursor-pointer">
-          <IconPlus className="h-4 w-4 mr-1" /> New Routine
+          <IconPlus className="h-4 w-4 mr-1" /> {t("office.routine.list.newRoutine")}
         </Button>
       </div>
 
       <Tabs defaultValue="routines">
         <TabsList>
           <TabsTrigger value="routines" className="cursor-pointer">
-            All
+            {t("office.routine.list.all")}
           </TabsTrigger>
           <TabsTrigger value="runs" className="cursor-pointer">
-            Runs
+            {t("office.routine.list.runs")}
           </TabsTrigger>
         </TabsList>
 
@@ -265,13 +270,14 @@ function RoutinesList({
   onRunNow: (id: string) => void;
   onDelete: (id: string) => void;
 }) {
+  const { t } = useTranslation();
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
   if (routines.length === 0) {
     return (
       <EmptyState
-        message="No routines yet."
-        description="Routines automatically create tasks on a schedule or webhook trigger."
+        message={t("office.routine.list.noRoutines")}
+        description={t("office.routine.list.noRoutinesDesc")}
       />
     );
   }
@@ -295,11 +301,12 @@ function RoutinesList({
 }
 
 function RunsList({ runs }: { runs: RoutineRun[] }) {
+  const { t } = useTranslation();
   if (runs.length === 0) {
     return (
       <EmptyState
-        message="No runs yet."
-        description="Runs appear here when a routine is triggered."
+        message={t("office.routine.list.noRuns")}
+        description={t("office.routine.list.noRunsDesc")}
       />
     );
   }

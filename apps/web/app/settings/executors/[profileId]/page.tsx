@@ -1,6 +1,7 @@
 "use client";
 
 import { use, useCallback, useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useRouter } from "@/lib/routing/client-router";
 import { Button } from "@kandev/ui/button";
 import { Card, CardContent } from "@kandev/ui/card";
@@ -510,6 +511,7 @@ function ProfileEditSections({
 
 function ProfileEditForm({ executor, profile }: { executor: Executor; profile: ExecutorProfile }) {
   const router = useRouter();
+  const { t } = useTranslation();
   const { items: secrets } = useSecrets();
   const persistence = useProfilePersistence(executor, profile);
   const form = useProfileFormState(executor, profile);
@@ -582,6 +584,7 @@ function ProfileEditForm({ executor, profile }: { executor: Executor; profile: E
         profileName={profile.name}
         description={getExecutorDescription(executor.type)}
         actions={headerActions}
+        t={t}
       />
       <ProfileEditSections
         executor={executor}
@@ -604,6 +607,7 @@ function ProfileEditForm({ executor, profile }: { executor: Executor; profile: E
         }
         onSave={handleSave}
         onDelete={() => persistence.setDeleteDialogOpen(true)}
+        t={t}
       />
       <DeleteProfileDialog
         open={persistence.deleteDialogOpen}
@@ -611,6 +615,7 @@ function ProfileEditForm({ executor, profile }: { executor: Executor; profile: E
         onDelete={handleDelete}
         deleting={persistence.deleting}
         relatedDockerContainerCount={form.isDocker ? relatedContainers.containers.length : 0}
+        t={t}
       />
     </div>
   );

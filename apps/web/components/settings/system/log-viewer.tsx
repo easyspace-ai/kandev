@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslation } from "react-i18next";
 import { Card, CardContent, CardHeader, CardTitle } from "@kandev/ui/card";
 import { Button } from "@kandev/ui/button";
 import { Spinner } from "@kandev/ui/spinner";
@@ -29,17 +30,18 @@ function TailContent({
   loading: boolean;
   inMemoryOnly: boolean;
 }) {
+  const { t } = useTranslation();
   if (loading && tail.length === 0) {
     return (
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
-        <Spinner className="size-4" /> Loading log...
+        <Spinner className="size-4" /> {t("settings.system.logs.loadingLog")}
       </div>
     );
   }
   if (tail.length === 0) {
     return (
       <p className="text-sm text-muted-foreground" data-testid="system-log-tail-empty">
-        No recent log activity captured yet. Logs will appear as Kandev does work.
+        {t("settings.system.logs.noRecentActivity")}
       </p>
     );
   }
@@ -165,6 +167,7 @@ function TailHeader({
 }
 
 export function LogViewer() {
+  const { t } = useTranslation();
   const { files, isLoading: filesLoading } = useLogFiles();
   const { tail, isLoading: tailLoading, reload: reloadTail } = useLogTail(1000);
   const refreshFeedback = useActionFeedback();
@@ -209,7 +212,7 @@ export function LogViewer() {
 
       <Card data-testid="system-log-files-card">
         <CardHeader>
-          <CardTitle className="text-base">Log files</CardTitle>
+          <CardTitle className="text-base">{t("settings.system.logs.title")}</CardTitle>
         </CardHeader>
         <CardContent>
           {!files.length && filesLoading && (
@@ -221,11 +224,11 @@ export function LogViewer() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Name</TableHead>
-                  <TableHead>Kind</TableHead>
-                  <TableHead className="text-right">Size</TableHead>
-                  <TableHead>Modified</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableHead>{t("settings.system.logs.name")}</TableHead>
+                  <TableHead>{t("settings.system.logs.kind")}</TableHead>
+                  <TableHead className="text-right">{t("settings.system.logs.size")}</TableHead>
+                  <TableHead>{t("settings.system.logs.modified")}</TableHead>
+                  <TableHead className="text-right">{t("settings.system.logs.actions")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>

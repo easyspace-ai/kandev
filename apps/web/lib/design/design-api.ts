@@ -1,5 +1,6 @@
 import { fetchJson, type ApiRequestOptions } from "@/lib/api/client";
 import { getBackendConfig } from "@/lib/config";
+import type { DashboardSpec } from "@/lib/design/dashboard-types";
 
 export type DesignProject = {
   id: string;
@@ -229,4 +230,87 @@ export function completeDesignOnboarding(
       ...options?.init,
     },
   });
+}
+
+function designProjectPath(projectId: string, workspaceId: string, suffix: string) {
+  return `/api/v1/design/projects/${encodeURIComponent(projectId)}/${suffix}?workspaceId=${encodeURIComponent(workspaceId)}`;
+}
+
+export type DesignDirectSaveChange =
+  | { type: "text"; oldText: string; newText: string }
+  | { type: "style"; property: string; value: string };
+
+export type DesignDirectSaveResult = {
+  success: boolean;
+  file: string;
+  applied: Array<{ type: string; property?: string; success: boolean; reason?: string }>;
+  failedCount: number;
+};
+
+export function designDirectSave(
+  projectId: string,
+  workspaceId: string,
+  body: {
+    sourceLocation: { file: string; line: number; col: number };
+    changes: DesignDirectSaveChange[];
+  },
+  options?: ApiRequestOptions,
+) {
+  return fetchJson<{ data: DesignDirectSaveResult }>(
+    designProjectPath(projectId, workspaceId, "visual-edit/direct-save"),
+    {
+      ...options,
+      init: {
+        method: "POST",
+        body: JSON.stringify(body),
+        ...options?.init,
+      },
+    },
+  ).then((res) => res.data);
+}
+
+export function designEnableSourceMapping(
+  projectId: string,
+  workspaceId: string,
+  options?: ApiRequestOptions,
+) {
+  return fetchJson<{ data: { success: boolean; preview: string } }>(
+    designProjectPath(projectId, workspaceId, "visual-edit/enable-source-mapping"),
+    {
+      ...options,
+      init: { method: "POST", ...options?.init },
+    },
+  ).then((res) => res.data);
+}
+
+export function getDesignDashboard(
+  projectId: string,
+  workspaceId: string,
+  name: string,
+  options?: ApiRequestOptions,
+) {
+  return fetchJson<DashboardSpec>(
+    designProjectPath(projectId, workspaceId, `dashboards/${encodeURIComponent(name)}`),
+    options,
+  );
+}
+
+export function putDesignDashboard(
+  projectId: string,
+  workspaceId: string,
+  name: string,
+  spec: DashboardSpec,
+  options?: ApiRequestOptions,
+) {
+  return fetchJson<{ ok: boolean; name: string }>(
+    designProjectPath(projectId, workspaceId, `dashboards/${encodeURIComponent(name)}`),
+    {
+      ...options,
+      init: {
+        method: "PUT",
+        body: JSON.stringify(spec),
+        ...options?.init,
+      },
+    },
+  );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import { Card, CardContent, CardHeader, CardTitle } from "@kandev/ui/card";
 import { Switch } from "@kandev/ui/switch";
 import { Label } from "@kandev/ui/label";
@@ -17,6 +18,7 @@ type AgentPermissionsTabProps = {
 };
 
 export function AgentPermissionsTab({ agent }: AgentPermissionsTabProps) {
+  const { t } = useTranslation();
   const meta = useAppStore((s) => s.office.meta);
   const updateStore = useAppStore((s) => s.updateOfficeAgentProfile);
 
@@ -42,13 +44,15 @@ export function AgentPermissionsTab({ agent }: AgentPermissionsTabProps) {
       } as Partial<AgentProfile>);
       updateStore(agent.id, { permissions: perms });
       setDirty(false);
-      toast.success("Permissions updated");
+      toast.success(t("office.agentTabs.permissions.saved"));
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to save");
+      toast.error(
+        err instanceof Error ? err.message : t("office.agentTabs.permissions.saveFailed"),
+      );
     } finally {
       setSaving(false);
     }
-  }, [agent.id, perms, updateStore]);
+  }, [agent.id, perms, updateStore, t]);
 
   const isDefault = (key: string) => {
     const current = perms[key];
@@ -61,9 +65,9 @@ export function AgentPermissionsTab({ agent }: AgentPermissionsTabProps) {
     <div className="space-y-4 mt-4">
       <Card>
         <CardHeader>
-          <CardTitle className="text-sm">Permissions</CardTitle>
+          <CardTitle className="text-sm">{t("office.agentTabs.permissions.title")}</CardTitle>
           <p className="text-xs text-muted-foreground">
-            Control what this agent is allowed to do. Defaults are based on the agent&apos;s role.
+            {t("office.agentTabs.permissions.description")}
           </p>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -84,7 +88,9 @@ export function AgentPermissionsTab({ agent }: AgentPermissionsTabProps) {
       {dirty && (
         <div className="flex justify-end">
           <Button onClick={handleSave} disabled={saving} className="cursor-pointer">
-            {saving ? "Saving..." : "Save Permissions"}
+            {saving
+              ? t("office.agentTabs.permissions.saving")
+              : t("office.agentTabs.permissions.title")}
           </Button>
         </div>
       )}

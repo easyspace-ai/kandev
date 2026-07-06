@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslation } from "react-i18next";
 import { IconPencil, IconPlus, IconTrash } from "@tabler/icons-react";
 import { Button } from "@kandev/ui/button";
 import { Label } from "@kandev/ui/label";
@@ -69,6 +70,7 @@ export function DefaultModelSection({
   onDefaultChange,
   onRefreshAgent,
 }: DefaultModelSectionProps) {
+  const { t } = useTranslation();
   const selectedAgent = inferenceAgents.find((a) => a.id === defaultAgentId);
   const modelOptions = selectedAgent?.models ?? [];
   const currentModelId = modelOptions.find((m) => m.is_default)?.id;
@@ -93,17 +95,19 @@ export function DefaultModelSection({
   return (
     <div className="space-y-3">
       <div>
-        <h3 className="text-base font-medium">Default utility agent model</h3>
+        <h3 className="text-base font-medium">{t("settings.utilityAgents.defaultModel")}</h3>
         <p className="text-sm text-muted-foreground">
-          Select the default model used by all built-in utility actions.
+          {t("settings.utilityAgents.defaultModelDescription")}
         </p>
       </div>
       <div className="flex flex-col gap-2 sm:flex-row">
         <div className="w-full sm:w-[180px]">
-          <Label className="text-xs text-muted-foreground mb-1 block">Agent</Label>
+          <Label className="text-xs text-muted-foreground mb-1 block">
+            {t("settings.utilityAgents.agent")}
+          </Label>
           <Select value={defaultAgentId} onValueChange={(v) => onDefaultChange(v, "")}>
             <SelectTrigger className="cursor-pointer">
-              <SelectValue placeholder="Select agent..." />
+              <SelectValue placeholder={t("settings.utilityAgents.selectAgent")} />
             </SelectTrigger>
             <SelectContent>
               {inferenceAgents.map((ia) => (
@@ -115,14 +119,16 @@ export function DefaultModelSection({
           </Select>
         </div>
         <div className="w-full sm:w-[280px]">
-          <Label className="text-xs text-muted-foreground mb-1 block">Model</Label>
+          <Label className="text-xs text-muted-foreground mb-1 block">
+            {t("settings.utilityAgents.model")}
+          </Label>
           <ModelConfigSelector
             modelOptions={selectorModels}
             currentModel={selectedModel}
             configOptions={selectedConfigOptions}
             onModelChange={(v) => onDefaultChange(defaultAgentId, v)}
             disabled={!defaultAgentId}
-            placeholder="Select model..."
+            placeholder={t("settings.utilityAgents.selectModel")}
             ariaLabel="Default utility model settings"
           />
         </div>
@@ -207,6 +213,7 @@ type CustomAgentRowProps = {
 };
 
 export function CustomAgentRow({ agent, onEdit, onDelete }: CustomAgentRowProps) {
+  const { t } = useTranslation();
   return (
     <div className="flex items-center justify-between py-3 px-3 rounded hover:bg-muted/50">
       <div className="min-w-0 flex-1">
@@ -214,7 +221,9 @@ export function CustomAgentRow({ agent, onEdit, onDelete }: CustomAgentRowProps)
         <p className="text-xs text-muted-foreground truncate">{agent.description}</p>
       </div>
       <div className="flex items-center gap-2">
-        <span className="text-xs text-muted-foreground">{agent.model || "Not configured"}</span>
+        <span className="text-xs text-muted-foreground">
+          {agent.model || t("settings.utilityAgents.notConfigured")}
+        </span>
         <Button
           variant="ghost"
           size="sm"
@@ -252,14 +261,17 @@ export function PerActionOverridesSection({
   onModelChange,
   onEdit,
 }: PerActionOverridesSectionProps) {
+  const { t } = useTranslation();
   if (builtins.length === 0) return null;
 
-  const defaultLabel = defaultModel ? `Default (${defaultModel})` : "Default";
+  const defaultLabel = defaultModel
+    ? t("settings.utilityAgents.defaultLabelWithModel", { model: defaultModel })
+    : t("settings.utilityAgents.defaultLabel");
 
   return (
     <div className="space-y-2">
       <Separator />
-      <h3 className="text-base font-medium pt-2">Actions</h3>
+      <h3 className="text-base font-medium pt-2">{t("settings.utilityAgents.actions")}</h3>
       <div className="space-y-0">
         {builtins.map((agent) => (
           <BuiltinActionRow
@@ -285,22 +297,25 @@ type CustomAgentsSectionProps = {
 };
 
 export function CustomAgentsSection({ agents, onAdd, onEdit, onDelete }: CustomAgentsSectionProps) {
+  const { t } = useTranslation();
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-base font-medium">Custom utility agents</h3>
+          <h3 className="text-base font-medium">{t("settings.utilityAgents.customAgents")}</h3>
           <p className="text-sm text-muted-foreground">
-            Create your own utility agents with custom prompts.
+            {t("settings.utilityAgents.customAgentsDescription")}
           </p>
         </div>
         <Button onClick={onAdd} size="sm" className="cursor-pointer">
           <IconPlus className="h-4 w-4 mr-1" />
-          Add
+          {t("common.actions.add")}
         </Button>
       </div>
       {agents.length === 0 && (
-        <p className="text-sm text-muted-foreground py-4">No custom utility agents.</p>
+        <p className="text-sm text-muted-foreground py-4">
+          {t("settings.utilityAgents.noCustomAgents")}
+        </p>
       )}
       {agents.length > 0 && (
         <div className="space-y-2">

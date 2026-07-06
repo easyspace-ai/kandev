@@ -1150,10 +1150,10 @@ func (m *Manager) Configure(command string, env map[string]string, approvalPolic
 		m.cfg.ContinueCommand = continueCommand
 	}
 
-	// Merge additional env vars
+	// Merge additional env vars (upsert so profile secrets override inherited blanks).
 	if len(env) > 0 {
 		for k, v := range env {
-			m.cfg.AgentEnv = append(m.cfg.AgentEnv, fmt.Sprintf("%s=%s", k, v))
+			m.cfg.AgentEnv = upsertEnvValue(m.cfg.AgentEnv, k, v)
 		}
 	}
 

@@ -232,7 +232,12 @@ func (s *Service) PrepareTaskSession(ctx context.Context, taskID string, agentPr
 		// and shows preparation progress via executor.prepare.progress WS events.
 		go func() {
 			bgCtx := context.Background()
-			prepExec, launchErr := s.executor.LaunchPreparedSession(bgCtx, task, sessionID, executor.LaunchOptions{AgentProfileID: agentProfileID, ExecutorID: executorID, WorkflowStepID: workflowStepID})
+			prepExec, launchErr := s.executor.LaunchPreparedSession(bgCtx, task, sessionID, executor.LaunchOptions{
+				AgentProfileID: agentProfileID,
+				ExecutorID:     executorID,
+				WorkflowStepID: workflowStepID,
+				McpMode:        s.resolveTaskMcpMode(bgCtx, taskID),
+			})
 			if launchErr != nil {
 				s.logger.Warn("failed to launch workspace for prepared session (file browsing may be unavailable)",
 					zap.String("task_id", taskID),
@@ -412,17 +417,25 @@ func (s *Service) StartCreatedSession(ctx context.Context, taskID, sessionID, ag
 	// Passthrough profiles skip the wrap: the prompt is typed straight into the
 	// agent CLI's TTY and the user sees it verbatim — they don't want a wall of
 	// MCP-tool boilerplate prepended to "hello".
-	if (effectivePrompt != "" || len(attachments) > 0) && !sysprompt.HasKandevContext(effectivePrompt) && !session.IsPassthrough {
-		effectivePrompt = sysprompt.InjectKandevContext(taskID, sessionID, effectivePrompt, s.WorkflowStepRequiresCompletionSignal(ctx, dbTask.WorkflowStepID))
+	if (effectivePrompt != "" || len(attachments) > 0) && !sysprompt.HasTaskMCPContext(effectivePrompt) && !session.IsPassthrough {
+		effectivePrompt = s.injectTaskMCPContext(ctx, taskID, sessionID, effectivePrompt, s.WorkflowStepRequiresCompletionSignal(ctx, dbTask.WorkflowStepID))
 	}
 
 	executorID := session.ExecutorID
+	mcpMode := s.resolveTaskMcpMode(ctx, taskID)
 
 	// Cache the raw prompt so a transient-provider-error (529) retry can
 	// re-drive this first turn — initial launches bypass PromptTask.
 	s.rememberTurnPrompt(sessionID, prompt, "", planMode, attachments)
 
-	execution, err := s.executor.LaunchPreparedSession(ctx, task, sessionID, executor.LaunchOptions{AgentProfileID: effectiveProfileID, ExecutorID: executorID, Prompt: effectivePrompt, StartAgent: true, Attachments: attachments})
+	execution, err := s.executor.LaunchPreparedSession(ctx, task, sessionID, executor.LaunchOptions{
+		AgentProfileID: effectiveProfileID,
+		ExecutorID:     executorID,
+		Prompt:         effectivePrompt,
+		StartAgent:     true,
+		McpMode:        mcpMode,
+		Attachments:    attachments,
+	})
 	if err != nil {
 		return nil, err
 	}
@@ -682,19 +695,11 @@ func (s *Service) startTask(ctx context.Context, taskID string, agentProfileID s
 	// repo lookup pulls the canonical step. Using the workflowStepID parameter
 	// directly is wrong because it can be empty on manual user-initiated starts
 	// while the task is already bound to a signal-gated step in the DB.
-	if (effectivePrompt != "" || len(attachments) > 0) && !sysprompt.HasKandevContext(effectivePrompt) && !skipKandevMCPWrap {
-		effectivePrompt = sysprompt.InjectKandevContext(task.ID, sessionID, effectivePrompt, s.StepRequiresCompletionSignal(ctx, task.ID))
+	if (effectivePrompt != "" || len(attachments) > 0) && !sysprompt.HasTaskMCPContext(effectivePrompt) && !skipKandevMCPWrap {
+		effectivePrompt = s.injectTaskMCPContext(ctx, taskID, sessionID, effectivePrompt, s.StepRequiresCompletionSignal(ctx, task.ID))
 	}
 
-	// Office tasks restrict the MCP toolset: kanban tools (move/update/list
-	// task, etc.) are excluded because office agents call those via the
-	// kandev CLI ($KANDEV_CLI). See docs/specs/office-agent-cli/spec.md.
-	mcpMode := ""
-	if isOfficeTask {
-		mcpMode = executor.McpModeOffice
-	} else if s.isDesignTask(ctx, taskID) {
-		mcpMode = executor.McpModeDesign
-	}
+	mcpMode := s.resolveTaskMcpMode(ctx, taskID)
 
 	// Cache the raw prompt so a transient-provider-error (529) retry can
 	// re-drive this first turn — initial launches bypass PromptTask.
@@ -736,6 +741,25 @@ func (s *Service) lookupOfficeTask(ctx context.Context, taskID string) (bool, er
 		return false, err
 	}
 	return dbTask != nil && dbTask.AssigneeAgentProfileID != "", nil
+}
+
+// resolveTaskMcpMode returns the MCP tool mode for a task launch.
+func (s *Service) resolveTaskMcpMode(ctx context.Context, taskID string) string {
+	if s.isOfficeTask(ctx, taskID) {
+		return executor.McpModeOffice
+	}
+	if s.isDesignTask(ctx, taskID) {
+		return executor.McpModeDesign
+	}
+	return ""
+}
+
+// injectTaskMCPContext prepends the kanban or design MCP system block for the task.
+func (s *Service) injectTaskMCPContext(ctx context.Context, taskID, sessionID, prompt string, requiresCompletionSignal bool) string {
+	if s.isDesignTask(ctx, taskID) {
+		return sysprompt.InjectDesignContext(taskID, sessionID, prompt, requiresCompletionSignal)
+	}
+	return sysprompt.InjectKandevContext(taskID, sessionID, prompt, requiresCompletionSignal)
 }
 
 // isDesignTask returns true when the task belongs to the workspace design workflow.
@@ -1397,6 +1421,7 @@ func (s *Service) startAgentOnPreparedWorkspace(ctx context.Context, sessionID s
 		AgentProfileID: session.AgentProfileID,
 		ExecutorID:     session.ExecutorID,
 		StartAgent:     true,
+		McpMode:        s.resolveTaskMcpMode(launchCtx, session.TaskID),
 	}); err != nil {
 		return fmt.Errorf("failed to start agent on prepared workspace: %w", err)
 	}

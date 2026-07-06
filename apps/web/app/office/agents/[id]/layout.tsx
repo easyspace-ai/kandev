@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useCallback, useEffect, type ReactNode } from "react";
+import { useCallback, useEffect, type ReactNode } from "react";
 import Link from "@/components/routing/app-link";
 import { usePathname } from "@/lib/routing/client-router";
 import { IconInfoCircle } from "@tabler/icons-react";
@@ -18,7 +18,7 @@ import { AgentRouteStrip } from "./components/agent-route-strip";
 
 type AgentDetailLayoutProps = {
   children: ReactNode;
-  params: Promise<{ id: string }>;
+  agentId: string;
 };
 
 const TABS: Array<{ slug: string; label: string }> = [
@@ -39,8 +39,7 @@ const TABS: Array<{ slug: string; label: string }> = [
  * for the active tab. Page bodies live in the matching
  * `<segment>/page.tsx`.
  */
-export default function AgentDetailLayout({ children, params }: AgentDetailLayoutProps) {
-  const { id } = use(params);
+export default function AgentDetailLayout({ children, agentId: id }: AgentDetailLayoutProps) {
   const pathname = usePathname();
   const agent = useAppStore((s) => s.office.agentProfiles.find((a) => a.id === id));
   const workspaceId = useAppStore((s) => s.workspaces.activeId);

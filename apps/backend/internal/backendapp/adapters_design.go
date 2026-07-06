@@ -187,7 +187,7 @@ func (a *designAgentProfileEnsurerAdapter) EnsureDesignBuilderProfile(ctx contex
 	} else if existing != "" {
 		return existing, nil
 	}
-	piAgent, err := designonboarding.LookupPiAgent(agents)
+	piAgent, err := designonboarding.LookupWhaleAgent(agents)
 	if err != nil {
 		return "", err
 	}

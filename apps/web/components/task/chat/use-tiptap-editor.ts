@@ -562,6 +562,7 @@ function useEditorImperativeHandle(
             if (kind === "file") mentions.push({ path, name: label, pinned: false });
             else if (kind === "prompt") mentions.push({ path, name: label, pinned: false });
             else if (kind === "plan") mentions.push({ path, name: label, pinned: false });
+            else if (kind === "agent") mentions.push({ path, name: label, pinned: false });
           }
         });
         return mentions;

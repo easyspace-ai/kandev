@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   listUtilityAgents,
   listInferenceAgents,
@@ -44,6 +45,7 @@ async function handleBuiltinChange(
 }
 
 export function UtilityAgentsSection() {
+  const { t } = useTranslation();
   const [agents, setAgents] = useState<UtilityAgent[]>([]);
   const { inferenceAgents, setInferenceAgents, refreshAgent } = useInferenceAgents();
   const [defaultAgentId, setDefaultAgentId] = useState("");
@@ -109,10 +111,8 @@ export function UtilityAgentsSection() {
     <>
       <div className="space-y-4">
         <div>
-          <h2 className="text-2xl font-bold">Utility Agents</h2>
-          <p className="text-sm text-muted-foreground">
-            One-shot AI helpers for commits, PRs, and prompts.
-          </p>
+          <h2 className="text-2xl font-bold">{t("settings.utilityAgents.title")}</h2>
+          <p className="text-sm text-muted-foreground">{t("settings.utilityAgents.description")}</p>
         </div>
         <DefaultModelSection
           inferenceAgents={inferenceAgents}

@@ -10,6 +10,7 @@ import (
 const (
 	projectAgentsSkillSubdir = ".agents/skills"
 	projectPiSkillSubdir     = ".pi/agent/skills"
+	projectWhaleSkillSubdir  = ".whale/skills"
 )
 
 // MaterializeHome writes bundled skills to <homeDir>/design-skills/<slug>/SKILL.md.
@@ -30,8 +31,8 @@ func MaterializeHome(homeDir string) error {
 	return nil
 }
 
-// CopyToProject copies home design-skills into both .agents/skills and .pi/agent/skills
-// so Cursor-style agents and Pi ACP can resolve bundled design skills.
+// CopyToProject copies home design-skills into .agents/skills, .pi/agent/skills,
+// and .whale/skills so Cursor-style agents, Pi ACP, and Whale ACP can resolve bundled design skills.
 func CopyToProject(projectPath, homeDir string) error {
 	if strings.TrimSpace(projectPath) == "" {
 		return nil
@@ -53,6 +54,7 @@ func CopyToProject(projectPath, homeDir string) error {
 	for _, destRoot := range []string{
 		filepath.Join(projectPath, projectAgentsSkillSubdir),
 		filepath.Join(projectPath, projectPiSkillSubdir),
+		filepath.Join(projectPath, projectWhaleSkillSubdir),
 	} {
 		for _, entry := range entries {
 			if !entry.IsDir() {

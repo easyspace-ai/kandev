@@ -80,6 +80,11 @@ func (s *Service) DevManager() *devserver.Manager {
 	return s.devMgr
 }
 
+// ProjectBase returns the on-disk root for design project workspaces.
+func (s *Service) ProjectBase() string {
+	return s.projectBase
+}
+
 // Repo returns the design repository.
 func (s *Service) Repo() *designsqlite.Repository {
 	return s.repo

@@ -12,6 +12,7 @@ import {
 import { EditorContent } from "@tiptap/react";
 import { useShallow } from "zustand/react/shallow";
 import { useCustomPrompts } from "@/hooks/domains/settings/use-custom-prompts";
+import { useDesignAgents } from "@/hooks/use-design-agents";
 import { useAppStore, useAppStoreApi } from "@/components/state-provider";
 import { getWebSocketClient } from "@/lib/ws/connection";
 import { searchWorkspaceFiles } from "@/lib/ws/workspace-files";
@@ -20,6 +21,7 @@ import { MentionMenu } from "./mention-menu";
 import { MessageHistorySearch } from "./message-history-search";
 import { SlashCommandMenu } from "./slash-command-menu";
 import { buildTaskMentionItems } from "./task-mention-items";
+import { makeAgentItem } from "@/hooks/use-inline-mention";
 import { extractUserHistory } from "./message-history";
 import { useDrainOlderMessages } from "./use-drain-older-messages";
 import {
@@ -124,8 +126,11 @@ async function fetchFileResults(
 
 function useMentionItems(sessionId: string | null, taskId: string | null) {
   const { prompts } = useCustomPrompts();
+  const { agents: designAgents, enabled: designAgentsEnabled } = useDesignAgents();
   const storeApi = useAppStoreApi();
   const promptsRef = useRef(prompts);
+  const designAgentsRef = useRef(designAgents);
+  const designAgentsEnabledRef = useRef(designAgentsEnabled);
   const sessionIdRef = useRef(sessionId);
   const taskIdRef = useRef(taskId);
   const lastFileSearchRef = useRef<{ query: string; results: string[] }>({
@@ -134,6 +139,8 @@ function useMentionItems(sessionId: string | null, taskId: string | null) {
   });
   useLayoutEffect(() => {
     promptsRef.current = prompts;
+    designAgentsRef.current = designAgents;
+    designAgentsEnabledRef.current = designAgentsEnabled;
     sessionIdRef.current = sessionId;
     taskIdRef.current = taskId;
   });
@@ -142,6 +149,11 @@ function useMentionItems(sessionId: string | null, taskId: string | null) {
     async (query: string): Promise<MentionItem[]> => {
       const allItems: MentionItem[] = [];
       allItems.push(...buildTaskMentionItems(storeApi.getState(), taskIdRef.current));
+      if (designAgentsEnabledRef.current) {
+        for (const agent of designAgentsRef.current) {
+          allItems.push(makeAgentItem(agent));
+        }
+      }
       allItems.push({
         id: "__plan__",
         kind: "plan",

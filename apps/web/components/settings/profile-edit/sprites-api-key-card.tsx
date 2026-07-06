@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import { IconTestPipe, IconLoader2, IconCheck, IconX, IconSparkles } from "@tabler/icons-react";
 import { Badge } from "@kandev/ui/badge";
 import { Button } from "@kandev/ui/button";
@@ -18,6 +19,7 @@ type SpritesApiKeyCardProps = {
 };
 
 export function SpritesApiKeyCard({ secretId, onSecretIdChange, secrets }: SpritesApiKeyCardProps) {
+  const { t } = useTranslation();
   const { status } = useSprites(secretId ?? undefined);
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState<SpritesTestResult | null>(null);
@@ -49,13 +51,11 @@ export function SpritesApiKeyCard({ secretId, onSecretIdChange, secrets }: Sprit
           <div>
             <CardTitle className="flex items-center gap-2">
               <IconSparkles className="h-5 w-5" />
-              API Key
+              {t("settings.sprites.apiKey")}
             </CardTitle>
-            <CardDescription>
-              Select the secret containing your Sprites.dev API token.
-            </CardDescription>
+            <CardDescription>{t("settings.sprites.apiKeyDesc")}</CardDescription>
           </div>
-          <ConnectionBadge secretId={secretId} status={status} />
+          <ConnectionBadge secretId={secretId} status={status} t={t} />
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -63,7 +63,7 @@ export function SpritesApiKeyCard({ secretId, onSecretIdChange, secrets }: Sprit
           secretId={secretId}
           onSecretIdChange={onSecretIdChange}
           secrets={secrets}
-          label="Secret"
+          label={t("settings.sprites.secret")}
         />
         {secretId && (
           <ConnectionDetails
@@ -81,24 +81,26 @@ export function SpritesApiKeyCard({ secretId, onSecretIdChange, secrets }: Sprit
 function ConnectionBadge({
   secretId,
   status,
+  t,
 }: {
   secretId: string | null;
   status: ReturnType<typeof useSprites>["status"];
+  t: (key: string) => string;
 }) {
   if (!secretId) {
-    return <Badge variant="secondary">Not Configured</Badge>;
+    return <Badge variant="secondary">{t("settings.sprites.notConfigured")}</Badge>;
   }
   if (status?.connected) {
     return (
       <Badge variant="default" className="bg-green-600">
-        Connected
+        {t("settings.sprites.connected")}
       </Badge>
     );
   }
   if (status?.token_configured) {
-    return <Badge variant="destructive">Disconnected</Badge>;
+    return <Badge variant="destructive">{t("settings.sprites.disconnected")}</Badge>;
   }
-  return <Badge variant="secondary">Checking...</Badge>;
+  return <Badge variant="secondary">{t("settings.sprites.checking")}</Badge>;
 }
 
 function ConnectionDetails({
@@ -106,15 +108,17 @@ function ConnectionDetails({
   testing,
   testResult,
   onTest,
+  t,
 }: {
   status: ReturnType<typeof useSprites>["status"];
   testing: boolean;
   testResult: SpritesTestResult | null;
   onTest: () => void;
+  t: (key: string, opts?: Record<string, string | number>) => string;
 }) {
   return (
     <>
-      <ConnectionStatusText status={status} />
+      <ConnectionStatusText status={status} t={t} />
       <Button
         variant="outline"
         size="sm"
@@ -127,29 +131,41 @@ function ConnectionDetails({
         ) : (
           <IconTestPipe className="mr-1.5 h-4 w-4" />
         )}
-        Test Connection
+        {t("settings.sprites.testConnection")}
       </Button>
-      {testResult && <TestResultDisplay result={testResult} />}
+      {testResult && <TestResultDisplay result={testResult} t={t} />}
     </>
   );
 }
 
-function ConnectionStatusText({ status }: { status: ReturnType<typeof useSprites>["status"] }) {
+function ConnectionStatusText({
+  status,
+  t,
+}: {
+  status: ReturnType<typeof useSprites>["status"];
+  t: (key: string, opts?: Record<string, string | number>) => string;
+}) {
   if (status?.connected) {
     const count = status.instance_count;
     return (
       <p className="text-sm text-muted-foreground">
-        Connected. {count} active sprite{count !== 1 ? "s" : ""}.
+        {t("settings.sprites.connectedCount", { count })}
       </p>
     );
   }
   if (status?.token_configured) {
-    return <p className="text-sm text-muted-foreground">Token configured but unable to connect.</p>;
+    return <p className="text-sm text-muted-foreground">{t("settings.sprites.tokenConfigured")}</p>;
   }
-  return <p className="text-sm text-muted-foreground">Verifying connection...</p>;
+  return <p className="text-sm text-muted-foreground">{t("settings.sprites.verifying")}</p>;
 }
 
-function TestResultDisplay({ result }: { result: SpritesTestResult }) {
+function TestResultDisplay({
+  result,
+  t,
+}: {
+  result: SpritesTestResult;
+  t: (key: string) => string;
+}) {
   return (
     <div className="rounded-md border p-3 space-y-2">
       <div className="flex items-center gap-2 text-sm font-medium">
@@ -158,7 +174,7 @@ function TestResultDisplay({ result }: { result: SpritesTestResult }) {
         ) : (
           <IconX className="h-4 w-4 text-red-600" />
         )}
-        {result.success ? "Connection test passed" : "Connection test failed"}
+        {result.success ? t("settings.sprites.testPassed") : t("settings.sprites.testFailed")}
         <span className="text-muted-foreground font-normal">({result.total_duration_ms}ms)</span>
       </div>
       {result.steps.map((step: SpritesTestStep) => (

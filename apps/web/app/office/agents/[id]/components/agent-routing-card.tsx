@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Card, CardContent, CardHeader, CardTitle } from "@kandev/ui/card";
 import { Switch } from "@kandev/ui/switch";
 import { Button } from "@kandev/ui/button";
-import { Badge } from "@kandev/ui/badge";
 import { ToggleGroup, ToggleGroupItem } from "@kandev/ui/toggle-group";
 import { useAgentRoute } from "@/hooks/domains/office/use-agent-route";
 import { useAppStore } from "@/components/state-provider";
@@ -36,6 +36,7 @@ const DEFAULT_INHERIT: AgentRoutingOverrides = {
 };
 
 export function AgentRoutingCard({ agentId, initial }: Props) {
+  const { t } = useTranslation();
   const workspaceId = useAppStore((s) => s.workspaces.activeId);
   const workspace = useWorkspaceRouting(workspaceId);
   const route = useAgentRoute(agentId);
@@ -59,26 +60,26 @@ export function AgentRoutingCard({ agentId, initial }: Props) {
   }, [initial, persistedOverrides]);
 
   if (!workspace.config?.enabled) {
-    return <DisabledCard />;
+    return <DisabledCard t={t} />;
   }
 
   const handleSave = async () => {
     setSaving(true);
     try {
       await route.updateOverrides(overrides);
-      toast.success("Routing overrides saved");
+      toast.success(t("office.agentRouting.saved"));
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to save");
+      toast.error(err instanceof Error ? err.message : t("office.agentRouting.saveFailed"));
     } finally {
       setSaving(false);
     }
   };
 
-  const tierWarning = tierMissingMappingWarning(overrides, workspace.config);
+  const tierWarning = tierMissingMappingWarning(overrides, workspace.config, t);
 
   return (
     <Card>
-      <Header />
+      <Header t={t} />
       <CardContent className="space-y-4">
         <RoutingFields
           overrides={overrides}
@@ -86,6 +87,7 @@ export function AgentRoutingCard({ agentId, initial }: Props) {
           workspaceConfig={workspace.config}
           knownProviders={workspace.knownProviders}
           saving={saving}
+          t={t}
         />
         <AgentWakeReasonOverrides
           overrides={overrides}
@@ -104,7 +106,7 @@ export function AgentRoutingCard({ agentId, initial }: Props) {
             disabled={saving || tierWarning !== null}
             className="cursor-pointer"
           >
-            {saving ? "Saving…" : "Save overrides"}
+            {saving ? t("office.agentRouting.saving") : t("office.agentRouting.saveOverrides")}
           </Button>
         </div>
       </CardContent>
@@ -120,6 +122,7 @@ export function AgentRoutingCard({ agentId, initial }: Props) {
 function tierMissingMappingWarning(
   overrides: AgentRoutingOverrides,
   cfg: WorkspaceRouting | undefined,
+  t: (key: string, opts?: Record<string, string>) => string,
 ): string | null {
   if (!cfg) return null;
   if (overrides.tier_source !== "override") return null;
@@ -134,31 +137,25 @@ function tierMissingMappingWarning(
     if (!profile) continue;
     if (profile.tier_map?.[tier]) return null;
   }
-  return `No provider in the effective order has the ${tier} tier mapped. Configure a model for ${tier} on at least one provider in Workspace → Provider routing.`;
+  return t("office.agentRouting.noProviderMapped", { tier });
 }
 
-function DisabledCard() {
+function DisabledCard({ t }: { t: (key: string) => string }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-sm">Provider routing</CardTitle>
-        <p className="text-xs text-muted-foreground">
-          Provider routing is off for this workspace. Enable it in Workspace → Provider routing to
-          override the agent&apos;s tier or fallback chain.
-        </p>
+        <CardTitle className="text-sm">{t("office.routing.title")}</CardTitle>
+        <p className="text-xs text-muted-foreground">{t("office.agentRouting.disabledDesc")}</p>
       </CardHeader>
     </Card>
   );
 }
 
-function Header() {
+function Header({ t }: { t: (key: string) => string }) {
   return (
     <CardHeader>
-      <CardTitle className="text-sm">Provider routing</CardTitle>
-      <p className="text-xs text-muted-foreground">
-        Override the workspace&apos;s tier or fallback order for this agent. Inheriting keeps the
-        agent in step with workspace settings.
-      </p>
+      <CardTitle className="text-sm">{t("office.routing.title")}</CardTitle>
+      <p className="text-xs text-muted-foreground">{t("office.agentRouting.enabledDesc")}</p>
     </CardHeader>
   );
 }
@@ -177,7 +174,8 @@ function RoutingFields({
   workspaceConfig,
   knownProviders,
   saving,
-}: FieldsProps) {
+  t,
+}: FieldsProps & { t: (key: string) => string }) {
   const overrideTier = overrides.tier_source === "override";
   const overrideOrder = overrides.provider_order_source === "override";
 
@@ -198,17 +196,21 @@ function RoutingFields({
 
   return (
     <>
-      <InheritRow label="Override workspace tier" checked={overrideTier} onChange={setTierSource} />
+      <InheritRow
+        label={t("office.agentRouting.overrideTier")}
+        checked={overrideTier}
+        onChange={setTierSource}
+      />
       {overrideTier ? (
         <TierToggleGroup
           value={overrides.tier || ""}
-          onChange={(t) => setOverrides({ ...overrides, tier: t })}
+          onChange={(tier) => setOverrides({ ...overrides, tier })}
         />
       ) : (
-        <InheritedTierHint defaultTier={workspaceConfig?.default_tier} />
+        <InheritedTierHint defaultTier={workspaceConfig?.default_tier} t={t} />
       )}
       <InheritRow
-        label="Override workspace provider order"
+        label={t("office.agentRouting.overrideOrder")}
         checked={overrideOrder}
         onChange={setOrderSource}
       />
@@ -241,15 +243,17 @@ function TierToggleGroup({ value, onChange }: { value: string; onChange: (t: Tie
   );
 }
 
-function InheritedTierHint({ defaultTier }: { defaultTier?: Tier }) {
+function InheritedTierHint({
+  defaultTier,
+  t,
+}: {
+  defaultTier?: Tier;
+  t: (key: string, opts?: Record<string, string>) => string;
+}) {
   if (!defaultTier) return null;
   return (
     <p className="text-xs text-muted-foreground">
-      Inherits{" "}
-      <Badge variant="secondary" className="capitalize">
-        {defaultTier}
-      </Badge>{" "}
-      from workspace.
+      {t("office.agentRouting.inheritsFrom", { tier: defaultTier })}
     </p>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@kandev/ui/collapsible";
 import { Switch } from "@kandev/ui/switch";
 import { Badge } from "@kandev/ui/badge";
@@ -29,6 +30,7 @@ type Props = {
 // the workspace policy. When expanded, the user can flip a switch to
 // override and pick a tier (or "use agent's normal tier") per reason.
 export function AgentWakeReasonOverrides({ overrides, setOverrides, workspaceConfig }: Props) {
+  const { t } = useTranslation();
   const isOverriding = overrides.tier_per_reason_source === "override";
   const [open, setOpen] = useState(isOverriding);
   const wsPolicy = workspaceConfig?.tier_per_reason ?? {};
@@ -65,8 +67,10 @@ export function AgentWakeReasonOverrides({ overrides, setOverrides, workspaceCon
           className="flex w-full items-center justify-between p-3 cursor-pointer hover:bg-muted/50"
         >
           <div className="text-left space-y-0.5">
-            <p className="text-sm font-medium">Override wake-reason tiers</p>
-            <InheritedSummary wsPolicy={wsPolicy} overriding={isOverriding} />
+            <p className="text-sm font-medium">
+              {t("office.agentRouting.wakeReason.overrideTiers")}
+            </p>
+            <InheritedSummary wsPolicy={wsPolicy} overriding={isOverriding} t={t} />
           </div>
           <IconChevronDown
             className={`h-4 w-4 text-muted-foreground transition-transform ${
@@ -76,13 +80,14 @@ export function AgentWakeReasonOverrides({ overrides, setOverrides, workspaceCon
         </button>
       </CollapsibleTrigger>
       <CollapsibleContent className="space-y-3 border-t border-border p-3">
-        <ToggleHeader checked={isOverriding} onChange={handleToggle} />
+        <ToggleHeader checked={isOverriding} onChange={handleToggle} t={t} />
         {isOverriding && workspaceConfig && (
           <OverrideTable
             wsPolicy={wsPolicy}
             agentMap={agentMap}
             workspaceConfig={workspaceConfig}
             onChange={handleRowChange}
+            t={t}
           />
         )}
       </CollapsibleContent>
@@ -90,17 +95,23 @@ export function AgentWakeReasonOverrides({ overrides, setOverrides, workspaceCon
   );
 }
 
-function ToggleHeader({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
+function ToggleHeader({
+  checked,
+  onChange,
+  t,
+}: {
+  checked: boolean;
+  onChange: (v: boolean) => void;
+  t: (key: string) => string;
+}) {
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between">
-        <span className="text-sm">Override workspace policy for this agent</span>
+        <span className="text-sm">{t("office.agentRouting.wakeReason.overridePolicy")}</span>
         <Switch checked={checked} onCheckedChange={onChange} className="cursor-pointer" />
       </div>
       <p className="text-xs text-muted-foreground leading-relaxed">
-        This is rare. Override only if this agent specifically needs different behaviour for its
-        background work — for example, a security-critical agent that must use Frontier even for
-        routine checks. Most agents should inherit the workspace policy.
+        {t("office.agentRouting.wakeReason.overrideHint")}
       </p>
     </div>
   );
@@ -109,31 +120,36 @@ function ToggleHeader({ checked, onChange }: { checked: boolean; onChange: (v: b
 function InheritedSummary({
   wsPolicy,
   overriding,
+  t,
 }: {
   wsPolicy: TierPerReason;
   overriding: boolean;
+  t: (key: string) => string;
 }) {
   if (overriding) {
     return (
       <p className="text-xs text-muted-foreground">
-        Using this agent&apos;s wake-reason overrides.
+        {t("office.agentRouting.wakeReason.usingAgentOverrides")}
       </p>
     );
   }
   const parts = WAKE_REASONS.map((r) => {
-    const t = wsPolicy[r.id];
-    if (!t) return null;
-    return `${r.label} → ${t}`;
+    const tier = wsPolicy[r.id];
+    if (!tier) return null;
+    return `${r.label} → ${tier}`;
   }).filter((s): s is string => s !== null);
   if (parts.length === 0) {
     return (
       <p className="text-xs text-muted-foreground">
-        Inherits workspace policy (no wake-reason tiers set yet).
+        {t("office.agentRouting.wakeReason.inheritsWorkspacePolicy")} (
+        {t("office.agentRouting.wakeReason.noWakeReasonTiers")}).
       </p>
     );
   }
   return (
-    <p className="text-xs text-muted-foreground">Inherits workspace policy: {parts.join(", ")}.</p>
+    <p className="text-xs text-muted-foreground">
+      {t("office.agentRouting.wakeReason.inheritsWorkspacePolicy")}: {parts.join(", ")}.
+    </p>
   );
 }
 
@@ -150,7 +166,13 @@ type OverrideTableProps = {
   onChange: (reason: WakeReason, tier: Tier | typeof USE_AGENT_TIER) => void;
 };
 
-function OverrideTable({ wsPolicy, agentMap, workspaceConfig, onChange }: OverrideTableProps) {
+function OverrideTable({
+  wsPolicy,
+  agentMap,
+  workspaceConfig,
+  onChange,
+  t,
+}: OverrideTableProps & { t: (key: string) => string }) {
   return (
     <div className="divide-y divide-border">
       {WAKE_REASONS.map((row) => {
@@ -165,11 +187,11 @@ function OverrideTable({ wsPolicy, agentMap, workspaceConfig, onChange }: Overri
                 onValueChange={(v) => onChange(row.id, v as Tier | typeof USE_AGENT_TIER)}
               >
                 <SelectTrigger className="w-[220px] cursor-pointer">
-                  <SelectValue placeholder="Use agent's normal tier" />
+                  <SelectValue placeholder={t("office.agentRouting.wakeReason.useAgentTier")} />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value={USE_AGENT_TIER} className="cursor-pointer">
-                    Use agent&apos;s normal tier
+                    {t("office.agentRouting.wakeReason.useAgentTier")}
                   </SelectItem>
                   {TIER_OPTIONS.map((opt) => (
                     <SelectItem key={opt.value} value={opt.value} className="cursor-pointer">
@@ -196,7 +218,15 @@ function OverrideTable({ wsPolicy, agentMap, workspaceConfig, onChange }: Overri
   );
 }
 
-function UnmappedWarning({ tier, config }: { tier: Tier | undefined; config: WorkspaceRouting }) {
+function UnmappedWarning({
+  tier,
+  config,
+  t,
+}: {
+  tier: Tier | undefined;
+  config: WorkspaceRouting;
+  t: (key: string, opts?: Record<string, string>) => string;
+}) {
   if (!tier) return null;
   const order =
     config.provider_order && config.provider_order.length > 0 ? config.provider_order : [];
@@ -207,7 +237,7 @@ function UnmappedWarning({ tier, config }: { tier: Tier | undefined; config: Wor
   return (
     <p className="text-[11px] text-destructive flex items-center gap-1 pl-1">
       <IconAlertTriangle className="h-3 w-3" />
-      No provider in the effective order has {tier} mapped.
+      {t("office.agentRouting.wakeReason.noProviderForTier", { tier })}
     </p>
   );
 }

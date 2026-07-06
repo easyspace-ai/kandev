@@ -14,7 +14,8 @@ Use this skill when the project template is **Data Dashboard** (`template=dashbo
 ## Stack (do not replace unless asked)
 
 - UI: `@luckable/dashboard-kit` React components
-- Data: PlyDB / project `data/` JSON specs (especially `data/dashboards/main.json`)
+- Data: SQLite tables in `data/app.db` (seeded via `data/migrations/*.sql`); panel SQL in `data/dashboards/main.json`
+- Jobs: `data/jobs/*.yaml` pipelines and `data/routines/*.yaml` cron schedules (create with `design_create_routine`)
 - Preview: Vite dev server in the Browser panel
 
 Do **not** rewrite the page as a custom Chart.js app unless the user explicitly requests a different chart library.
@@ -34,4 +35,6 @@ When `template=blank` or `template=website`, Recharts (if present) or template c
 ## Agent tools
 
 - Prefer `design_*` MCP tools scoped to the design project path.
+- Use `design_data_migrate` for schema changes; `design_data_query` to verify panel SQL.
+- For scheduled data refresh: add a job under `data/jobs/`, then `design_create_routine` with cron + job_id.
 - Keep edits inside the project workspace; do not modify global Kandev config.

@@ -133,6 +133,7 @@ export function createMentionSuggestion(
 function mentionItemPath(item: MentionItem): string {
   if (item.kind === "file") return item.label;
   if (item.kind === "prompt") return `prompt:${item.id}`;
+  if (item.kind === "agent") return `agent:${item.id}`;
   if (item.kind === "task") return `task:${item.task?.taskId ?? item.id}`;
   return "plan:context";
 }

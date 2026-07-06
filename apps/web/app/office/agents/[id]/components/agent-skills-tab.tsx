@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import Link from "@/components/routing/app-link";
 import { toast } from "sonner";
 import { Badge } from "@kandev/ui/badge";
@@ -45,6 +46,7 @@ function useHydrateSkills() {
 }
 
 export function AgentSkillsTab({ agent }: AgentSkillsTabProps) {
+  const { t } = useTranslation();
   useHydrateSkills();
   const skills = useAppStore((s) => s.office.skills);
   const updateStore = useAppStore((s) => s.updateOfficeAgentProfile);
@@ -66,20 +68,20 @@ export function AgentSkillsTab({ agent }: AgentSkillsTabProps) {
       await updateAgentProfile(agent.id, { skillIds });
       updateStore(agent.id, { skillIds });
       setDirty(false);
-      toast.success("Skills updated");
+      toast.success(t("office.agentTabs.skills.saved"));
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to update skills");
+      toast.error(err instanceof Error ? err.message : t("office.agentTabs.skills.saveFailed"));
     } finally {
       setSaving(false);
     }
-  }, [agent.id, skillIds, updateStore]);
+  }, [agent.id, skillIds, updateStore, t]);
 
   if (skills.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-12 gap-3">
-        <p className="text-sm text-muted-foreground">No skills registered yet.</p>
+        <p className="text-sm text-muted-foreground">{t("office.agentTabs.skills.noSkills")}</p>
         <Button asChild variant="outline" size="sm" className="cursor-pointer">
-          <Link href="/office/workspace/skills">Manage skills in Company</Link>
+          <Link href="/office/workspace/skills">{t("office.agentTabs.skills.assignSkill")}</Link>
         </Button>
       </div>
     );
@@ -89,10 +91,7 @@ export function AgentSkillsTab({ agent }: AgentSkillsTabProps) {
 
   return (
     <div className="space-y-4 mt-4">
-      <p className="text-xs text-muted-foreground">
-        Skills this agent owns. Skills are injected into the agent&apos;s system prompt at session
-        start.
-      </p>
+      <p className="text-xs text-muted-foreground">{t("office.agentTabs.skills.description")}</p>
       <div className="space-y-1.5">
         {skills.map((skill) => {
           const isDefault = skill.isSystem && (skill.defaultForRoles ?? []).includes(agent.role);
@@ -142,7 +141,7 @@ export function AgentSkillsTab({ agent }: AgentSkillsTabProps) {
       {dirty && (
         <div className="flex justify-end">
           <Button onClick={handleSave} disabled={saving} className="cursor-pointer">
-            {saving ? "Saving..." : "Save skills"}
+            {saving ? t("office.agentTabs.skills.saving") : t("office.agentTabs.skills.title")}
           </Button>
         </div>
       )}

@@ -1,6 +1,7 @@
 "use client";
 
 import { use, useCallback, useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useRouter } from "@/lib/routing/client-router";
 import { Button } from "@kandev/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@kandev/ui/card";
@@ -245,21 +246,23 @@ function ProfileActions({
   nameValid,
   onSave,
   onRequestDelete,
+  t,
 }: {
   executorId: string;
   saveStatus: SaveStatus;
   nameValid: boolean;
   onSave: () => void;
   onRequestDelete: () => void;
+  t: (key: string) => string;
 }) {
   const router = useRouter();
   const isSaving = saveStatus === "loading";
-  const saveLabel = getSaveButtonLabel(saveStatus);
+  const saveLabel = getSaveButtonLabel(saveStatus, t);
   return (
     <div className="flex items-center justify-between">
       <Button variant="destructive" size="sm" onClick={onRequestDelete} className="cursor-pointer">
         <IconTrash className="h-4 w-4 mr-1" />
-        Delete Profile
+        {t("settings.agentProfiles.deleteProfile")}
       </Button>
       <div className="flex items-center gap-2">
         <Button
@@ -433,6 +436,7 @@ function useProfileFormState(executor: Executor, profile: ExecutorProfile) {
 }
 
 function ProfileEditForm({ executor, profile }: { executor: Executor; profile: ExecutorProfile }) {
+  const { t } = useTranslation();
   const router = useRouter();
   const { items: secrets } = useSecrets();
   const persistence = useProfilePersistence(executor, profile);
@@ -506,6 +510,7 @@ function ProfileEditForm({ executor, profile }: { executor: Executor; profile: E
         nameValid={Boolean(form.name.trim())}
         onSave={handleSave}
         onRequestDelete={() => persistence.setDeleteDialogOpen(true)}
+        t={t}
       />
       <DeleteProfileDialog
         open={persistence.deleteDialogOpen}

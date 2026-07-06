@@ -691,6 +691,12 @@ func startGatewayAndServe(
 	if ok := initDesignServices(ctx, cfg, log, repos, services); !ok {
 		return false
 	}
+	if services.DesignRoutineRunner != nil {
+		addCleanup(func() error {
+			services.DesignRoutineRunner.Stop()
+			return nil
+		})
+	}
 
 	// Wire subscription usage provider into the office agents service so the
 	// /agents/:id/utilization endpoint can fetch live utilization data.

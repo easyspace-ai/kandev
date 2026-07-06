@@ -131,6 +131,38 @@ func TestSyspromptToolNames_MatchMCPConfigMode(t *testing.T) {
 	}
 }
 
+func TestSyspromptToolNames_MatchMCPDesignMode(t *testing.T) {
+	log := newTestLogger(t)
+	backend := NewChannelBackendClient(log)
+	defer backend.Close()
+
+	s := New(backend, "test-session", "test-task", 10005, log, "", false, ModeDesign)
+	require.NotNil(t, s)
+
+	registered := make(map[string]struct{})
+	for _, name := range getRegisteredToolNames(s) {
+		registered[name] = struct{}{}
+	}
+
+	for _, name := range []string{
+		"design_read_file", "design_write_file", "design_list_files", "design_run_command",
+		"design_data_schema", "design_data_query", "design_data_migrate",
+		"design_list_jobs", "design_run_job", "design_create_routine",
+	} {
+		_, ok := registered[name]
+		assert.True(t, ok, "design tool %q must be registered in ModeDesign", name)
+	}
+
+	for name := range extractKandevTools(sysprompt.DesignContext()) {
+		_, ok := registered[name]
+		assert.True(t, ok,
+			"tool %q is referenced in DesignContext but not registered by the MCP server in ModeDesign",
+			name)
+	}
+
+	assert.NotContains(t, sysprompt.DesignContext(), "- list_workspaces_kandev:")
+}
+
 // TestSyspromptToolNames_NoBareToolReferences catches the opposite drift: a
 // prompt that mentions a registered tool by its bare name (without the
 // `_kandev` suffix). Without this check, a typo like

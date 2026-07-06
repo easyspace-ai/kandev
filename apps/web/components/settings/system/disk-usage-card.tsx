@@ -1,12 +1,13 @@
 "use client";
 
+import { useTranslation } from "react-i18next";
 import { Card, CardContent, CardHeader, CardTitle } from "@kandev/ui/card";
 import { Button } from "@kandev/ui/button";
 import { Spinner } from "@kandev/ui/spinner";
 import { Badge } from "@kandev/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@kandev/ui/table";
 import { IconDatabase, IconRefresh, IconAlertTriangle, IconFolderOpen } from "@tabler/icons-react";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@kandev/ui/tooltip";
+import { Tooltip, TooltipTrigger } from "@kandev/ui/tooltip";
 import { useDiskUsage } from "@/hooks/domains/system/use-disk-usage";
 import { openDataFolder } from "@/lib/api/domains/system-api";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
@@ -15,23 +16,22 @@ import { formatBytes } from "@/lib/utils/format-bytes";
 import { ActionButtonContent } from "./action-button-content";
 import { JobProgressIndicator } from "./job-progress-indicator";
 
-const REFRESH_HELP =
-  "Walks every directory inside the data folder and adds up the file sizes. Results are cached for a couple of hours; click to compute fresh numbers right now. Can take a few seconds on large workspaces.";
-
 type Row = {
   key: keyof Omit<DiskBreakdown, "warnings" | "computed_at" | "total">;
   label: string;
 };
 
-const ROWS: Row[] = [
-  { key: "data_dir", label: "Data directory" },
-  { key: "worktrees", label: "Worktrees" },
-  { key: "repos", label: "Repositories" },
-  { key: "sessions", label: "Sessions" },
-  { key: "tasks", label: "Tasks" },
-  { key: "quick_chat", label: "Quick chat" },
-  { key: "backups", label: "Backups" },
-];
+function getRows(t: (key: string) => string): Row[] {
+  return [
+    { key: "data_dir", label: t("settings.system.diskUsage.dataDirectory") },
+    { key: "worktrees", label: "Worktrees" },
+    { key: "repos", label: "Repositories" },
+    { key: "sessions", label: "Sessions" },
+    { key: "tasks", label: "Tasks" },
+    { key: "quick_chat", label: "Quick chat" },
+    { key: "backups", label: t("settings.system.backups.title") },
+  ];
+}
 
 function formatComputedAt(iso: string): string {
   const parsed = new Date(iso);
@@ -39,14 +39,16 @@ function formatComputedAt(iso: string): string {
   return parsed.toLocaleString();
 }
 
-function HomeDirRow({ homeDir }: { homeDir: string }) {
+function HomeDirRow({ homeDir, t }: { homeDir: string; t: (key: string) => string }) {
   return (
     <div
       className="mb-3 flex items-center justify-between gap-2 rounded-md border bg-muted/30 px-3 py-2"
       data-testid="system-disk-usage-home-dir"
     >
       <div className="min-w-0 flex-1">
-        <p className="text-[11px] uppercase tracking-wide text-muted-foreground">Data directory</p>
+        <p className="text-[11px] uppercase tracking-wide text-muted-foreground">
+          {t("settings.system.diskUsage.dataDirectory")}
+        </p>
         <p className="text-xs font-mono break-all">{homeDir}</p>
       </div>
       <Button
@@ -85,17 +87,18 @@ function WarningsBlock({ warnings }: { warnings: string[] }) {
   );
 }
 
-function BreakdownTable({ data }: { data: DiskBreakdown }) {
+function BreakdownTable({ data, t }: { data: DiskBreakdown; t: (key: string) => string }) {
+  const rows = getRows(t);
   return (
     <Table data-testid="system-disk-usage-table">
       <TableHeader>
         <TableRow>
-          <TableHead>Path</TableHead>
-          <TableHead className="text-right">Size</TableHead>
+          <TableHead>{t("settings.system.backups.name")}</TableHead>
+          <TableHead className="text-right">{t("settings.system.backups.size")}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
-        {ROWS.map((row) => (
+        {rows.map((row) => (
           <TableRow key={row.key} data-testid={`system-disk-usage-row-${row.key}`}>
             <TableCell>{row.label}</TableCell>
             <TableCell className="text-right tabular-nums">{formatBytes(data[row.key])}</TableCell>
@@ -113,6 +116,7 @@ function BreakdownTable({ data }: { data: DiskBreakdown }) {
 }
 
 export function DiskUsageCard() {
+  const { t } = useTranslation();
   const { diskUsage, isLoading, error, refresh } = useDiskUsage();
   const refreshFeedback = useActionFeedback();
   const data = diskUsage?.data ?? null;
@@ -158,12 +162,11 @@ export function DiskUsageCard() {
                 />
               </Button>
             </TooltipTrigger>
-            <TooltipContent className="max-w-xs">{REFRESH_HELP}</TooltipContent>
           </Tooltip>
         </div>
       </CardHeader>
       <CardContent>
-        {homeDir && <HomeDirRow homeDir={homeDir} />}
+        {homeDir && <HomeDirRow homeDir={homeDir} t={t} />}
         {error && (
           <p className="text-xs text-red-500" data-testid="system-disk-usage-error">
             {error}
@@ -180,7 +183,7 @@ export function DiskUsageCard() {
         )}
         {data && (
           <div className="space-y-3">
-            <BreakdownTable data={data} />
+            <BreakdownTable data={data} t={t} />
             <WarningsBlock warnings={data.warnings ?? []} />
             <p
               className="text-xs text-muted-foreground"

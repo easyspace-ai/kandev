@@ -2,6 +2,7 @@
 
 import Link from "@/components/routing/app-link";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   IconShieldCheck,
   IconAlertTriangle,
@@ -94,6 +95,7 @@ function InboxRowBody({ item }: { item: InboxItem }) {
 }
 
 export function InboxItemRow({ item, onApprove, onReject, onChanged }: Props) {
+  const { t } = useTranslation();
   const taskHref = taskReviewHref(item);
   if (taskHref) {
     return (
@@ -119,7 +121,7 @@ export function InboxItemRow({ item, onApprove, onReject, onChanged }: Props) {
             className="bg-green-700 text-white hover:bg-green-800 cursor-pointer"
             onClick={() => onApprove?.(item.id)}
           >
-            Approve
+            {t("office.inbox.approve")}
           </Button>
           <Button
             size="sm"
@@ -127,21 +129,29 @@ export function InboxItemRow({ item, onApprove, onReject, onChanged }: Props) {
             className="cursor-pointer"
             onClick={() => onReject?.(item.id)}
           >
-            Reject
+            {t("office.inbox.reject")}
           </Button>
         </div>
       )}
       {(item.type === "agent_run_failed" || item.type === "agent_paused_after_failures") && (
-        <MarkFixedButton item={item} onChanged={onChanged} />
+        <MarkFixedButton item={item} onChanged={onChanged} t={t} />
       )}
       {item.type === "provider_degraded" && (
-        <ProviderDegradedActions item={item} onChanged={onChanged} />
+        <ProviderDegradedActions item={item} onChanged={onChanged} t={t} />
       )}
     </div>
   );
 }
 
-function ProviderDegradedActions({ item, onChanged }: { item: InboxItem; onChanged?: () => void }) {
+function ProviderDegradedActions({
+  item,
+  onChanged,
+  t,
+}: {
+  item: InboxItem;
+  onChanged?: () => void;
+  t: (key: string) => string;
+}) {
   const workspaceId = useAppStore((s) => s.workspaces.activeId);
   const [busy, setBusy] = useState(false);
   const action = (item.payload?.action as string | undefined) ?? "configure";
@@ -162,14 +172,14 @@ function ProviderDegradedActions({ item, onChanged }: { item: InboxItem; onChang
     <div className="flex gap-2 shrink-0">
       {action === "wait_for_capacity" ? (
         <Button size="sm" variant="outline" disabled className="cursor-pointer">
-          Waiting…
+          {t("office.inbox.waiting")}
         </Button>
       ) : (
         <Link
           href="/office/workspace/routing"
           className="text-xs underline-offset-4 hover:underline cursor-pointer"
         >
-          {action === "reconnect" ? "Reconnect" : "Configure"}
+          {action === "reconnect" ? t("office.inbox.reconnect") : t("office.inbox.configure")}
         </Link>
       )}
       <Button
@@ -179,13 +189,21 @@ function ProviderDegradedActions({ item, onChanged }: { item: InboxItem; onChang
         onClick={handleRetry}
         disabled={busy || !providerId}
       >
-        {busy ? "Retrying…" : "Retry now"}
+        {busy ? t("office.inbox.retrying") : t("office.inbox.retryNow")}
       </Button>
     </div>
   );
 }
 
-function MarkFixedButton({ item, onChanged }: { item: InboxItem; onChanged?: () => void }) {
+function MarkFixedButton({
+  item,
+  onChanged,
+  t,
+}: {
+  item: InboxItem;
+  onChanged?: () => void;
+  t: (key: string) => string;
+}) {
   const [busy, setBusy] = useState(false);
   const handleClick = async () => {
     if (busy) return;
@@ -209,7 +227,7 @@ function MarkFixedButton({ item, onChanged }: { item: InboxItem; onChanged?: () 
         disabled={busy}
         data-testid={`inbox-mark-fixed-${item.type}`}
       >
-        {busy ? "Marking…" : "Mark fixed"}
+        {busy ? t("office.inbox.marking") : t("office.inbox.markFixed")}
       </Button>
     </div>
   );

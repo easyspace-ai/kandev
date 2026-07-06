@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Card, CardContent, CardHeader, CardTitle } from "@kandev/ui/card";
 import { Button } from "@kandev/ui/button";
 import { Spinner } from "@kandev/ui/spinner";
@@ -21,8 +22,8 @@ import { ActionButtonContent } from "./action-button-content";
 import { JobProgressIndicator } from "./job-progress-indicator";
 import { FactoryResetDialog } from "./factory-reset-dialog";
 
-function formatTimestamp(iso: string | null | undefined): string {
-  if (!iso) return "Never";
+function formatTimestamp(iso: string | null | undefined, neverLabel: string): string {
+  if (!iso) return neverLabel;
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
   return d.toLocaleString();
@@ -71,36 +72,42 @@ function formatDriver(driver: string): string {
   return driver;
 }
 
-function StatsTable({ database }: { database: DatabaseStats }) {
+function StatsTable({ database, t }: { database: DatabaseStats; t: (key: string) => string }) {
   const driver = databaseDriver(database);
   const isSQLite = driver === "sqlite";
 
   return (
     <div className="rounded-md border px-3 py-2">
       <StatRow label="Driver" value={formatDriver(driver)} testid="system-db-driver" />
-      {isSQLite && <StatRow label="Path" value={database.path} testid="system-db-path" />}
+      {isSQLite && (
+        <StatRow
+          label={t("settings.database.path")}
+          value={database.path}
+          testid="system-db-path"
+        />
+      )}
       <StatRow
-        label={isSQLite ? "Size" : "Database size"}
+        label={t("settings.database.size")}
         value={formatBytes(database.size_bytes)}
         testid="system-db-size"
       />
       {isSQLite && (
         <StatRow
-          label="WAL"
+          label={t("settings.database.wal")}
           value={formatBytes(database.wal_size_bytes)}
           testid="system-db-wal"
           info={WAL_HELP}
         />
       )}
       <StatRow
-        label="Schema version"
+        label={t("settings.database.schemaVersion")}
         value={database.schema_version || "-"}
         testid="system-db-schema-version"
       />
       {isSQLite && (
         <StatRow
-          label="Last backup"
-          value={formatTimestamp(database.last_backup_at)}
+          label={t("settings.database.lastBackup")}
+          value={formatTimestamp(database.last_backup_at, t("settings.database.never"))}
           testid="system-db-last-backup"
         />
       )}
@@ -160,6 +167,7 @@ type SQLiteMaintenanceButtonsProps = {
   onVacuum: () => void;
   onOptimize: () => void;
   onResetOpen: () => void;
+  t: (key: string) => string;
 };
 
 function SQLiteMaintenanceButtons({
@@ -168,12 +176,13 @@ function SQLiteMaintenanceButtons({
   onVacuum,
   onOptimize,
   onResetOpen,
+  t,
 }: SQLiteMaintenanceButtonsProps) {
   return (
     <div className="space-y-2">
       <OperationRow
         testid="system-vacuum-row"
-        label="Vacuum"
+        label={t("settings.database.vacuum")}
         description={VACUUM_HELP}
         button={
           <Tooltip>
@@ -190,7 +199,7 @@ function SQLiteMaintenanceButtons({
                 <ActionButtonContent
                   state={vacuumState}
                   idleIcon={<IconBolt className="h-3.5 w-3.5 mr-1" />}
-                  idleLabel="Run vacuum"
+                  idleLabel={t("settings.database.runVacuum")}
                 />
               </Button>
             </TooltipTrigger>
@@ -200,7 +209,7 @@ function SQLiteMaintenanceButtons({
       />
       <OperationRow
         testid="system-optimize-row"
-        label="Optimize"
+        label={t("settings.database.optimize")}
         description={OPTIMIZE_HELP}
         button={
           <Tooltip>
@@ -217,7 +226,7 @@ function SQLiteMaintenanceButtons({
                 <ActionButtonContent
                   state={optimizeState}
                   idleIcon={<IconRefresh className="h-3.5 w-3.5 mr-1" />}
-                  idleLabel="Run optimize"
+                  idleLabel={t("settings.database.runOptimize")}
                 />
               </Button>
             </TooltipTrigger>
@@ -227,7 +236,7 @@ function SQLiteMaintenanceButtons({
       />
       <OperationRow
         testid="system-factory-reset-row"
-        label="Factory reset"
+        label={t("settings.database.factoryReset")}
         description={FACTORY_RESET_HELP}
         button={
           <Tooltip>
@@ -239,7 +248,7 @@ function SQLiteMaintenanceButtons({
                 className="cursor-pointer"
                 data-testid="system-factory-reset-button"
               >
-                <IconTrash className="h-3.5 w-3.5 mr-1" /> Factory reset
+                <IconTrash className="h-3.5 w-3.5 mr-1" /> {t("settings.database.factoryReset")}
               </Button>
             </TooltipTrigger>
             <TooltipContent>{FACTORY_RESET_HELP}</TooltipContent>
@@ -266,6 +275,7 @@ function MaintenanceButtons({
 }
 
 export function DatabaseStatsCard() {
+  const { t } = useTranslation();
   const { database, isLoading, error, reload } = useDatabaseStats();
   const vacuum = useActionFeedback();
   const optimize = useActionFeedback();
@@ -287,7 +297,7 @@ export function DatabaseStatsCard() {
     <Card data-testid="system-database-card">
       <CardHeader>
         <CardTitle className="text-base flex items-center gap-2">
-          <IconDatabase className="h-4 w-4" /> Database
+          <IconDatabase className="h-4 w-4" /> {t("settings.database.title")}
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -298,10 +308,10 @@ export function DatabaseStatsCard() {
         )}
         {!database && isLoading && (
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Spinner className="size-4" /> Loading database stats...
+            <Spinner className="size-4" /> {t("settings.database.loading")}
           </div>
         )}
-        {database && <StatsTable database={database} />}
+        {database && <StatsTable database={database} t={t} />}
         <MaintenanceButtons
           driver={driver}
           vacuumState={vacuum.state}
@@ -309,6 +319,7 @@ export function DatabaseStatsCard() {
           onVacuum={onVacuum}
           onOptimize={onOptimize}
           onResetOpen={() => setResetOpen(true)}
+          t={t}
         />
         <div className="flex flex-col gap-1">
           <JobProgressIndicator kind="vacuum" />

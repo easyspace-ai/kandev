@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { IconAlertTriangle, IconMicrophone } from "@tabler/icons-react";
 import { Badge } from "@kandev/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@kandev/ui/card";
@@ -83,6 +84,7 @@ function useVoiceModeSaver() {
   // of capturing a stale closure. Without this, concurrent settings updates
   // racing with this save (or a rejection rolling back to a stale snapshot)
   // can silently overwrite unrelated fields.
+  const { t } = useTranslation();
   const storeApi = useAppStoreApi();
   const setUserSettings = useAppStore((s) => s.setUserSettings);
   const { toast } = useToast();
@@ -113,12 +115,12 @@ function useVoiceModeSaver() {
           ...latest,
           voiceMode: { ...latest.voiceMode, ...reverted },
         });
-        toast({ title: "Failed to save Voice Mode setting", variant: "error" });
+        toast({ title: t("settings.voiceMode.failedToSave"), variant: "error" });
       } finally {
         setSaving(false);
       }
     },
-    [storeApi, setUserSettings, toast],
+    [storeApi, setUserSettings, toast, t],
   );
 
   return { save, saving };
@@ -171,6 +173,7 @@ function buildEngineOptions(caps: VoiceCapabilities): EngineOption[] {
 }
 
 function EngineCard({ caps }: { caps: VoiceCapabilities }) {
+  const { t } = useTranslation();
   const voiceMode = useAppStore((s) => s.userSettings.voiceMode);
   const { save, saving } = useVoiceModeSaver();
   const options = useMemo(() => buildEngineOptions(caps), [caps]);
@@ -178,7 +181,9 @@ function EngineCard({ caps }: { caps: VoiceCapabilities }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">Transcription Engine</CardTitle>
+        <CardTitle className="text-base">
+          {t("settings.voiceModePage.transcriptionEngine")}
+        </CardTitle>
       </CardHeader>
       <CardContent>
         <RadioGroup
@@ -219,11 +224,12 @@ function EngineCard({ caps }: { caps: VoiceCapabilities }) {
 // ── Behavior card (language + mode + auto-send) ──────────────────────────
 
 function LanguageRow() {
+  const { t } = useTranslation();
   const voiceMode = useAppStore((s) => s.userSettings.voiceMode);
   const { save, saving } = useVoiceModeSaver();
   return (
     <div className="space-y-2">
-      <Label htmlFor="voice-language">Language</Label>
+      <Label htmlFor="voice-language">{t("settings.voiceModePage.language")}</Label>
       <Select
         value={voiceMode.language}
         onValueChange={(v) => save({ language: v })}
@@ -234,7 +240,7 @@ function LanguageRow() {
         </SelectTrigger>
         <SelectContent>
           <SelectGroup>
-            <SelectLabel>Languages</SelectLabel>
+            <SelectLabel>{t("settings.voiceModePage.languages")}</SelectLabel>
             {LANGUAGE_OPTIONS.map((l) => (
               <SelectItem key={l.value} value={l.value}>
                 {l.label}
@@ -252,11 +258,12 @@ function LanguageRow() {
 }
 
 function ModeRow() {
+  const { t } = useTranslation();
   const voiceMode = useAppStore((s) => s.userSettings.voiceMode);
   const { save, saving } = useVoiceModeSaver();
   return (
     <div className="space-y-2">
-      <Label>Activation</Label>
+      <Label>{t("settings.voiceModePage.activation")}</Label>
       <RadioGroup
         value={voiceMode.mode}
         onValueChange={(v) => save({ mode: v as VoiceInputActivationMode })}
@@ -265,11 +272,11 @@ function ModeRow() {
       >
         <Label htmlFor="voice-mode-toggle" className="flex items-center gap-2 cursor-pointer">
           <RadioGroupItem id="voice-mode-toggle" value="toggle" />
-          <span className="text-sm">Click to start / stop</span>
+          <span className="text-sm">{t("settings.voiceModePage.clickToStartStop")}</span>
         </Label>
         <Label htmlFor="voice-mode-hold" className="flex items-center gap-2 cursor-pointer">
           <RadioGroupItem id="voice-mode-hold" value="hold" />
-          <span className="text-sm">Hold to talk</span>
+          <span className="text-sm">{t("settings.voiceModePage.holdToTalk")}</span>
         </Label>
       </RadioGroup>
     </div>
@@ -277,17 +284,16 @@ function ModeRow() {
 }
 
 function AutoSendRow() {
+  const { t } = useTranslation();
   const voiceMode = useAppStore((s) => s.userSettings.voiceMode);
   const { save, saving } = useVoiceModeSaver();
   return (
     <div className="flex items-center justify-between">
       <div className="space-y-1">
         <Label htmlFor="voice-auto-send" className="cursor-pointer">
-          Auto-send after transcription
+          {t("settings.voiceModePage.autoSend")}
         </Label>
-        <p className="text-xs text-muted-foreground">
-          Submit the message as soon as the transcript is inserted.
-        </p>
+        <p className="text-xs text-muted-foreground">{t("settings.voiceModePage.autoSendDesc")}</p>
       </div>
       <Switch
         id="voice-auto-send"
@@ -300,10 +306,11 @@ function AutoSendRow() {
 }
 
 function BehaviorCard() {
+  const { t } = useTranslation();
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">Behavior</CardTitle>
+        <CardTitle className="text-base">{t("settings.voiceModePage.behavior")}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-5">
         <LanguageRow />
@@ -317,13 +324,16 @@ function BehaviorCard() {
 // ── Whisper Web model card ───────────────────────────────────────────────
 
 function WhisperModelCard() {
+  const { t } = useTranslation();
   const voiceMode = useAppStore((s) => s.userSettings.voiceMode);
   const { save, saving } = useVoiceModeSaver();
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">Whisper Web Model</CardTitle>
+        <CardTitle className="text-base">
+          {t("settings.voiceModePage.whisperModel.title")}
+        </CardTitle>
       </CardHeader>
       <CardContent>
         <RadioGroup
@@ -349,8 +359,7 @@ function WhisperModelCard() {
           ))}
         </RadioGroup>
         <p className="text-xs text-muted-foreground mt-3">
-          The model downloads on first use and is cached in your browser. Switching models triggers
-          another download next time you record.
+          {t("settings.voiceModePage.whisperModel.desc")}
         </p>
       </CardContent>
     </Card>
@@ -360,22 +369,22 @@ function WhisperModelCard() {
 // ── Enable card (top-level on/off) ───────────────────────────────────────
 
 function EnableCard() {
+  const { t } = useTranslation();
   const voiceMode = useAppStore((s) => s.userSettings.voiceMode);
   const { save, saving } = useVoiceModeSaver();
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">Enable Voice Input</CardTitle>
+        <CardTitle className="text-base">{t("settings.voiceModePage.enableVoiceInput")}</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="flex items-center justify-between">
           <div className="space-y-1">
             <Label htmlFor="voice-enabled" className="cursor-pointer">
-              Show the mic button on the chat composer
+              {t("settings.voiceModePage.showMicButton")}
             </Label>
             <p className="text-xs text-muted-foreground">
-              When off, the voice button is hidden entirely and no voice-related code runs. Settings
-              below are preserved and re-applied when you turn it back on.
+              {t("settings.voiceModePage.enableHelp")}
             </p>
           </div>
           <Switch
@@ -419,6 +428,7 @@ function useShortcutSaver() {
   // Same stale-closure protection as useVoiceModeSaver — read live store
   // state at call time so a concurrent keyboard-shortcut change from another
   // settings card isn't clobbered by this card's optimistic update / rollback.
+  const { t } = useTranslation();
   const storeApi = useAppStoreApi();
   const setUserSettings = useAppStore((s) => s.setUserSettings);
   const { toast } = useToast();
@@ -441,10 +451,10 @@ function useShortcutSaver() {
           else restored[key] = previous[key];
         }
         setUserSettings({ ...latest, keyboardShortcuts: restored });
-        toast({ title: "Failed to save shortcut", variant: "error" });
+        toast({ title: t("settings.voiceMode.failedToSaveShortcut"), variant: "error" });
       });
     },
-    [storeApi, setUserSettings, toast],
+    [storeApi, setUserSettings, toast, t],
   );
 }
 
@@ -490,12 +500,13 @@ function VoiceShortcutCard() {
 // ── Page ─────────────────────────────────────────────────────────────────
 
 export function VoiceModeSettings() {
+  const { t } = useTranslation();
   const caps = useMemo(() => detectVoiceCapabilities(), []);
   const enabled = useAppStore((s) => s.userSettings.voiceMode.enabled);
   return (
     <SettingsSection
       icon={<IconMicrophone className="h-5 w-5" />}
-      title="Voice Mode"
+      title={t("settings.voiceModePage.behavior")}
       description="Configure how voice input works on the chat composer."
     >
       <div className="space-y-4">

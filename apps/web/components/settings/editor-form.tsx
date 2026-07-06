@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@kandev/ui/button";
 import { Input } from "@kandev/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@kandev/ui/select";
@@ -24,8 +25,6 @@ const CUSTOM_KIND_OPTIONS: Array<{ value: CustomKind; label: string }> = [
   { value: "custom_remote_ssh", label: "VS Code Remote SSH" },
   { value: "custom_hosted_url", label: "Hosted URL" },
 ];
-
-const PLACEHOLDER_HINT = "{cwd} {file} {rel} {line} {column}";
 
 export function getCustomKindLabel(kind: string) {
   return CUSTOM_KIND_OPTIONS.find((option) => option.value === kind)?.label ?? "Custom";
@@ -151,9 +150,11 @@ type EditorFormProps = {
 function EditorKindFields({
   state,
   setField,
+  t,
 }: {
   state: EditorFormState;
   setField: <K extends keyof EditorFormState>(key: K, value: EditorFormState[K]) => void;
+  t: (key: string) => string;
 }) {
   if (state.kind === "custom_command") {
     return (
@@ -163,7 +164,9 @@ function EditorKindFields({
           onChange={(event) => setField("command", event.target.value)}
           placeholder="code --goto {file}:{line}"
         />
-        <p className="text-xs text-muted-foreground">Supports placeholders: {PLACEHOLDER_HINT}</p>
+        <p className="text-xs text-muted-foreground">
+          {t("settings.editors.supportsPlaceholders")}
+        </p>
       </div>
     );
   }
@@ -178,17 +181,14 @@ function EditorKindFields({
         <Input
           value={state.user}
           onChange={(event) => setField("user", event.target.value)}
-          placeholder="optional username"
+          placeholder={t("settings.editors.optionalUsername")}
         />
         <Input
           value={state.scheme}
           onChange={(event) => setField("scheme", event.target.value)}
-          placeholder="optional scheme (vscode, cursor)"
+          placeholder={t("settings.editors.optionalScheme")}
         />
-        <p className="text-xs text-muted-foreground">
-          Opens a VS Code Remote SSH URL using the scheme (example:{" "}
-          vscode://vscode-remote/ssh-remote+user@host:/path/file:line).
-        </p>
+        <p className="text-xs text-muted-foreground">{t("settings.editors.vsCodeRemoteDesc")}</p>
       </div>
     );
   }
@@ -212,6 +212,7 @@ export function EditorForm({
   submitLabel,
   isSaving,
 }: EditorFormProps) {
+  const { t } = useTranslation();
   const [state, setState] = useState<EditorFormState>(initialState);
 
   useEffect(() => {
@@ -242,14 +243,16 @@ export function EditorForm({
       <Input
         value={state.name}
         onChange={(event) => setField("name", event.target.value)}
-        placeholder="Editor name"
+        placeholder={t("settings.editors.editorName")}
       />
       <Select value={state.kind} onValueChange={(value) => setField("kind", value as CustomKind)}>
         <SelectTrigger>
-          <SelectValue placeholder="Editor type" />
+          <SelectValue placeholder={t("settings.editors.editorType")} />
         </SelectTrigger>
         <SelectContent>
-          <div className="px-2 py-1.5 text-xs text-muted-foreground border-b">Editor type</div>
+          <div className="px-2 py-1.5 text-xs text-muted-foreground border-b">
+            {t("settings.editors.editorType")}
+          </div>
           {CUSTOM_KIND_OPTIONS.map((option) => (
             <SelectItem key={option.value} value={option.value}>
               {option.label}
@@ -257,10 +260,10 @@ export function EditorForm({
           ))}
         </SelectContent>
       </Select>
-      <EditorKindFields state={state} setField={setField} />
+      <EditorKindFields state={state} setField={setField} t={t} />
       <div className="flex items-center justify-end gap-2">
         <Button type="button" variant="outline" onClick={onCancel} disabled={isSaving}>
-          Cancel
+          {t("settings.editors.cancel")}
         </Button>
         <Button type="button" onClick={handleSave} disabled={isSaving || !isValid}>
           {submitLabel}

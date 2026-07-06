@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslation } from "react-i18next";
 import { Badge } from "@kandev/ui/badge";
 import { Button } from "@kandev/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@kandev/ui/card";
@@ -15,6 +16,7 @@ type FeatureToggleCardProps = {
 };
 
 export function FeatureToggleCard({ flag, saving, onChange, onReset }: FeatureToggleCardProps) {
+  const { t } = useTranslation();
   const disabled = saving || flag.env_locked || !flag.mutable;
   return (
     <Card data-testid={`feature-toggle-${flag.key}`}>
@@ -48,12 +50,12 @@ export function FeatureToggleCard({ flag, saving, onChange, onReset }: FeatureTo
             className="cursor-pointer disabled:cursor-not-allowed"
           >
             <IconRefresh className="mr-1 h-3.5 w-3.5" />
-            Use default
+            {t("settings.system.featureToggles.useDefault")}
           </Button>
           {flag.env_locked && (
             <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
               <IconLock className="h-3.5 w-3.5" />
-              Controlled by launch environment
+              {t("settings.system.featureToggles.controlledByEnv")}
             </span>
           )}
         </div>
@@ -63,34 +65,44 @@ export function FeatureToggleCard({ flag, saving, onChange, onReset }: FeatureTo
 }
 
 function FlagBadges({ flag }: { flag: RuntimeFlagState }) {
+  const { t } = useTranslation();
   return (
     <>
       {flag.stability === "experimental" && (
         <Badge variant="secondary" className="gap-1">
           <IconFlask className="h-3 w-3" />
-          Experimental
+          {t("settings.system.featureToggles.experimental")}
         </Badge>
       )}
-      {flag.kind === "debug" && <Badge variant="outline">Debug</Badge>}
+      {flag.kind === "debug" && (
+        <Badge variant="outline">{t("settings.system.featureToggles.debug")}</Badge>
+      )}
     </>
   );
 }
 
 function FlagMetadata({ flag }: { flag: RuntimeFlagState }) {
+  const { t } = useTranslation();
   return (
     <div className="flex flex-col gap-2 text-xs text-muted-foreground sm:flex-row sm:flex-wrap sm:items-center">
-      <span>Source: {sourceLabel(flag)}</span>
-      <span>Env: {flag.env_var}</span>
-      {flag.restart_required && <span>Requires restart</span>}
+      <span>
+        {t("settings.system.featureToggles.source")}: {sourceLabel(flag, t)}
+      </span>
+      <span>
+        {t("settings.system.featureToggles.env")}: {flag.env_var}
+      </span>
+      {flag.restart_required && <span>{t("settings.system.featureToggles.requiresRestart")}</span>}
       {flag.requires_restart_to_apply && (
-        <span className="font-medium text-amber-700">Pending restart</span>
+        <span className="font-medium text-amber-700">
+          {t("settings.system.featureToggles.pendingRestart")}
+        </span>
       )}
     </div>
   );
 }
 
-function sourceLabel(flag: RuntimeFlagState): string {
-  if (flag.source === "env") return "Environment";
-  if (flag.source === "override") return "Saved override";
-  return "Default";
+function sourceLabel(flag: RuntimeFlagState, t: (key: string) => string): string {
+  if (flag.source === "env") return t("settings.system.featureToggles.sourceEnvironment");
+  if (flag.source === "override") return t("settings.system.featureToggles.sourceSavedOverride");
+  return t("settings.system.featureToggles.sourceDefault");
 }

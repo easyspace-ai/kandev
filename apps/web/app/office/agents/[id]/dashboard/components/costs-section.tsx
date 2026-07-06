@@ -1,4 +1,5 @@
 import Link from "@/components/routing/app-link";
+import { useTranslation } from "react-i18next";
 import { Card, CardContent, CardHeader, CardTitle } from "@kandev/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@kandev/ui/table";
 import type { AgentCostAggregate, AgentRunCost } from "@/lib/api/domains/office-extended-api";
@@ -23,35 +24,46 @@ function formatTokens(n: number): string {
 }
 
 export function CostsSection({ agentId, aggregate, recent }: Props) {
+  const { t } = useTranslation();
   return (
     <Card data-testid="costs-section">
       <CardHeader className="pb-2">
-        <CardTitle className="text-sm">Costs</CardTitle>
+        <CardTitle className="text-sm">{t("office.agentDashboard.costs.title")}</CardTitle>
       </CardHeader>
       <CardContent className="pt-0 space-y-4">
-        <CostAggregateRow aggregate={aggregate} />
-        <RecentRunCostsTable agentId={agentId} recent={recent} />
+        <CostAggregateRow aggregate={aggregate} t={t} />
+        <RecentRunCostsTable agentId={agentId} recent={recent} t={t} />
       </CardContent>
     </Card>
   );
 }
 
-function CostAggregateRow({ aggregate }: { aggregate: AgentCostAggregate }) {
+function CostAggregateRow({
+  aggregate,
+  t,
+}: {
+  aggregate: AgentCostAggregate;
+  t: (key: string) => string;
+}) {
   return (
     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm" data-testid="cost-aggregate">
-      <Stat label="Input tokens" value={formatTokens(aggregate.input_tokens)} testId="agg-input" />
       <Stat
-        label="Output tokens"
+        label={t("office.agentDashboard.costs.inputTokens")}
+        value={formatTokens(aggregate.input_tokens)}
+        testId="agg-input"
+      />
+      <Stat
+        label={t("office.agentDashboard.costs.outputTokens")}
         value={formatTokens(aggregate.output_tokens)}
         testId="agg-output"
       />
       <Stat
-        label="Cached tokens"
+        label={t("office.agentDashboard.costs.cachedTokens")}
         value={formatTokens(aggregate.cached_tokens)}
         testId="agg-cached"
       />
       <Stat
-        label="Total cost"
+        label={t("office.agentDashboard.costs.totalCost")}
         value={formatSubcents(aggregate.total_cost_subcents)}
         testId="agg-total-cost"
       />
@@ -70,11 +82,19 @@ function Stat({ label, value, testId }: { label: string; value: string; testId: 
   );
 }
 
-function RecentRunCostsTable({ agentId, recent }: { agentId: string; recent: AgentRunCost[] }) {
+function RecentRunCostsTable({
+  agentId,
+  recent,
+  t,
+}: {
+  agentId: string;
+  recent: AgentRunCost[];
+  t: (key: string) => string;
+}) {
   if (recent.length === 0) {
     return (
       <p className="text-sm text-muted-foreground" data-testid="cost-recent-empty">
-        No runs with cost data yet.
+        {t("office.agentDashboard.costs.noRuns")}
       </p>
     );
   }
@@ -82,11 +102,11 @@ function RecentRunCostsTable({ agentId, recent }: { agentId: string; recent: Age
     <Table data-testid="recent-run-costs-table">
       <TableHeader>
         <TableRow>
-          <TableHead>Date</TableHead>
-          <TableHead>Run</TableHead>
-          <TableHead className="text-right">Input</TableHead>
-          <TableHead className="text-right">Output</TableHead>
-          <TableHead className="text-right">Cost</TableHead>
+          <TableHead>{t("office.agentDashboard.costs.date")}</TableHead>
+          <TableHead>{t("office.agentDashboard.costs.run")}</TableHead>
+          <TableHead className="text-right">{t("office.agentDashboard.costs.input")}</TableHead>
+          <TableHead className="text-right">{t("office.agentDashboard.costs.output")}</TableHead>
+          <TableHead className="text-right">{t("office.agentDashboard.costs.cost")}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>

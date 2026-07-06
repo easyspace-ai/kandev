@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslation } from "react-i18next";
 import { IconCpu } from "@tabler/icons-react";
 import { useAppStore } from "@/components/state-provider";
 import { getExecutorIcon } from "@/lib/executor-icons";
@@ -14,6 +15,7 @@ type ExecutorsGroupProps = {
 };
 
 export function ExecutorsGroup({ pathname, expanded, onToggle }: ExecutorsGroupProps) {
+  const { t } = useTranslation();
   const executors = useAppStore((s) => s.executors.items);
   const allProfiles = executors.flatMap((executor) =>
     (executor.profiles ?? []).map((profile) => ({ ...profile, executorType: executor.type })),
@@ -21,7 +23,7 @@ export function ExecutorsGroup({ pathname, expanded, onToggle }: ExecutorsGroupP
 
   return (
     <SettingsGroup
-      label="Executors"
+      label={t("settings.navGroups.executors.label")}
       icon={IconCpu}
       href={ROOT_HREF}
       isActive={pathname === ROOT_HREF}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@kandev/ui/button";
 import { Input } from "@kandev/ui/input";
 import { Label } from "@kandev/ui/label";
@@ -34,20 +35,26 @@ const INITIAL_STATE: FormState = {
   executorPref: "",
 };
 
-function NameField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+function NameField({
+  value,
+  onChange,
+  t,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  t: (key: string) => string;
+}) {
   return (
     <div>
-      <Label>Name</Label>
+      <Label>{t("office.createAgent.name")}</Label>
       <Input
-        placeholder="e.g. Frontend Worker"
+        placeholder={t("office.createAgent.namePlaceholder")}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         className="mt-1"
         autoFocus
       />
-      <p className="text-xs text-muted-foreground mt-1">
-        A unique name for this agent (e.g. CEO, Frontend Worker)
-      </p>
+      <p className="text-xs text-muted-foreground mt-1">{t("office.createAgent.nameHint")}</p>
     </div>
   );
 }
@@ -58,17 +65,19 @@ function RoleAndReports({
   agents,
   roles,
   onChange,
+  t,
 }: {
   role: AgentRole;
   reportsTo: string;
   agents: AgentProfile[];
   roles: Array<{ id: string; label: string }>;
   onChange: (patch: Partial<FormState>) => void;
+  t: (key: string) => string;
 }) {
   return (
     <div className="flex gap-4">
       <div className="flex-1">
-        <Label>Role</Label>
+        <Label>{t("office.createAgent.role")}</Label>
         <Select value={role} onValueChange={(v) => onChange({ role: v as AgentRole })}>
           <SelectTrigger className="mt-1 cursor-pointer">
             <SelectValue />
@@ -81,22 +90,20 @@ function RoleAndReports({
             ))}
           </SelectContent>
         </Select>
-        <p className="text-xs text-muted-foreground mt-1">
-          CEO manages other agents, workers execute tasks
-        </p>
+        <p className="text-xs text-muted-foreground mt-1">{t("office.createAgent.roleHint")}</p>
       </div>
       <div className="flex-1">
-        <Label>Reports to</Label>
+        <Label>{t("office.createAgent.reportsTo")}</Label>
         <Select
           value={reportsTo || "__none__"}
           onValueChange={(v) => onChange({ reportsTo: v === "__none__" ? "" : v })}
         >
           <SelectTrigger className="mt-1 cursor-pointer">
-            <SelectValue placeholder="None (top-level)" />
+            <SelectValue placeholder={t("office.createAgent.reportsToPlaceholder")} />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="__none__" className="cursor-pointer">
-              None
+              {t("office.createAgent.reportsToNone")}
             </SelectItem>
             {agents.map((a) => (
               <SelectItem key={a.id} value={a.id} className="cursor-pointer">
@@ -105,7 +112,9 @@ function RoleAndReports({
             ))}
           </SelectContent>
         </Select>
-        <p className="text-xs text-muted-foreground mt-1">Which agent manages this one</p>
+        <p className="text-xs text-muted-foreground mt-1">
+          {t("office.createAgent.reportsToHint")}
+        </p>
       </div>
     </div>
   );
@@ -115,15 +124,17 @@ function BudgetAndConcurrency({
   budgetCents,
   maxConcurrent,
   onChange,
+  t,
 }: {
   budgetCents: number;
   maxConcurrent: number;
   onChange: (patch: Partial<FormState>) => void;
+  t: (key: string) => string;
 }) {
   return (
     <div className="flex gap-4">
       <div className="flex-1">
-        <Label>Monthly budget ($)</Label>
+        <Label>{t("office.createAgent.monthlyBudget")}</Label>
         <Input
           type="number"
           min={0}
@@ -132,11 +143,11 @@ function BudgetAndConcurrency({
           className="mt-1"
         />
         <p className="text-xs text-muted-foreground mt-1">
-          Monthly spending limit ($0 = unlimited)
+          {t("office.createAgent.monthlyBudgetHint")}
         </p>
       </div>
       <div className="flex-1">
-        <Label>Max concurrent</Label>
+        <Label>{t("office.createAgent.maxConcurrent")}</Label>
         <Input
           type="number"
           min={1}
@@ -146,7 +157,7 @@ function BudgetAndConcurrency({
           className="mt-1"
         />
         <p className="text-xs text-muted-foreground mt-1">
-          How many tasks this agent can run at once
+          {t("office.createAgent.maxConcurrentHint")}
         </p>
       </div>
     </div>
@@ -157,24 +168,26 @@ function ExecutorPreferenceField({
   value,
   executorTypes,
   onChange,
+  t,
 }: {
   value: string;
   executorTypes: Array<{ id: string; label: string }>;
   onChange: (v: string) => void;
+  t: (key: string) => string;
 }) {
   return (
     <div>
-      <Label>Executor preference</Label>
+      <Label>{t("office.createAgent.executorPreference")}</Label>
       <Select
         value={value || "__inherit__"}
         onValueChange={(v) => onChange(v === "__inherit__" ? "" : v)}
       >
         <SelectTrigger className="mt-1 cursor-pointer">
-          <SelectValue placeholder="Inherit from project/workspace" />
+          <SelectValue placeholder={t("office.createAgent.executorHint")} />
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="__inherit__" className="cursor-pointer">
-            Inherit
+            {t("office.createAgent.inherit")}
           </SelectItem>
           {executorTypes.map((et) => (
             <SelectItem key={et.id} value={et.id} className="cursor-pointer">
@@ -183,9 +196,7 @@ function ExecutorPreferenceField({
           ))}
         </SelectContent>
       </Select>
-      <p className="text-xs text-muted-foreground mt-1">
-        How agent sessions run (inherit uses project/workspace default)
-      </p>
+      <p className="text-xs text-muted-foreground mt-1">{t("office.createAgent.executorHint")}</p>
     </div>
   );
 }
@@ -207,6 +218,7 @@ const FALLBACK_EXECUTOR_TYPES = [
 ];
 
 export function CreateAgentDialog({ open, onOpenChange }: CreateAgentDialogProps) {
+  const { t } = useTranslation();
   const workspaceId = useAppStore((s) => s.workspaces.activeId);
   const agents = useAppStore((s) => s.office.agentProfiles);
   const meta = useAppStore((s) => s.office.meta);
@@ -242,51 +254,56 @@ export function CreateAgentDialog({ open, onOpenChange }: CreateAgentDialogProps
       setState(INITIAL_STATE);
       onOpenChange(false);
       toast.success(
-        result?.status === "pending_approval" ? "Agent awaiting approval" : "Agent created",
+        result?.status === "pending_approval"
+          ? t("office.createAgent.awaitingApproval")
+          : t("office.createAgent.created"),
       );
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to create agent");
+      toast.error(err instanceof Error ? err.message : t("office.createAgent.createFailed"));
     } finally {
       setSubmitting(false);
     }
-  }, [state, workspaceId, addOfficeAgentProfile, onOpenChange]);
+  }, [state, workspaceId, addOfficeAgentProfile, onOpenChange, t]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle>Create Agent</DialogTitle>
+          <DialogTitle>{t("office.createAgent.title")}</DialogTitle>
         </DialogHeader>
         <div className="space-y-4">
-          <NameField value={state.name} onChange={(v) => handleChange({ name: v })} />
+          <NameField value={state.name} onChange={(v) => handleChange({ name: v })} t={t} />
           <RoleAndReports
             role={state.role}
             reportsTo={state.reportsTo}
             agents={agents}
             roles={roles}
             onChange={handleChange}
+            t={t}
           />
           <BudgetAndConcurrency
             budgetCents={state.budgetCents}
             maxConcurrent={state.maxConcurrent}
             onChange={handleChange}
+            t={t}
           />
           <ExecutorPreferenceField
             value={state.executorPref}
             executorTypes={executorTypes}
             onChange={(v) => handleChange({ executorPref: v })}
+            t={t}
           />
         </div>
         <DialogFooter>
           <Button variant="ghost" onClick={() => onOpenChange(false)} className="cursor-pointer">
-            Cancel
+            {t("office.createAgent.cancel")}
           </Button>
           <Button
             onClick={handleCreate}
             disabled={!state.name.trim() || submitting}
             className="cursor-pointer"
           >
-            {submitting ? "Creating..." : "Create Agent"}
+            {submitting ? t("office.createAgent.creating") : t("office.createAgent.create")}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { IconDeviceFloppy } from "@tabler/icons-react";
 import { toast } from "sonner";
 import { Button } from "@kandev/ui/button";
@@ -38,6 +39,7 @@ function emptyConfig(): WorkspaceRouting {
 }
 
 export default function ProviderRoutingPage() {
+  const { t } = useTranslation();
   const workspaceId = useAppStore((s) => s.workspaces.activeId);
   const routing = useWorkspaceRouting(workspaceId);
   const health = useProviderHealth(workspaceId);
@@ -64,18 +66,20 @@ export default function ProviderRoutingPage() {
     try {
       await routing.update(draft);
       void preview.refresh();
-      toast.success("Routing settings saved");
+      toast.success(t("office.routing.page.saved"));
     } catch (err) {
       const errs = extractValidationDetails(err);
       if (errs.length > 0) setFieldErrors(errs);
-      toast.error(err instanceof Error ? err.message : "Failed to save");
+      toast.error(err instanceof Error ? err.message : t("office.routing.page.saveFailed"));
     } finally {
       setSaving(false);
     }
-  }, [draft, workspaceId, routing, preview]);
+  }, [draft, workspaceId, routing, preview, t]);
 
   if (!workspaceId || !draft) {
-    return <div className="p-6 text-sm text-muted-foreground">Loading…</div>;
+    return (
+      <div className="p-6 text-sm text-muted-foreground">{t("office.routing.page.loading")}</div>
+    );
   }
 
   return (
@@ -122,6 +126,7 @@ function PageBody({
   previewAgents,
   previewLoading,
 }: PageBodyProps) {
+  const { t } = useTranslation();
   const setEnabled = (v: boolean) => setDraft({ ...draft, enabled: v });
   const setTier = (t: Tier) => setDraft({ ...draft, default_tier: t });
   const setTierPerReason = (m: TierPerReason) => setDraft({ ...draft, tier_per_reason: m });
@@ -140,11 +145,8 @@ function PageBody({
   return (
     <div className="max-w-4xl mx-auto p-6 space-y-4">
       <div>
-        <h1 className="text-lg font-semibold">Provider routing</h1>
-        <p className="text-sm text-muted-foreground">
-          Map Office agents to providers and tiers with controlled fallback. Advanced; off by
-          default.
-        </p>
+        <h1 className="text-lg font-semibold">{t("office.routing.page.title")}</h1>
+        <p className="text-sm text-muted-foreground">{t("office.routing.page.description")}</p>
       </div>
 
       <RoutingEnableCard enabled={draft.enabled} onChange={setEnabled} disabled={saving} />
@@ -197,7 +199,7 @@ function PageBody({
         <div className="flex justify-end">
           <Button onClick={onSave} disabled={saving} className="cursor-pointer gap-1.5">
             <IconDeviceFloppy className="h-4 w-4" />
-            {saving ? "Saving…" : "Save"}
+            {saving ? t("office.routing.page.saving") : t("office.routing.page.save")}
           </Button>
         </div>
       )}

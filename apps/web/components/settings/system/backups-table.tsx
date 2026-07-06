@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Card, CardContent, CardHeader, CardTitle } from "@kandev/ui/card";
 import { Button } from "@kandev/ui/button";
 import { Badge } from "@kandev/ui/badge";
@@ -91,15 +92,16 @@ function BackupsList({
   onRestore: (name: string) => void;
   onDelete: (name: string) => void;
 }) {
+  const { t } = useTranslation();
   return (
     <Table data-testid="system-backups-table">
       <TableHeader>
         <TableRow>
-          <TableHead>Name</TableHead>
-          <TableHead>Kind</TableHead>
-          <TableHead className="text-right">Size</TableHead>
-          <TableHead>Created</TableHead>
-          <TableHead className="text-right">Actions</TableHead>
+          <TableHead>{t("settings.system.backups.name")}</TableHead>
+          <TableHead>{t("settings.system.backups.kind")}</TableHead>
+          <TableHead className="text-right">{t("settings.system.backups.size")}</TableHead>
+          <TableHead>{t("settings.system.backups.created")}</TableHead>
+          <TableHead className="text-right">{t("settings.system.backups.actions")}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>

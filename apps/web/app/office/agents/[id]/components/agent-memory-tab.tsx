@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   IconSearch,
   IconTrash,
@@ -121,18 +122,19 @@ function MemoryGroupsList({
   );
 }
 
-function EmptyMemoryState() {
+function EmptyMemoryState({ t }: { t: (key: string) => string }) {
   return (
     <div className="flex flex-col items-center justify-center py-12 text-center">
-      <p className="text-sm text-muted-foreground">No memory entries yet.</p>
+      <p className="text-sm text-muted-foreground">{t("office.agentTabs.memory.noMemory")}</p>
       <p className="text-xs text-muted-foreground mt-1">
-        Memory is accumulated as the agent works on tasks.
+        {t("office.agentTabs.memory.description")}
       </p>
     </div>
   );
 }
 
 export function AgentMemoryTab({ agent }: AgentMemoryTabProps) {
+  const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [clearDialogOpen, setClearDialogOpen] = useState(false);
@@ -173,9 +175,10 @@ export function AgentMemoryTab({ agent }: AgentMemoryTabProps) {
         onClearAll={() => setClearDialogOpen(true)}
         onExport={handleExport}
         isEmpty={entries.length === 0}
+        t={t}
       />
       {entries.length === 0 ? (
-        <EmptyMemoryState />
+        <EmptyMemoryState t={t} />
       ) : (
         <MemoryGroupsList
           grouped={grouped}
@@ -193,6 +196,7 @@ export function AgentMemoryTab({ agent }: AgentMemoryTabProps) {
           handleClearAll();
           setClearDialogOpen(false);
         }}
+        t={t}
       />
     </div>
   );
@@ -204,19 +208,21 @@ function MemoryToolbar({
   onClearAll,
   onExport,
   isEmpty,
+  t,
 }: {
   search: string;
   onSearchChange: (v: string) => void;
   onClearAll: () => void;
   onExport: () => void;
   isEmpty: boolean;
+  t: (key: string) => string;
 }) {
   return (
     <div className="flex items-center gap-2">
       <div className="relative flex-1 max-w-[300px]">
         <IconSearch className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <Input
-          placeholder="Search memory..."
+          placeholder={t("office.agentTabs.memory.key") + "..."}
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
           className="pl-8"
@@ -231,7 +237,7 @@ function MemoryToolbar({
           className="cursor-pointer"
         >
           <IconDownload className="h-4 w-4 mr-1" />
-          Export
+          {t("common.actions.export")}
         </Button>
         <Button
           variant="destructive"
@@ -240,7 +246,7 @@ function MemoryToolbar({
           disabled={isEmpty}
           className="cursor-pointer"
         >
-          Clear All
+          {t("office.agentTabs.memory.deleteEntry")}
         </Button>
       </div>
     </div>
@@ -348,27 +354,26 @@ function ClearAllDialog({
   open,
   onOpenChange,
   onConfirm,
+  t,
 }: {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   onConfirm: () => void;
+  t: (key: string) => string;
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Clear all memory?</DialogTitle>
+          <DialogTitle>{t("office.agentTabs.memory.deleteEntry")}</DialogTitle>
         </DialogHeader>
-        <p className="text-sm text-muted-foreground">
-          This will permanently delete all memory entries for this agent. This action cannot be
-          undone.
-        </p>
+        <p className="text-sm text-muted-foreground">{t("office.agentTabs.memory.description")}</p>
         <DialogFooter>
           <Button variant="ghost" onClick={() => onOpenChange(false)} className="cursor-pointer">
-            Cancel
+            {t("common.actions.cancel")}
           </Button>
           <Button variant="destructive" onClick={onConfirm} className="cursor-pointer">
-            Clear All
+            {t("office.agentTabs.memory.deleteEntry")}
           </Button>
         </DialogFooter>
       </DialogContent>

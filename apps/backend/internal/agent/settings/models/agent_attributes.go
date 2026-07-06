@@ -21,6 +21,12 @@ const (
 	AgentRoleSecurity   AgentRole = "security"
 	AgentRoleQA         AgentRole = "qa"
 	AgentRoleDevOps     AgentRole = "devops"
+
+	// Design workspace agent roles (rich profiles scoped to design_workflow_id workspaces).
+	AgentRoleDesignWebsite   AgentRole = "design_website"
+	AgentRoleDesignModular   AgentRole = "design_modular"
+	AgentRoleDesignDashboard AgentRole = "design_dashboard"
+	AgentRoleDesignPPT       AgentRole = "design_ppt"
 )
 
 // AgentStatus represents the runtime status of an agent profile. Stored

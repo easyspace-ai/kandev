@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslation } from "react-i18next";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@kandev/ui/card";
 import { Label } from "@kandev/ui/label";
 import { Textarea } from "@kandev/ui/textarea";
@@ -47,6 +48,7 @@ type McpPolicyCardProps = {
 };
 
 export function McpPolicyCard({ mcpPolicy, mcpPolicyError, onPolicyChange }: McpPolicyCardProps) {
+  const { t } = useTranslation();
   const applyPreset = (updater: (parsed: Record<string, unknown>) => Record<string, unknown>) => {
     const parsed = parseMcpPolicyJson(mcpPolicy);
     const next = updater(parsed);
@@ -57,15 +59,15 @@ export function McpPolicyCard({ mcpPolicy, mcpPolicyError, onPolicyChange }: Mcp
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          MCP Policy
+          {t("settings.mcpPolicy.title")}
           <span className="rounded-full border border-muted-foreground/30 px-2 py-0.5 text-[10px] uppercase tracking-wide text-muted-foreground">
-            Advanced
+            {t("settings.mcpPolicy.advanced")}
           </span>
         </CardTitle>
-        <CardDescription>JSON policy overrides for MCP servers on this profile.</CardDescription>
+        <CardDescription>{t("settings.mcpPolicy.description")}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-2">
-        <Label htmlFor="mcp-policy">MCP policy JSON</Label>
+        <Label htmlFor="mcp-policy">{t("settings.mcpPolicy.json")}</Label>
         <Textarea
           id="mcp-policy"
           value={mcpPolicy}
@@ -75,21 +77,23 @@ export function McpPolicyCard({ mcpPolicy, mcpPolicyError, onPolicyChange }: Mcp
         />
         {mcpPolicyError && <p className="text-xs text-destructive">{mcpPolicyError}</p>}
         <div className="flex flex-wrap items-center gap-2">
-          <p className="text-xs font-medium text-muted-foreground">Quick presets</p>
+          <p className="text-xs font-medium text-muted-foreground">
+            {t("settings.mcpPolicy.quickPresets")}
+          </p>
           <McpPresetButton
-            label="Only HTTP/SSE"
+            label={t("settings.mcpPolicy.onlyHttpSse")}
             onClick={() =>
               applyPreset((p) => ({ ...p, allow_stdio: false, allow_http: true, allow_sse: true }))
             }
           />
           <McpPresetButton
-            label="Only stdio"
+            label={t("settings.mcpPolicy.onlyStdio")}
             onClick={() =>
               applyPreset((p) => ({ ...p, allow_stdio: true, allow_http: false, allow_sse: false }))
             }
           />
           <McpPresetButton
-            label="Allowlist GitHub + Playwright"
+            label={t("settings.mcpPolicy.allowlistGithub")}
             onClick={() =>
               applyPreset((p) => {
                 const existing = Array.isArray(p.allowlist_servers)
@@ -103,7 +107,7 @@ export function McpPolicyCard({ mcpPolicy, mcpPolicyError, onPolicyChange }: Mcp
             }
           />
           <McpPresetButton
-            label="Rewrite localhost for Docker"
+            label={t("settings.mcpPolicy.rewriteLocalhost")}
             onClick={() =>
               applyPreset((p) => {
                 const existing =

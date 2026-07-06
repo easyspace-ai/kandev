@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "@/components/routing/app-link";
+import { useTranslation } from "react-i18next";
 import { Badge } from "@kandev/ui/badge";
 import { Card, CardContent } from "@kandev/ui/card";
 import { useAppStore } from "@/components/state-provider";
@@ -17,6 +18,7 @@ type AgentCardProps = {
 };
 
 export function AgentCard({ agent }: AgentCardProps) {
+  const { t } = useTranslation();
   const isPending = agent.status === "pending_approval";
   const workspaceId = useAppStore((s) => s.workspaces.activeId);
   const routingEnabled = useAppStore(
@@ -42,7 +44,7 @@ export function AgentCard({ agent }: AgentCardProps) {
               <AgentStatusDot status={agent.status} />
               {isPending && (
                 <Badge className="bg-orange-100 text-orange-700 dark:bg-orange-900/50 dark:text-orange-300 text-xs">
-                  Pending Approval
+                  {t("office.agentCard.pendingApproval")}
                 </Badge>
               )}
             </div>
@@ -50,12 +52,12 @@ export function AgentCard({ agent }: AgentCardProps) {
               <AgentRoleBadge role={agent.role} />
               {agent.desiredSkills && agent.desiredSkills.length > 0 && (
                 <span className="text-xs text-muted-foreground">
-                  {agent.desiredSkills.length} skill{agent.desiredSkills.length !== 1 ? "s" : ""}
+                  {t("office.agentCard.skillCount", { count: agent.desiredSkills.length })}
                 </span>
               )}
             </div>
             <BudgetGauge budgetCents={agent.budgetMonthlyCents} className="mt-2" />
-            {routingEnabled && preview && <RoutingChip preview={preview} />}
+            {routingEnabled && preview && <RoutingChip preview={preview} t={t} />}
           </div>
         </CardContent>
       </Card>
@@ -63,7 +65,7 @@ export function AgentCard({ agent }: AgentCardProps) {
   );
 }
 
-function RoutingChip({ preview }: { preview: AgentRoutePreview }) {
+function RoutingChip({ preview, t }: { preview: AgentRoutePreview; t: (key: string) => string }) {
   return (
     <div className="flex items-center gap-1.5 mt-2 text-[11px]">
       {preview.primary_provider_id ? (
@@ -71,31 +73,37 @@ function RoutingChip({ preview }: { preview: AgentRoutePreview }) {
           {providerLabel(preview.primary_provider_id)}/{preview.primary_model || "?"}
         </span>
       ) : (
-        <span className="text-muted-foreground italic">no route</span>
+        <span className="text-muted-foreground italic">{t("office.agentCard.noRoute")}</span>
       )}
-      <RoutingStatusBadge preview={preview} />
+      <RoutingStatusBadge preview={preview} t={t} />
     </div>
   );
 }
 
-function RoutingStatusBadge({ preview }: { preview: AgentRoutePreview }) {
+function RoutingStatusBadge({
+  preview,
+  t,
+}: {
+  preview: AgentRoutePreview;
+  t: (key: string) => string;
+}) {
   if (preview.degraded) {
     return (
       <Badge variant="destructive" className="text-[10px] py-0 px-1">
-        Fallback
+        {t("office.agentCard.fallback")}
       </Badge>
     );
   }
   if (preview.missing.length > 0) {
     return (
       <Badge variant="outline" className="text-[10px] py-0 px-1">
-        Blocked
+        {t("office.agentCard.blocked")}
       </Badge>
     );
   }
   return (
     <Badge variant="secondary" className="text-[10px] py-0 px-1">
-      Healthy
+      {t("office.agentCard.healthy")}
     </Badge>
   );
 }

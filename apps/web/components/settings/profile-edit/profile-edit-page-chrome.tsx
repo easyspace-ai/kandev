@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { useState } from "react";
+
 import { useRouter } from "@/lib/routing/client-router";
 import { IconTrash } from "@tabler/icons-react";
 import { Badge } from "@kandev/ui/badge";
@@ -25,10 +26,10 @@ const EXECUTORS_ROUTE = "/settings/executors";
 const DefaultIcon = EXECUTOR_ICON_MAP.local;
 export type SaveStatus = "idle" | "loading" | "success" | "error";
 
-export function getSaveButtonLabel(status: SaveStatus) {
-  if (status === "success") return "Saved";
-  if (status === "loading") return "Saving";
-  return "Save Changes";
+export function getSaveButtonLabel(status: SaveStatus, t: (key: string) => string) {
+  if (status === "success") return t("common.actions.done");
+  if (status === "loading") return t("common.actions.saving");
+  return t("settings.unsaved.save");
 }
 
 export function upsertExecutorProfile(
@@ -63,11 +64,13 @@ export function ProfileHeader({
   profileName,
   description,
   actions,
+  t,
 }: {
   executor: Executor;
   profileName: string;
   description: string;
   actions?: ReactNode;
+  t: (key: string) => string;
 }) {
   const router = useRouter();
   return (
@@ -91,7 +94,7 @@ export function ProfileHeader({
             onClick={() => router.push(EXECUTORS_ROUTE)}
             className="w-full cursor-pointer sm:w-auto"
           >
-            Back to Executors
+            {t("settings.agentProfiles.backToAgents")}
           </Button>
         </div>
       </div>
@@ -105,19 +108,21 @@ export function ProfileFormActions({
   saveDisabled,
   onSave,
   onDelete,
+  t,
 }: {
   saveStatus: SaveStatus;
   saveDisabled: boolean;
   onSave: () => void;
   onDelete: () => void;
+  t: (key: string) => string;
 }) {
   const router = useRouter();
-  const saveLabel = getSaveButtonLabel(saveStatus);
+  const saveLabel = getSaveButtonLabel(saveStatus, t);
   return (
     <div className="flex items-center justify-between">
       <Button variant="destructive" size="sm" onClick={onDelete} className="cursor-pointer">
         <IconTrash className="mr-1 h-4 w-4" />
-        Delete Profile
+        {t("settings.agentProfiles.deleteProfile")}
       </Button>
       <div className="flex items-center gap-2">
         <Button
@@ -125,7 +130,7 @@ export function ProfileFormActions({
           onClick={() => router.push(EXECUTORS_ROUTE)}
           className="cursor-pointer"
         >
-          Cancel
+          {t("common.actions.cancel")}
         </Button>
         <Button onClick={onSave} disabled={saveDisabled} className="min-w-36 cursor-pointer">
           {saveLabel}
@@ -146,12 +151,14 @@ export function DeleteProfileDialog({
   onDelete,
   deleting,
   relatedDockerContainerCount = 0,
+  t,
 }: {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   onDelete: (options?: { removeRelatedDockerContainers?: boolean }) => void;
   deleting: boolean;
   relatedDockerContainerCount?: number;
+  t: (key: string) => string;
 }) {
   const [removeRelatedContainers, setRemoveRelatedContainers] = useState<boolean | null>(null);
   const hasRelatedContainers = relatedDockerContainerCount > 0;
@@ -166,8 +173,8 @@ export function DeleteProfileDialog({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Delete Profile</DialogTitle>
-          <DialogDescription>Are you sure? This action cannot be undone.</DialogDescription>
+          <DialogTitle>{t("settings.agentProfiles.deleteProfile")}</DialogTitle>
+          <DialogDescription>{t("settings.agentProfiles.cannotUndone")}</DialogDescription>
         </DialogHeader>
         {hasRelatedContainers && (
           <div className="space-y-3 rounded-md border p-3">
@@ -189,7 +196,7 @@ export function DeleteProfileDialog({
         )}
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)} className="cursor-pointer">
-            Cancel
+            {t("common.actions.cancel")}
           </Button>
           <Button
             variant="destructive"
@@ -199,7 +206,7 @@ export function DeleteProfileDialog({
             disabled={deleting}
             className="cursor-pointer"
           >
-            {deleting ? "Deleting..." : "Delete"}
+            {deleting ? t("common.actions.deleting") : t("common.actions.delete")}
           </Button>
         </DialogFooter>
       </DialogContent>

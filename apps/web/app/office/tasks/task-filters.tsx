@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslation } from "react-i18next";
 import { IconFilter } from "@tabler/icons-react";
 import { Button } from "@kandev/ui/button";
 import { Checkbox } from "@kandev/ui/checkbox";
@@ -42,6 +43,7 @@ function toggleInArray<T>(arr: T[], value: T): T[] {
 }
 
 export function TaskFilters({ filters, onFilterChange }: IssueFiltersProps) {
+  const { t } = useTranslation();
   const meta = useAppStore((s) => s.office.meta);
   const STATUSES = meta
     ? meta.statuses.map((s) => ({ value: s.id as OfficeTaskStatus, label: s.label }))
@@ -75,10 +77,10 @@ export function TaskFilters({ filters, onFilterChange }: IssueFiltersProps) {
             </Button>
           </PopoverTrigger>
         </TooltipTrigger>
-        <TooltipContent>Filter</TooltipContent>
+        <TooltipContent>{t("office.officeTasks.filters.filter")}</TooltipContent>
       </Tooltip>
       <PopoverContent className="w-56 p-3" align="end">
-        <p className="text-xs font-medium mb-2">Status</p>
+        <p className="text-xs font-medium mb-2">{t("office.officeTasks.filters.status")}</p>
         <div className="flex flex-col gap-1.5">
           {STATUSES.map((s) => (
             <label key={s.value} className="flex items-center gap-2 text-sm cursor-pointer">
@@ -95,7 +97,7 @@ export function TaskFilters({ filters, onFilterChange }: IssueFiltersProps) {
           ))}
         </div>
         <Separator className="my-2" />
-        <p className="text-xs font-medium mb-2">Priority</p>
+        <p className="text-xs font-medium mb-2">{t("office.officeTasks.filters.priority")}</p>
         <div className="flex flex-col gap-1.5">
           {PRIORITIES.map((p) => (
             <label key={p.value} className="flex items-center gap-2 text-sm cursor-pointer">
@@ -121,7 +123,7 @@ export function TaskFilters({ filters, onFilterChange }: IssueFiltersProps) {
                 onFilterChange({ statuses: [], priorities: [], assigneeIds: [], projectIds: [] })
               }
             >
-              Clear filters
+              {t("office.officeTasks.filters.clearFilters")}
             </Button>
           </>
         )}

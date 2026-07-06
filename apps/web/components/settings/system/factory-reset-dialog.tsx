@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Dialog,
   DialogContent,
@@ -31,6 +32,7 @@ function ConfirmView({
   enabled,
   onCancel,
   onConfirm,
+  t,
 }: {
   typed: string;
   onTyped: (v: string) => void;
@@ -39,26 +41,25 @@ function ConfirmView({
   enabled: boolean;
   onCancel: () => void;
   onConfirm: () => void;
+  t: (key: string, opts?: Record<string, unknown>) => string;
 }) {
   return (
     <>
       <DialogHeader>
         <DialogTitle className="flex items-center gap-2">
           <IconAlertTriangle className="h-5 w-5 text-destructive" />
-          Factory Reset
+          {t("settings.factoryResetPage.title")}
         </DialogTitle>
         <DialogDescription className="space-y-2">
-          <span>
-            This wipes the entire kandev install: database, worktrees, repo clones, sessions, tasks,
-            and quick-chat sessions.
-          </span>
-          <span className="block">
-            A snapshot is created automatically under <code>{`<data-dir>/backups/`}</code> before
-            the wipe runs, so you can restore from the Backups page if you change your mind.
-          </span>
+          <span
+            dangerouslySetInnerHTML={{
+              __html: t("settings.factoryResetPage.desc", { path: "<data-dir>/backups/" }),
+            }}
+          />
           <span className="block font-medium text-foreground">
-            Type <code>RESET</code> to enable the confirm button. After the wipe completes
-            you&apos;ll be asked to quit and relaunch Kandev - the backend does not auto-restart.
+            <span
+              dangerouslySetInnerHTML={{ __html: t("settings.factoryResetPage.typeToConfirm") }}
+            />
           </span>
         </DialogDescription>
       </DialogHeader>
@@ -66,7 +67,7 @@ function ConfirmView({
       <div className="space-y-3">
         <Input
           autoFocus
-          placeholder="Type RESET to confirm"
+          placeholder={t("settings.factoryResetPage.placeholder")}
           value={typed}
           onChange={(e) => onTyped(e.target.value)}
           disabled={submitting}
@@ -82,7 +83,7 @@ function ConfirmView({
             className="flex items-center gap-2 text-sm text-muted-foreground"
             data-testid="system-factory-reset-pending"
           >
-            <Spinner className="size-4" /> Wiping data...
+            <Spinner className="size-4" /> {t("settings.factoryResetPage.wiping")}
           </div>
         )}
       </div>
@@ -95,7 +96,7 @@ function ConfirmView({
           className="cursor-pointer"
           data-testid="system-factory-reset-cancel"
         >
-          Cancel
+          {t("settings.factoryResetPage.cancel")}
         </Button>
         <Button
           variant="destructive"
@@ -104,20 +105,20 @@ function ConfirmView({
           className="cursor-pointer"
           data-testid="system-factory-reset-confirm"
         >
-          Factory Reset
+          {t("settings.factoryResetPage.reset")}
         </Button>
       </DialogFooter>
     </>
   );
 }
 
-function SuccessView({ onClose }: { onClose: () => void }) {
+function SuccessView({ onClose, t }: { onClose: () => void; t: (key: string) => string }) {
   return (
     <>
       <DialogHeader>
         <DialogTitle className="flex items-center gap-2">
           <IconCircleCheck className="h-5 w-5 text-emerald-500" />
-          Factory reset complete
+          {t("settings.factoryResetPage.complete")}
         </DialogTitle>
         <DialogDescription>
           <span>
@@ -135,7 +136,7 @@ function SuccessView({ onClose }: { onClose: () => void }) {
           className="cursor-pointer"
           data-testid="system-factory-reset-close"
         >
-          Close
+          {t("settings.factoryResetPage.close")}
         </Button>
       </DialogFooter>
     </>
@@ -143,6 +144,7 @@ function SuccessView({ onClose }: { onClose: () => void }) {
 }
 
 export function FactoryResetDialog({ open, onOpenChange }: Props) {
+  const { t } = useTranslation();
   const [typed, setTyped] = useState("");
   const [jobId, setJobId] = useState<string | null>(null);
   const [requestPending, setRequestPending] = useState(false);
@@ -183,7 +185,7 @@ export function FactoryResetDialog({ open, onOpenChange }: Props) {
     <Dialog open={open} onOpenChange={handleClose}>
       <DialogContent data-testid="system-factory-reset-dialog">
         {succeeded ? (
-          <SuccessView onClose={() => handleClose(false)} />
+          <SuccessView onClose={() => handleClose(false)} t={t} />
         ) : (
           <ConfirmView
             typed={typed}
@@ -193,6 +195,7 @@ export function FactoryResetDialog({ open, onOpenChange }: Props) {
             enabled={enabled}
             onCancel={() => handleClose(false)}
             onConfirm={() => void onConfirm()}
+            t={t}
           />
         )}
       </DialogContent>

@@ -54,6 +54,9 @@ func HasSystemContent(text string) bool {
 // workflow auto-start, orchestrator).
 const kandevContextMarker = "KANDEV MCP TOOLS"
 
+// designContextMarker matches design-context.md for Design workflow tasks.
+const designContextMarker = "KANDEV DESIGN MCP TOOLS"
+
 // HasKandevContext reports whether the prompt already contains the Kandev MCP
 // system block produced by [InjectKandevContext]. Use this to gate a wrap at
 // any call site so the same prompt never gets double-wrapped on its way down
@@ -80,6 +83,11 @@ func PlanMode() string { return prompts.Get("plan-mode") }
 // and {step_complete_section} placeholders — use [FormatKandevContext] to inject values.
 func KandevContext() string { return prompts.Get("kandev-context") }
 
+// DesignContext returns the system prompt template for Design workflow tasks.
+// Contains {task_id}, {session_id}, and {step_complete_section} placeholders —
+// use [FormatDesignContext] to inject values.
+func DesignContext() string { return prompts.Get("design-context") }
+
 // stepCompleteSection is the description + instruction block for the
 // step_complete_kandev MCP tool. Only injected when the current workflow step
 // has `auto_advance_requires_signal = true` (ADR 0015). Agents on legacy
@@ -101,11 +109,20 @@ const stepCompleteSection = "- step_complete_kandev: Signal that every user-stat
 // When requiresCompletionSignal is true, the step_complete_kandev tool description is
 // included; otherwise the placeholder is collapsed to an empty string.
 func FormatKandevContext(taskID, sessionID string, requiresCompletionSignal bool) string {
+	return formatTaskContext("kandev-context", taskID, sessionID, requiresCompletionSignal)
+}
+
+// FormatDesignContext returns the Design context prompt with task and session IDs injected.
+func FormatDesignContext(taskID, sessionID string, requiresCompletionSignal bool) string {
+	return formatTaskContext("design-context", taskID, sessionID, requiresCompletionSignal)
+}
+
+func formatTaskContext(template, taskID, sessionID string, requiresCompletionSignal bool) string {
 	section := ""
 	if requiresCompletionSignal {
 		section = stepCompleteSection
 	}
-	return Resolve("kandev-context", map[string]string{
+	return Resolve(template, map[string]string{
 		"task_id":               taskID,
 		"session_id":            sessionID,
 		"step_complete_section": section,
@@ -135,6 +152,26 @@ func InjectConfigContext(sessionID, prompt string) string {
 // step_complete_kandev tool description is exposed; otherwise the tool is hidden from the agent.
 func InjectKandevContext(taskID, sessionID, prompt string, requiresCompletionSignal bool) string {
 	return Wrap(FormatKandevContext(taskID, sessionID, requiresCompletionSignal)) + "\n\n" + prompt
+}
+
+// HasDesignContext reports whether the prompt already contains the Design MCP system block.
+func HasDesignContext(text string) bool {
+	for _, block := range systemTagRegex.FindAllString(text, -1) {
+		if strings.Contains(block, designContextMarker) {
+			return true
+		}
+	}
+	return false
+}
+
+// InjectDesignContext prepends the Design workflow system prompt to a user's prompt.
+func InjectDesignContext(taskID, sessionID, prompt string, requiresCompletionSignal bool) string {
+	return Wrap(FormatDesignContext(taskID, sessionID, requiresCompletionSignal)) + "\n\n" + prompt
+}
+
+// HasTaskMCPContext reports whether a kanban or design MCP context block is present.
+func HasTaskMCPContext(text string) bool {
+	return HasKandevContext(text) || HasDesignContext(text)
 }
 
 // DefaultPlanPrefix returns the planning instruction prompt used when plan mode

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import Image from "@/components/routing/app-image";
 import { IconUpload, IconDeviceFloppy } from "@tabler/icons-react";
 import { toast } from "sonner";
@@ -63,6 +64,7 @@ function AppearanceSection({
   onDescriptionChange,
   onLogoChange,
   onSave,
+  t,
 }: {
   name: string;
   description: string;
@@ -75,6 +77,7 @@ function AppearanceSection({
   onDescriptionChange: (v: string) => void;
   onLogoChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onSave: () => void;
+  t: (key: string) => string;
 }) {
   return (
     <SettingCard>
@@ -94,7 +97,7 @@ function AppearanceSection({
           )}
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-sm text-muted-foreground mb-2">Logo</p>
+          <p className="text-sm text-muted-foreground mb-2">{t("office.workspaceSettings.logo")}</p>
           <Button
             variant="outline"
             size="sm"
@@ -102,7 +105,7 @@ function AppearanceSection({
             onClick={() => fileInputRef.current?.click()}
           >
             <IconUpload className="h-3.5 w-3.5 mr-1.5" />
-            Upload logo
+            {t("office.workspaceSettings.uploadLogo")}
           </Button>
           <input
             ref={fileInputRef}
@@ -114,20 +117,24 @@ function AppearanceSection({
         </div>
       </div>
       <div>
-        <label className="text-sm text-muted-foreground">Name</label>
+        <label className="text-sm text-muted-foreground">
+          {t("office.workspaceSettings.name")}
+        </label>
         <Input
           value={name}
           onChange={(e) => onNameChange(e.target.value)}
-          placeholder="Workspace name"
+          placeholder={t("office.workspaceSettings.namePlaceholder")}
           className="mt-1"
         />
       </div>
       <div>
-        <label className="text-sm text-muted-foreground">Description</label>
+        <label className="text-sm text-muted-foreground">
+          {t("office.workspaceSettings.description")}
+        </label>
         <Input
           value={description}
           onChange={(e) => onDescriptionChange(e.target.value)}
-          placeholder="Optional description"
+          placeholder={t("office.workspaceSettings.descriptionPlaceholder")}
           className="mt-1"
         />
       </div>
@@ -135,7 +142,7 @@ function AppearanceSection({
         <div className="flex justify-end pt-2">
           <Button size="sm" onClick={onSave} disabled={saving} className="cursor-pointer">
             <IconDeviceFloppy className="h-4 w-4 mr-1.5" />
-            {saving ? "Saving..." : "Save"}
+            {saving ? t("office.workspaceSettings.saving") : t("office.workspaceSettings.save")}
           </Button>
         </div>
       )}
@@ -153,6 +160,7 @@ function PermissionsSection({
   onApprovalTaskCompletionChange,
   onApprovalSkillChangesChange,
   onSave,
+  t,
 }: {
   approvalNewAgents: boolean;
   approvalTaskCompletion: boolean;
@@ -163,24 +171,25 @@ function PermissionsSection({
   onApprovalTaskCompletionChange: (v: boolean) => void;
   onApprovalSkillChangesChange: (v: boolean) => void;
   onSave: () => void;
+  t: (key: string) => string;
 }) {
   return (
     <SettingCard>
       <ToggleRow
-        label="Require approval for new agents"
-        description="New agent hires must be approved before activation"
+        label={t("office.workspaceSettings.requireApprovalNewAgents")}
+        description={t("office.workspaceSettings.requireApprovalNewAgentsDesc")}
         checked={approvalNewAgents}
         onCheckedChange={onApprovalNewAgentsChange}
       />
       <ToggleRow
-        label="Require approval for task completion"
-        description="Tasks must be reviewed before they can be marked as done"
+        label={t("office.workspaceSettings.requireApprovalTaskCompletion")}
+        description={t("office.workspaceSettings.requireApprovalTaskCompletionDesc")}
         checked={approvalTaskCompletion}
         onCheckedChange={onApprovalTaskCompletionChange}
       />
       <ToggleRow
-        label="Require approval for skill changes"
-        description="Agent-created skills must be approved before activation"
+        label={t("office.workspaceSettings.requireApprovalSkillChanges")}
+        description={t("office.workspaceSettings.requireApprovalSkillChangesDesc")}
         checked={approvalSkillChanges}
         onCheckedChange={onApprovalSkillChangesChange}
       />
@@ -188,7 +197,7 @@ function PermissionsSection({
         <div className="flex justify-end pt-2">
           <Button size="sm" onClick={onSave} disabled={saving} className="cursor-pointer">
             <IconDeviceFloppy className="h-4 w-4 mr-1.5" />
-            {saving ? "Saving..." : "Save"}
+            {saving ? t("office.workspaceSettings.saving") : t("office.workspaceSettings.save")}
           </Button>
         </div>
       )}
@@ -202,20 +211,22 @@ function RecoverySection({
   saving,
   onLookbackChange,
   onSave,
+  t,
 }: {
   lookbackHours: number;
   dirty: boolean;
   saving: boolean;
   onLookbackChange: (v: number) => void;
   onSave: () => void;
+  t: (key: string) => string;
 }) {
   return (
     <SettingCard>
       <div className="flex items-center justify-between gap-4">
         <div>
-          <p className="text-sm">Recovery lookback window</p>
+          <p className="text-sm">{t("office.workspaceSettings.recoveryLookback")}</p>
           <p className="text-xs text-muted-foreground mt-0.5">
-            How far back to look for unstarted tasks during recovery sweeps
+            {t("office.workspaceSettings.recoveryLookbackDesc")}
           </p>
         </div>
         <div className="flex items-center gap-2 shrink-0">
@@ -230,14 +241,16 @@ function RecoverySection({
             }}
             className="w-20 text-right"
           />
-          <span className="text-sm text-muted-foreground">hours</span>
+          <span className="text-sm text-muted-foreground">
+            {t("office.workspaceSettings.hours")}
+          </span>
         </div>
       </div>
       {dirty && (
         <div className="flex justify-end pt-2">
           <Button size="sm" onClick={onSave} disabled={saving} className="cursor-pointer">
             <IconDeviceFloppy className="h-4 w-4 mr-1.5" />
-            {saving ? "Saving..." : "Save"}
+            {saving ? t("office.workspaceSettings.saving") : t("office.workspaceSettings.save")}
           </Button>
         </div>
       )}
@@ -398,6 +411,7 @@ function useSettingsState(activeWorkspace: Workspace | undefined) {
 }
 
 export function SettingsContent() {
+  const { t } = useTranslation();
   const workspaces = useAppStore((s) => s.workspaces);
   const setWorkspaces = useAppStore((s) => s.setWorkspaces);
   const setActiveWorkspace = useAppStore((s) => s.setActiveWorkspace);
@@ -408,7 +422,7 @@ export function SettingsContent() {
   return (
     <div className="max-w-3xl mx-auto p-6 space-y-8">
       <div>
-        <SectionHeader>Appearance</SectionHeader>
+        <SectionHeader>{t("office.workspaceSettings.appearance")}</SectionHeader>
         <AppearanceSection
           name={s.name}
           description={s.description}
@@ -421,18 +435,19 @@ export function SettingsContent() {
           onDescriptionChange={s.setDescription}
           onLogoChange={s.handleLogoChange}
           onSave={s.handleSaveAppearance}
+          t={t}
         />
       </div>
 
       <div>
-        <SectionHeader>Repository</SectionHeader>
+        <SectionHeader>{t("office.workspaceSettings.repository")}</SectionHeader>
         <SettingCard>
           <GitSection />
         </SettingCard>
       </div>
 
       <div>
-        <SectionHeader>Permissions</SectionHeader>
+        <SectionHeader>{t("office.workspaceSettings.permissions")}</SectionHeader>
         <PermissionsSection
           approvalNewAgents={s.approvalNewAgents}
           approvalTaskCompletion={s.approvalTaskCompletion}
@@ -443,22 +458,24 @@ export function SettingsContent() {
           onApprovalTaskCompletionChange={s.setApprovalTaskCompletion}
           onApprovalSkillChangesChange={s.setApprovalSkillChanges}
           onSave={s.handleSavePermissions}
+          t={t}
         />
       </div>
 
       <div>
-        <SectionHeader>Recovery</SectionHeader>
+        <SectionHeader>{t("office.workspaceSettings.recovery")}</SectionHeader>
         <RecoverySection
           lookbackHours={s.lookbackHours}
           dirty={s.recoveryDirty}
           saving={s.savingRecovery}
           onLookbackChange={s.setLookbackHours}
           onSave={s.handleSaveRecovery}
+          t={t}
         />
       </div>
 
       <div>
-        <SectionHeader>Configuration</SectionHeader>
+        <SectionHeader>{t("office.workspaceSettings.configuration")}</SectionHeader>
         <SettingCard>
           <ConfigSection />
         </SettingCard>
@@ -466,7 +483,7 @@ export function SettingsContent() {
 
       {activeWorkspace && (
         <div>
-          <SectionHeader>Danger Zone</SectionHeader>
+          <SectionHeader>{t("office.workspaceSettings.dangerZone")}</SectionHeader>
           <DangerZoneSection
             workspace={activeWorkspace}
             workspaces={workspaces.items}

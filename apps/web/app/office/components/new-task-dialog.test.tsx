@@ -18,10 +18,25 @@ const BASE_DRAFT: IssueDraft = {
   approverIds: [],
 };
 
+const mockT = (key: string) => {
+  const translations: Record<string, string> = {
+    "office.newTask.dialog.selectProject": "Select a project to create a task",
+    "office.newTask.dialog.addTitle": "Add a title to create a task",
+    "office.newTask.dialog.creating": "Creating...",
+    "office.newTask.dialog.createTask": "Create Task",
+  };
+  return translations[key] ?? key;
+};
+
 function renderButton(draft: Partial<IssueDraft>) {
   return render(
     <TooltipProvider>
-      <CreateTaskButton draft={{ ...BASE_DRAFT, ...draft }} submitting={false} onCreate={vi.fn()} />
+      <CreateTaskButton
+        draft={{ ...BASE_DRAFT, ...draft }}
+        submitting={false}
+        onCreate={vi.fn()}
+        t={mockT}
+      />
     </TooltipProvider>,
   );
 }
@@ -61,6 +76,7 @@ describe("CreateTaskButton", () => {
           draft={{ ...BASE_DRAFT, title: "do thing", projectId: "proj-1" }}
           submitting={true}
           onCreate={vi.fn()}
+          t={mockT}
         />
       </TooltipProvider>,
     );

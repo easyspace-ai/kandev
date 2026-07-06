@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useId, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { IconPlus, IconTrash } from "@tabler/icons-react";
 import { Button } from "@kandev/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@kandev/ui/card";
@@ -267,12 +268,19 @@ type EnvVarsFieldProps = {
   onRemove: (index: number) => void;
 };
 
-function EnvVarsFieldBody({ rows, secrets, onAdd, onUpdate, onRemove }: EnvVarsFieldProps) {
+function EnvVarsFieldBody({
+  rows,
+  secrets,
+  onAdd,
+  onUpdate,
+  onRemove,
+  t,
+}: EnvVarsFieldProps & { t: (key: string) => string }) {
   return (
     <div className="space-y-3" data-testid="env-vars-field">
       {rows.length === 0 ? (
         <p className="text-xs italic text-muted-foreground" data-testid="env-vars-empty">
-          No environment variables configured. Add one below.
+          {t("settings.profileEdit.noEnvVars")}
         </p>
       ) : (
         <ul className="space-y-2" data-testid="env-vars-list">
@@ -312,26 +320,24 @@ export function useEnvVarRows(initialEnvVars?: ProfileEnvVar[]) {
 }
 
 export function EnvVarsCard(props: EnvVarsFieldProps) {
+  const { t } = useTranslation();
   return (
     <Card>
       <CardHeader>
         <div className="flex items-center justify-between gap-3">
           <div>
-            <CardTitle>Environment Variables</CardTitle>
-            <CardDescription>
-              Injected into the execution environment. Use Secret mode for tokens and API keys;
-              literal values are stored in the profile JSON.
-            </CardDescription>
+            <CardTitle>{t("settings.profileEdit.envVars")}</CardTitle>
+            <CardDescription>{t("settings.profileEdit.envVarsDesc")}</CardDescription>
           </div>
           {props.rows.length > 0 && (
             <span className="text-[10px] text-muted-foreground" data-testid="env-vars-count">
-              {props.rows.length} configured
+              {t("settings.profileEdit.configured", { count: props.rows.length })}
             </span>
           )}
         </div>
       </CardHeader>
       <CardContent>
-        <EnvVarsFieldBody {...props} />
+        <EnvVarsFieldBody {...props} t={t} />
       </CardContent>
     </Card>
   );

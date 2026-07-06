@@ -7,7 +7,10 @@ import (
 	"github.com/kandev/kandev/internal/common/config"
 	"github.com/kandev/kandev/internal/common/logger"
 	"github.com/kandev/kandev/internal/design"
+	designagents "github.com/kandev/kandev/internal/design/agents"
+	designjobs "github.com/kandev/kandev/internal/design/jobs"
 	designonboarding "github.com/kandev/kandev/internal/design/onboarding"
+	designpreviewdata "github.com/kandev/kandev/internal/design/previewdata"
 	designscaffold "github.com/kandev/kandev/internal/design/scaffold"
 	designservice "github.com/kandev/kandev/internal/design/service"
 )
@@ -25,7 +28,6 @@ func initDesignServices(
 		log.Info("Design feature disabled (features.design=false); skipping initialization")
 		return true
 	}
-	_ = ctx
 
 	projectBase := filepath.Join(cfg.ResolvedDataDir(), "design-projects")
 	templateDir := designscaffold.ResolveTemplateDir(cfg.ResolvedHomeDir())
@@ -43,6 +45,7 @@ func initDesignServices(
 		WorkflowEnsurer: workflowEnsurer,
 		Log:             log,
 	})
+	core.DevManager().MintPreviewDataToken = designpreviewdata.MintToken
 
 	onboardingSvc := designonboarding.NewService(
 		&taskWorkspaceCreatorAdapter{taskSvc: services.Task},
@@ -53,10 +56,20 @@ func initDesignServices(
 		cfg.ResolvedHomeDir(),
 		log,
 	)
+	agentSvc := designagents.NewService(repos.AgentSettings, log)
+	onboardingSvc.SetAgentSeeder(agentSvc)
 
 	services.DesignSvcs = &design.Services{
 		Core:       core,
 		Onboarding: onboardingSvc,
+		Agents:     agentSvc,
+	}
+	if repos.Design != nil {
+		runner := designjobs.NewBackgroundRunner(0, func(listCtx context.Context) ([]string, error) {
+			return repos.Design.ListRunnableProjectPaths(listCtx)
+		})
+		runner.Start(ctx)
+		services.DesignRoutineRunner = runner
 	}
 	log.Info("Design service constructed")
 	return true

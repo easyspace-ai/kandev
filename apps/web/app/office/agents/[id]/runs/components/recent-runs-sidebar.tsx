@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "@/components/routing/app-link";
+import { useTranslation } from "react-i18next";
 import { usePathname } from "@/lib/routing/client-router";
 import { IconLoader2 } from "@tabler/icons-react";
 import { Badge } from "@kandev/ui/badge";
@@ -40,11 +41,14 @@ function deriveActiveRunId(pathname: string | null, fallback: string): string {
  *   so it's keyboard-navigable + screen-reader friendly.
  */
 export function RecentRunsSidebar({ runs, agentId, activeRunId }: Props) {
+  const { t } = useTranslation();
   const pathname = usePathname();
   const currentId = deriveActiveRunId(pathname, activeRunId);
 
   if (runs.length === 0) {
-    return <div className="text-xs text-muted-foreground p-4">No runs yet.</div>;
+    return (
+      <div className="text-xs text-muted-foreground p-4">{t("office.agentRuns.panels.noRuns")}</div>
+    );
   }
   return (
     <nav

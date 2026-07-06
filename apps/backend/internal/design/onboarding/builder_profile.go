@@ -7,19 +7,23 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/kandev/kandev/internal/agent/agents"
 	settingsmodels "github.com/kandev/kandev/internal/agent/settings/models"
 )
 
 const (
 	// DesignBuilderProfileName is the built-in Kanban agent profile for design tasks.
 	DesignBuilderProfileName = "Design Builder"
-	// DesignBuilderAgentName matches agents.Name() for Pi ACP in the agent registry.
-	DesignBuilderAgentName = "Pi Coding Agent ACP"
 )
 
 // AgentProfileEnsurer creates or returns the Design Builder preset profile.
 type AgentProfileEnsurer interface {
 	EnsureDesignBuilderProfile(ctx context.Context) (profileID string, err error)
+}
+
+// DesignAgentSeeder upserts built-in design agent roster for a workspace.
+type DesignAgentSeeder interface {
+	EnsureBuiltInAgents(ctx context.Context, workspaceID string) (map[string]string, error)
 }
 
 // DesignBuilderSkillSlugs lists bundled design skills materialized into projects.
@@ -65,30 +69,38 @@ func FindDesignBuilderProfile(
 	return "", nil
 }
 
-// NewDesignBuilderProfile builds a Pi-backed profile row for onboarding.
+// NewDesignBuilderProfile builds a Whale-backed profile row for onboarding.
 func NewDesignBuilderProfile(agentID string) *settingsmodels.AgentProfile {
 	return &settingsmodels.AgentProfile{
 		AgentID:          agentID,
 		Name:             DesignBuilderProfileName,
-		AgentDisplayName: "Pi",
+		AgentDisplayName: "Whale",
 		AutoApprove:      true,
 		AllowIndexing:    true,
 		DesiredSkills:    encodeSkillSlugs(DesignBuilderSkillSlugs),
 	}
 }
 
-// ErrPiAgentNotConfigured indicates Pi is not installed in agent settings.
-var ErrPiAgentNotConfigured = errors.New("pi coding agent ACP is not configured; add Pi from Settings → Agents")
+// ErrWhaleAgentNotConfigured indicates Whale is not installed in agent settings.
+var ErrWhaleAgentNotConfigured = errors.New("whale ACP agent is not configured; bundled whale-acp is required")
 
-// LookupPiAgent returns the Pi agent row from settings, if present.
-func LookupPiAgent(agents []*settingsmodels.Agent) (*settingsmodels.Agent, error) {
-	for _, agent := range agents {
+// LookupWhaleAgent returns the Whale agent row from settings, if present.
+func LookupWhaleAgent(agentRows []*settingsmodels.Agent) (*settingsmodels.Agent, error) {
+	for _, agent := range agentRows {
 		if agent == nil {
 			continue
 		}
-		if agent.Name == DesignBuilderAgentName {
+		if agent.Name == agents.WhaleACPAgentID {
 			return agent, nil
 		}
 	}
-	return nil, fmt.Errorf("%w", ErrPiAgentNotConfigured)
+	return nil, fmt.Errorf("%w", ErrWhaleAgentNotConfigured)
+}
+
+// ErrPiAgentNotConfigured is retained for backward compatibility.
+var ErrPiAgentNotConfigured = ErrWhaleAgentNotConfigured
+
+// LookupPiAgent delegates to LookupWhaleAgent for legacy call sites.
+func LookupPiAgent(agentRows []*settingsmodels.Agent) (*settingsmodels.Agent, error) {
+	return LookupWhaleAgent(agentRows)
 }

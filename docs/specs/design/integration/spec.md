@@ -27,6 +27,30 @@ Prefix: `/api/v1/design/*`
 - Onboarding: `GET /onboarding-state`, `POST /onboarding/complete`
 - Gated when `features.design=false` (DesignSvcs nil)
 
+## Standalone / export (Phase 5 MVP)
+
+Environment variables:
+
+| Variable | Purpose |
+|----------|---------|
+| `LUCKABLE_DATA_DIR` | Overrides project `./data` for standalone binaries |
+| `WHALE_HOME` | Project-local Whale config root (default `{project}/.whale`) |
+
+CLI (via `kandev luckable serve|package`):
+
+- `luckable serve` — static site from `src/dist` or `dist`, `/healthz`, optional routine tick goroutine; honors `LUCKABLE_DATA_DIR`
+- `luckable package` — export bundle with `data/`, `dist/`, `.whale/`, `luckable.yaml`
+
+Release: `scripts/release/prepare-desktop-runtime.sh` accepts `WHALE_REF` (default `kandev-integration`) and copies optional `whale` + `whale-acp` from `dist/kandev/bin` or sibling `Whale/bin`.
+
+## Design agents API (Phase 3a)
+
+- `GET /api/v1/design/workspaces/:wsId/agents` — list design-scoped agent profiles
+- `GET/PATCH /api/v1/design/agents/:id` — read/update profile fields
+- Onboarding seeds four built-in roles (`design_website`, `design_modular`, `design_dashboard`, `design_ppt`)
+
+Frontend: `/design/agents`, chat toolbar agent selector, Context popover AGENTS section.
+
 ## Frontend routes
 
 | Route | Purpose |
@@ -72,6 +96,8 @@ Prefix: `/api/v1/design/projects/:id/data/*` (requires `workspaceId` query param
 Frontend client: `apps/web/lib/design/data-client.ts`. UI: `DesignDataPanel` (Browse tables, SQL query, migrations list).
 
 PlyDB federation remains optional behind a future feature flag; Phase 3 uses project-local SQLite only.
+
+**Data plane (Phase 4):** Dashboard and website projects store panel data in `data/app.db` (SQLite), ingested via `data/jobs` pipelines and `data/routines` cron YAML. Agents use `design_data_*`, `design_run_job`, and `design_create_routine` MCP tools; preview reads through `/__luckable/data/query` with read-only guards. See [data-plane spec](data-plane/spec.md) for the full ingestion → storage → dashboard layer model and phased roadmap (4a–4d).
 
 ## Phase 5 extension stubs (PPT — future)
 
@@ -154,6 +180,28 @@ Three-step wizard (workspace → agent profile/executor → review) with complet
 API: `POST /api/v1/design/onboarding/complete` accepts `workspace_name`, `agent_profile_id`, `executor_preference`.
 
 ADR: [0028-design-workspace.md](../../decisions/0028-design-workspace.md).
+
+## Dashboard data plane (dashboard-kit)
+
+Dashboard template projects use a real SQLite database at `{project}/data/app.db` (not inline `VALUES` queries). On scaffold and dev-server start, `projectdata.EnsureProjectData` creates `data/migrations/`, applies pending SQL migrations, and seeds `sales_metrics`, `daily_stats`, and `orders` tables. Panel specs in `data/dashboards/main.json` query these tables; agents can mutate data via `design_data_migrate`, the Data panel, or MCP. Scheduled refresh pipelines use `data/jobs/*.yaml` plus `data/routines/*.yaml` (creatable from chat via `design_create_routine`).
+
+## Phase 6 (whale-acp integration)
+
+Completed in this phase:
+
+- **@agent mentions** — chat input resolves design agents; injects `custom_prompt` on send (mirrors prompt mentions)
+- **Design agent selector** — updates task `assignee_agent_profile_id` / `metadata.agent_profile_id`; optional session switch via kanban session launch
+- **Routine scheduling** — background cron tick per ready design project (`data/routines/*.yaml` → executor)
+- **luckable serve/package** — minimal MVP static server and export bundle
+- **whale-acp session/load** — Whale bridge resumes via `select_session` + `session_hydrated` (Whale-native session IDs only)
+
+## Deferred (Phase 6+)
+
+| Item | Scope |
+|------|--------|
+| UI workflow step in topbar/chat | Surface current design-default workflow step name in editor topbar or task chat (follow Office step badge patterns); skipped as >2h quick win |
+| PlyDB federation | Cross-project data sync (explicitly deferred in spec) |
+| ACP `session/resume` | Kandev bridge reconnect path (distinct from Whale `session/load`) |
 
 ## Deferred (Phase 5 full)
 

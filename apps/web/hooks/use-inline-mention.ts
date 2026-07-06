@@ -15,13 +15,21 @@ export type TaskMentionData = {
   state?: string | null;
 };
 
+export type AgentMentionData = {
+  id: string;
+  name: string;
+  customPrompt?: string;
+};
+
 export type MentionItem = {
   id: string;
-  kind: "prompt" | "file" | "plan" | "task";
+  kind: "prompt" | "file" | "plan" | "task" | "agent";
   label: string;
   description?: string;
   /** Task-only payload carried for chip serialisation and prompt expansion. */
   task?: TaskMentionData;
+  /** Design agent payload for @agent mentions. */
+  agent?: AgentMentionData;
   /** What happens on selection. Each kind provides its own. */
   onSelect: (
     input: RichTextInputHandle,
@@ -119,6 +127,29 @@ export type PromptInsertMode = "context" | "inline";
  *
  * Exported for unit tests.
  */
+/** Build a design-agent mention item (context mode: chip + custom_prompt on send). */
+export function makeAgentItem(agent: {
+  id: string;
+  name: string;
+  custom_prompt?: string;
+  icon?: string;
+  role?: string;
+}): MentionItem {
+  const label = (agent.icon ? agent.icon + " " : "") + agent.name;
+  return {
+    id: agent.id,
+    kind: "agent",
+    label,
+    description: agent.role || "Design agent",
+    agent: {
+      id: agent.id,
+      name: agent.name,
+      customPrompt: agent.custom_prompt,
+    },
+    onSelect: () => {},
+  };
+}
+
 export function makePromptItem(
   prompt: { id: string; name: string; content: string },
   mode: PromptInsertMode,

@@ -109,6 +109,8 @@ export async function updateTask(
       repository_id: string;
       base_branch?: string;
     }>;
+    metadata?: Record<string, unknown>;
+    assignee_agent_profile_id?: string;
   },
   options?: ApiRequestOptions,
 ) {

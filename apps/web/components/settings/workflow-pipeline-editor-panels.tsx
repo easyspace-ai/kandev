@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { IconRobot, IconTrash } from "@tabler/icons-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@kandev/ui/tooltip";
 import { Button } from "@kandev/ui/button";
@@ -176,9 +177,10 @@ type StepAutoArchiveRowProps = {
   step: WorkflowStep;
   onUpdate: (updates: Partial<WorkflowStep>) => void;
   readOnly: boolean;
+  t: (key: string) => string;
 };
 
-function StepAutoArchiveRow({ step, onUpdate, readOnly }: StepAutoArchiveRowProps) {
+function StepAutoArchiveRow({ step, onUpdate, readOnly, t }: StepAutoArchiveRowProps) {
   return (
     <div className="flex items-center gap-2">
       <Checkbox
@@ -191,12 +193,14 @@ function StepAutoArchiveRow({ step, onUpdate, readOnly }: StepAutoArchiveRowProp
         disabled={readOnly}
       />
       <Label htmlFor={`${step.id}-auto-archive`} className="text-sm">
-        Auto-archive
+        {t("settings.workflowEditor.autoArchive")}
       </Label>
-      <HelpTip text="Automatically archive tasks after they have been in this step for a set number of hours. Useful for the last step of a workflow (e.g., Done) to keep the board clean." />
+      <HelpTip text={t("settings.workflowEditor.autoArchiveHelp")} />
       {(step.auto_archive_after_hours ?? 0) > 0 && (
         <>
-          <span className="text-sm text-muted-foreground">after</span>
+          <span className="text-sm text-muted-foreground">
+            {t("settings.workflowEditor.after")}
+          </span>
           <Input
             id={`${step.id}-auto-archive-hours`}
             type="number"
@@ -210,7 +214,9 @@ function StepAutoArchiveRow({ step, onUpdate, readOnly }: StepAutoArchiveRowProp
             }}
             disabled={readOnly}
           />
-          <span className="text-sm text-muted-foreground">hours</span>
+          <span className="text-sm text-muted-foreground">
+            {t("settings.workflowEditor.hours")}
+          </span>
         </>
       )}
     </div>
@@ -266,7 +272,8 @@ function StepBehaviorSection({
   onUpdate,
   toggleOnEnterAction,
   readOnly,
-}: StepBehaviorSectionProps) {
+  t,
+}: StepBehaviorSectionProps & { t: (key: string) => string }) {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
@@ -275,35 +282,35 @@ function StepBehaviorSection({
           checked={step.is_start_step === true}
           onCheckedChange={(c) => !readOnly && onUpdate({ is_start_step: c })}
           disabled={readOnly}
-          label="Start step"
-          helpText="New tasks start in this step. Only one step per workflow can be the start step."
+          label={t("settings.workflowEditor.startStep")}
+          helpText={t("settings.workflowEditor.startStepHelp")}
         />
         <StepCheckboxRow
           id={`${step.id}-auto-start`}
           checked={hasOnEnterAction(step, "auto_start_agent")}
           onCheckedChange={() => !readOnly && toggleOnEnterAction("auto_start_agent")}
           disabled={readOnly}
-          label="Auto-start agent"
-          helpText="Automatically start the agent when a task enters this step."
+          label={t("settings.workflowEditor.autoStartAgent")}
+          helpText={t("settings.workflowEditor.autoStartHelp")}
         />
         <StepCheckboxRow
           id={`${step.id}-plan-mode`}
           checked={hasOnEnterAction(step, "enable_plan_mode")}
           onCheckedChange={() => !readOnly && toggleOnEnterAction("enable_plan_mode")}
           disabled={readOnly}
-          label="Plan mode"
-          helpText="Agent proposes a plan instead of making changes directly."
+          label={t("settings.workflowEditor.planMode")}
+          helpText={t("settings.workflowEditor.planModeHelp")}
         />
         <StepCheckboxRow
           id={`${step.id}-reset-context`}
           checked={hasOnEnterAction(step, "reset_agent_context")}
           onCheckedChange={() => !readOnly && toggleOnEnterAction("reset_agent_context")}
           disabled={readOnly || !!step.agent_profile_id}
-          label="Reset agent context"
+          label={t("settings.workflowEditor.resetAgentContext")}
           helpText={
             step.agent_profile_id
               ? "Not needed — switching agent profiles already creates a new session with fresh context."
-              : "Restart the agent with a fresh conversation context when entering this step. Useful for review steps that need an unbiased perspective."
+              : t("settings.workflowEditor.resetContextHelp")
           }
         />
         <StepCheckboxRow
@@ -311,18 +318,18 @@ function StepBehaviorSection({
           checked={step.allow_manual_move !== false}
           onCheckedChange={(c) => !readOnly && onUpdate({ allow_manual_move: c })}
           disabled={readOnly}
-          label="Allow manual move"
-          helpText="Allow dragging tasks into this step on the board."
+          label={t("settings.workflowEditor.allowManualMove")}
+          helpText={t("settings.workflowEditor.manualMoveHelp")}
         />
         <StepCheckboxRow
           id={`${step.id}-command-panel`}
           checked={step.show_in_command_panel !== false}
           onCheckedChange={(c) => !readOnly && onUpdate({ show_in_command_panel: c })}
           disabled={readOnly}
-          label="Show in command panel"
-          helpText="Show tasks in this step when opening the command panel (Cmd+K). Useful for hiding backlog or done steps from quick access."
+          label={t("settings.workflowEditor.showInCommandPanel")}
+          helpText={t("settings.workflowEditor.commandPanelHelp")}
         />
-        <StepAutoArchiveRow step={step} onUpdate={onUpdate} readOnly={readOnly} />
+        <StepAutoArchiveRow step={step} onUpdate={onUpdate} readOnly={readOnly} t={t} />
       </div>
     </div>
   );
@@ -352,7 +359,8 @@ function StepTransitionsSection({
   toggleDisablePlanMode,
   toggleOnExitAction,
   readOnly,
-}: StepTransitionsSectionProps) {
+  t,
+}: StepTransitionsSectionProps & { t: (key: string) => string }) {
   const otherSteps = steps.filter((s) => s.id !== step.id);
   const planModeEnabled = hasOnEnterAction(step, "enable_plan_mode");
 
@@ -391,8 +399,8 @@ function StepTransitionsSection({
       {planModeEnabled && (
         <div className="space-y-2">
           <div className="flex items-center gap-1.5">
-            <Label className="text-xs font-medium">On Exit</Label>
-            <HelpTip text="Runs when leaving this step (before entering the next step)." />
+            <Label className="text-xs font-medium">{t("settings.workflowEditor.onExit")}</Label>
+            <HelpTip text={t("settings.workflowEditor.onExitHelp")} />
           </div>
           <div className="flex items-center gap-2">
             <Checkbox
@@ -407,7 +415,7 @@ function StepTransitionsSection({
             <Label htmlFor={`${step.id}-exit-disable-plan`} className="text-sm">
               Disable plan mode
             </Label>
-            <HelpTip text="Turn off plan mode when leaving this step." />
+            <HelpTip text={t("settings.workflowEditor.disablePlanModeHelp")} />
           </div>
         </div>
       )}
@@ -431,7 +439,8 @@ function StepPromptSection({
   onLocalPromptChange,
   debouncedUpdatePrompt,
   readOnly,
-}: StepPromptSectionProps) {
+  t,
+}: StepPromptSectionProps & { t: (key: string) => string }) {
   return (
     <div className="space-y-2">
       <div className="flex items-center gap-1.5">
@@ -439,9 +448,9 @@ function StepPromptSection({
           htmlFor={`${step.id}-prompt`}
           className="text-xs font-medium text-muted-foreground uppercase tracking-wider"
         >
-          Step Prompt
+          {t("settings.workflowEditor.customInstructions")}
         </Label>
-        <HelpTip text="Custom instructions for the agent on this step. Use {{task_prompt}} to include the task description." />
+        <HelpTip text={t("settings.workflowEditor.customInstructionsHelp")} />
       </div>
       {!readOnly && (
         <div className="flex items-center gap-1.5 flex-wrap">
@@ -502,6 +511,7 @@ export function StepConfigPanel({
   onRemove,
   readOnly = false,
 }: StepConfigPanelProps) {
+  const { t } = useTranslation();
   const [localName, setLocalName] = useState(step.name);
   const [localPrompt, setLocalPrompt] = useState(step.prompt ?? "");
 
@@ -534,6 +544,7 @@ export function StepConfigPanel({
           onUpdate={onUpdate}
           toggleOnEnterAction={actions.toggleOnEnterAction}
           readOnly={readOnly}
+          t={t}
         />
         <StepTransitionsSection
           step={step}
@@ -545,6 +556,7 @@ export function StepConfigPanel({
           toggleDisablePlanMode={actions.toggleDisablePlanMode}
           toggleOnExitAction={actions.toggleOnExitAction}
           readOnly={readOnly}
+          t={t}
         />
         <StepPromptSection
           step={step}
@@ -552,6 +564,7 @@ export function StepConfigPanel({
           onLocalPromptChange={setLocalPrompt}
           debouncedUpdatePrompt={debouncedUpdatePrompt}
           readOnly={readOnly}
+          t={t}
         />
       </div>
     </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Dialog,
   DialogContent,
@@ -28,6 +29,7 @@ export function ExecutorProfileDialog({
   executorId,
   onSaved,
 }: ExecutorProfileDialogProps) {
+  const { t } = useTranslation();
   const [name, setName] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -60,21 +62,18 @@ export function ExecutorProfileDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>New Profile</DialogTitle>
-          <DialogDescription>
-            Create a new profile for this executor. You can configure scripts and environment
-            variables on the profile page.
-          </DialogDescription>
+          <DialogTitle>{t("settings.executorProfiles.newProfile")}</DialogTitle>
+          <DialogDescription>{t("settings.executorProfiles.newProfileDesc")}</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4 py-2">
           <div className="space-y-2">
-            <Label htmlFor="profile-name">Name</Label>
+            <Label htmlFor="profile-name">{t("settings.executorProfiles.name")}</Label>
             <Input
               id="profile-name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Production, Development"
+              placeholder={t("settings.executorProfiles.namePlaceholder")}
               autoFocus
             />
           </div>
@@ -83,10 +82,12 @@ export function ExecutorProfileDialog({
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)} className="cursor-pointer">
-            Cancel
+            {t("settings.executorProfiles.cancel")}
           </Button>
           <Button onClick={handleSave} disabled={!name.trim() || saving} className="cursor-pointer">
-            {saving ? "Creating..." : "Create Profile"}
+            {saving
+              ? t("settings.executorProfiles.creating")
+              : t("settings.executorProfiles.create")}
           </Button>
         </DialogFooter>
       </DialogContent>

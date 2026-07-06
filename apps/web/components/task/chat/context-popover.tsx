@@ -8,6 +8,7 @@ import { Input } from "@kandev/ui/input";
 import { getWebSocketClient } from "@/lib/ws/connection";
 import { searchWorkspaceFiles } from "@/lib/ws/workspace-files";
 import { useCustomPrompts } from "@/hooks/domains/settings/use-custom-prompts";
+import { useDesignAgents } from "@/hooks/use-design-agents";
 import { isDirectory, getFileName } from "@/lib/utils/file-path";
 import type { ContextFile } from "@/lib/state/context-files-store";
 
@@ -90,6 +91,52 @@ type PromptsSectionProps = {
   contextFiles: ContextFile[];
   onToggleFile: (file: ContextFile) => void;
 };
+
+function AgentsSection({
+  query,
+  agents,
+  contextFiles,
+  onToggleFile,
+}: {
+  query: string;
+  agents: { id: string; name: string; icon?: string; custom_prompt?: string }[];
+  contextFiles: ContextFile[];
+  onToggleFile: (file: ContextFile) => void;
+}) {
+  const filtered = query
+    ? agents.filter((a) => a.name.toLowerCase().includes(query.toLowerCase()))
+    : agents;
+  if (filtered.length === 0) return null;
+  return (
+    <>
+      {!query && (
+        <div className="px-3 pt-2 pb-1">
+          <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">
+            Agents
+          </p>
+        </div>
+      )}
+      {filtered.map((agent) => {
+        const path = `agent:${agent.id}`;
+        return (
+          <div
+            key={agent.id}
+            className="flex items-center gap-2 px-3 py-1.5 hover:bg-muted/50 cursor-pointer"
+            onClick={() => onToggleFile({ path, name: agent.name, pinned: true })}
+          >
+            <Checkbox
+              checked={contextFiles.some((f) => f.path === path)}
+              onCheckedChange={() => onToggleFile({ path, name: agent.name, pinned: true })}
+              className="h-3.5 w-3.5"
+            />
+            <span className="text-xs shrink-0">{agent.icon || "🤖"}</span>
+            <span className="text-xs truncate flex-1">{agent.name}</span>
+          </div>
+        );
+      })}
+    </>
+  );
+}
 
 function PromptsSection({ query, prompts, contextFiles, onToggleFile }: PromptsSectionProps) {
   if (prompts.length === 0) return null;
@@ -190,6 +237,7 @@ function ContextPopoverList({
   isLoading,
   planContextEnabled,
   filteredPrompts,
+  designAgents,
   contextFiles,
   onToggleFile,
   isFileSelected,
@@ -200,6 +248,7 @@ function ContextPopoverList({
   isLoading: boolean;
   planContextEnabled: boolean;
   filteredPrompts: { id: string; name: string; content?: string }[];
+  designAgents: { id: string; name: string; icon?: string }[];
   contextFiles: ContextFile[];
   onToggleFile: (file: ContextFile) => void;
   isFileSelected: (path: string) => boolean;
@@ -229,6 +278,12 @@ function ContextPopoverList({
       <PromptsSection
         query={query}
         prompts={filteredPrompts}
+        contextFiles={contextFiles}
+        onToggleFile={onToggleFile}
+      />
+      <AgentsSection
+        query={query}
+        agents={designAgents}
         contextFiles={contextFiles}
         onToggleFile={onToggleFile}
       />
@@ -265,6 +320,7 @@ export function ContextPopover({
     sessionId,
   );
   const { prompts } = useCustomPrompts();
+  const { agents: designAgents } = useDesignAgents();
 
   const handleToggleFile = useCallback(
     (filePath: string) => {
@@ -314,6 +370,7 @@ export function ContextPopover({
           isLoading={isLoading}
           planContextEnabled={planContextEnabled}
           filteredPrompts={filteredPrompts}
+          designAgents={designAgents}
           contextFiles={contextFiles}
           onToggleFile={onToggleFile}
           isFileSelected={isFileSelected}

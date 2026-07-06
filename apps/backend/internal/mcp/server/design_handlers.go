@@ -3,6 +3,7 @@ package mcp
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 
 	ws "github.com/kandev/kandev/pkg/websocket"
 	"github.com/mark3labs/mcp-go/mcp"
@@ -67,6 +68,30 @@ func (s *Server) registerDesignTools() {
 			json.RawMessage(`{"type":"object","properties":{}}`),
 		),
 		s.wrapHandler("design_export_ppt", s.designExportPPTHandler()),
+	)
+	s.mcpServer.AddTool(
+		mcp.NewToolWithRawSchema("design_list_jobs",
+			"List data/jobs YAML pipelines for the design project.",
+			json.RawMessage(`{"type":"object","properties":{}}`),
+		),
+		s.wrapHandler("design_list_jobs", s.designListJobsHandler()),
+	)
+	s.mcpServer.AddTool(
+		mcp.NewTool("design_run_job",
+			mcp.WithDescription("Run a data/jobs pipeline by id."),
+			mcp.WithString("job_id", mcp.Required(), mcp.Description("Job id from data/jobs")),
+		),
+		s.wrapHandler("design_run_job", s.designRunJobHandler()),
+	)
+	s.mcpServer.AddTool(
+		mcp.NewTool("design_create_routine",
+			mcp.WithDescription("Create or update a cron routine that runs a job on schedule."),
+			mcp.WithString("routine_id", mcp.Required(), mcp.Description("Routine id (filename stem under data/routines)")),
+			mcp.WithString("cron", mcp.Required(), mcp.Description("Five-field cron expression")),
+			mcp.WithString("job_id", mcp.Required(), mcp.Description("Job id from data/jobs to run")),
+			mcp.WithBoolean("enable", mcp.Description("Whether the routine is enabled (default true)")),
+		),
+		s.wrapHandler("design_create_routine", s.designCreateRoutineHandler()),
 	)
 }
 
@@ -200,6 +225,61 @@ func (s *Server) designExportPPTHandler() server.ToolHandlerFunc {
 		}
 		return s.forwardDesignTool(ctx, ws.ActionMCPDesignExportPPT, map[string]string{
 			mcpKeyTaskID: s.taskID,
+		})
+	}
+}
+
+func (s *Server) designListJobsHandler() server.ToolHandlerFunc {
+	return func(ctx context.Context, _ mcp.CallToolRequest) (*mcp.CallToolResult, error) {
+		if err := s.requireDesignTask(); err != nil {
+			return mcp.NewToolResultError(err.Error()), nil
+		}
+		return s.forwardDesignTool(ctx, ws.ActionMCPDesignListJobs, map[string]string{
+			mcpKeyTaskID: s.taskID,
+		})
+	}
+}
+
+func (s *Server) designRunJobHandler() server.ToolHandlerFunc {
+	return func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
+		if err := s.requireDesignTask(); err != nil {
+			return mcp.NewToolResultError(err.Error()), nil
+		}
+		jobID, err := req.RequireString("job_id")
+		if err != nil {
+			return mcp.NewToolResultError("job_id is required"), nil
+		}
+		return s.forwardDesignTool(ctx, ws.ActionMCPDesignRunJob, map[string]string{
+			mcpKeyTaskID: s.taskID,
+			"job_id":     jobID,
+		})
+	}
+}
+
+func (s *Server) designCreateRoutineHandler() server.ToolHandlerFunc {
+	return func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
+		if err := s.requireDesignTask(); err != nil {
+			return mcp.NewToolResultError(err.Error()), nil
+		}
+		routineID, err := req.RequireString("routine_id")
+		if err != nil {
+			return mcp.NewToolResultError("routine_id is required"), nil
+		}
+		cronExpr, err := req.RequireString("cron")
+		if err != nil {
+			return mcp.NewToolResultError("cron is required"), nil
+		}
+		jobID, err := req.RequireString("job_id")
+		if err != nil {
+			return mcp.NewToolResultError("job_id is required"), nil
+		}
+		enable := req.GetBool("enable", true)
+		return s.forwardDesignTool(ctx, ws.ActionMCPDesignCreateRoutine, map[string]string{
+			mcpKeyTaskID: s.taskID,
+			"routine_id": routineID,
+			"cron":       cronExpr,
+			"job_id":     jobID,
+			"enable":     fmt.Sprintf("%t", enable),
 		})
 	}
 }

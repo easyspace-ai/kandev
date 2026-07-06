@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Card, CardContent, CardHeader, CardTitle } from "@kandev/ui/card";
 import { StackedBars, type StackedBarRow } from "./stacked-bars";
 import { ChartLegend } from "./run-activity-chart";
@@ -20,10 +21,13 @@ function rowsFromDays(days: AgentTaskPriorityDay[]): StackedBarRow[] {
 }
 
 export function TasksByPriorityChart({ days }: Props) {
+  const { t } = useTranslation();
   return (
     <Card data-testid="tasks-by-priority-card">
       <CardHeader className="pb-2">
-        <CardTitle className="text-sm">Tasks by priority</CardTitle>
+        <CardTitle className="text-sm">
+          {t("office.agentDashboard.charts.tasksByPriority")}
+        </CardTitle>
       </CardHeader>
       <CardContent className="pt-0">
         <StackedBars
@@ -33,10 +37,10 @@ export function TasksByPriorityChart({ days }: Props) {
         />
         <ChartLegend
           items={[
-            { label: "Critical", className: "bg-red-600" },
-            { label: "High", className: "bg-orange-500" },
-            { label: "Medium", className: "bg-amber-400" },
-            { label: "Low", className: "bg-blue-400" },
+            { label: t("office.agentDashboard.charts.critical"), className: "bg-red-600" },
+            { label: t("office.agentDashboard.charts.high"), className: "bg-orange-500" },
+            { label: t("office.agentDashboard.charts.medium"), className: "bg-amber-400" },
+            { label: t("office.agentDashboard.charts.low"), className: "bg-blue-400" },
           ]}
         />
       </CardContent>

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "@/components/routing/app-link";
+import { useTranslation } from "react-i18next";
 import { IconRobot, IconChevronRight } from "@tabler/icons-react";
 import { Card, CardContent } from "@kandev/ui/card";
 import { Badge } from "@kandev/ui/badge";
@@ -11,6 +12,7 @@ type AgentCardProps = {
 };
 
 export function AgentCard({ agent }: AgentCardProps) {
+  const { t } = useTranslation();
   const agentLabel = agent.agentDisplayName;
 
   return (
@@ -30,13 +32,17 @@ export function AgentCard({ agent }: AgentCardProps) {
                   </Badge>
                   {agent.autoApprove && (
                     <Badge variant="outline" className="text-xs text-green-600">
-                      Auto-approve
+                      {t("settings.agentCard.autoApprove")}
                     </Badge>
                   )}
                 </div>
                 <div className="text-sm text-muted-foreground mt-1">
-                  <p>Model: {agent.model}</p>
-                  <p>Temperature: {agent.temperature}</p>
+                  <p>
+                    {t("settings.agentCard.model")}: {agent.model}
+                  </p>
+                  <p>
+                    {t("settings.agentCard.temperature")}: {agent.temperature}
+                  </p>
                 </div>
               </div>
             </div>

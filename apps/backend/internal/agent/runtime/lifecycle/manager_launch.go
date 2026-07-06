@@ -1190,6 +1190,13 @@ func getAttachmentsFromMetadata(execution *AgentExecution) []MessageAttachment {
 func (m *Manager) configureAndStartAgent(ctx context.Context, execution *AgentExecution, approvalPolicy string) (string, error) {
 	env := runtimeEnvFromMetadata(execution.Metadata)
 	m.mergeAgentProfileEnvForExecution(ctx, execution, env)
+	expandWhaleHomeEnv(env, execution.WorkspacePath)
+	if agentConfig, err := m.getAgentConfigForExecution(execution); err == nil && agentConfig != nil && isWhaleACPAgent(agentConfig.ID()) {
+		if err := materializeWhaleCredentials(execution.WorkspacePath, env); err != nil {
+			m.updateExecutionError(execution.ID, "failed to materialize whale credentials: "+err.Error())
+			return "", fmt.Errorf("failed to materialize whale credentials: %w", err)
+		}
+	}
 	if err := spillLargeWakePayloadEnv(env, execution.WorkspacePath, m.logger.Zap()); err != nil {
 		m.updateExecutionError(execution.ID, "failed to prepare agent env: "+err.Error())
 		return "", fmt.Errorf("failed to prepare agent env: %w", err)

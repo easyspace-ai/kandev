@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Card, CardContent, CardHeader, CardTitle } from "@kandev/ui/card";
 import { Label } from "@kandev/ui/label";
 import { Badge } from "@kandev/ui/badge";
@@ -25,6 +26,7 @@ type Props = {
  * obviates the deep-link to /settings/agents.
  */
 export function AgentConfigCliCard({ agentProfileId, currentAgent, onAgentProfileChange }: Props) {
+  const { t } = useTranslation();
   const healthy = useHealthyAgentProfiles(agentProfileId);
   const settingsAgents = useAppStore((s) => s.settingsAgents.items);
   const setAgentProfiles = useAppStore((s) => s.setAgentProfiles);
@@ -46,25 +48,22 @@ export function AgentConfigCliCard({ agentProfileId, currentAgent, onAgentProfil
   return (
     <Card data-testid="cli-config-card">
       <CardHeader>
-        <CardTitle className="text-sm">CLI Configuration</CardTitle>
-        <p className="text-xs text-muted-foreground">
-          Pick the CLI client + model + mode + flags this agent uses, or create a new profile
-          inline.
-        </p>
+        <CardTitle className="text-sm">{t("office.agentCliConfig.title")}</CardTitle>
+        <p className="text-xs text-muted-foreground">{t("office.agentCliConfig.description")}</p>
       </CardHeader>
       <CardContent className="space-y-3">
         <div>
-          <Label>Agent profile</Label>
+          <Label>{t("office.agentCliConfig.agentProfile")}</Label>
           <Select
             value={agentProfileId || "__none__"}
             onValueChange={(v) => onAgentProfileChange(v === "__none__" ? "" : v)}
           >
             <SelectTrigger className="mt-1 cursor-pointer">
-              <SelectValue placeholder="Pick a CLI profile" />
+              <SelectValue placeholder={t("office.agentCliConfig.pickProfile")} />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="__none__" className="cursor-pointer">
-                Unassigned
+                {t("office.agentCliConfig.unassigned")}
               </SelectItem>
               {pickerOptions.map((p) => (
                 <SelectItem key={p.id} value={p.id} className="cursor-pointer">
@@ -80,10 +79,11 @@ export function AgentConfigCliCard({ agentProfileId, currentAgent, onAgentProfil
             option={selected}
             onEdit={() => setEditorMode("edit")}
             onCreateNew={() => setEditorMode("create")}
+            t={t}
           />
         )}
         {!selected && editorMode !== "create" && (
-          <UnassignedHint onCreate={() => setEditorMode("create")} />
+          <UnassignedHint onCreate={() => setEditorMode("create")} t={t} />
         )}
 
         {editorMode === "edit" && linkedProfile && (
@@ -154,16 +154,20 @@ function ProfileSummary({
   option,
   onEdit,
   onCreateNew,
+  t,
 }: {
   option: AgentProfileOption;
   onEdit: () => void;
   onCreateNew: () => void;
+  t: (key: string) => string;
 }) {
   return (
     <div className="rounded-md border bg-muted/30 p-3 space-y-2">
       <div className="flex items-center gap-2 flex-wrap">
         <Badge variant="secondary">{option.agent_name}</Badge>
-        {option.cli_passthrough ? <Badge variant="outline">CLI passthrough</Badge> : null}
+        {option.cli_passthrough ? (
+          <Badge variant="outline">{t("office.agentCliConfig.cliPassthrough")}</Badge>
+        ) : null}
       </div>
       <div className="flex items-center gap-3">
         <Button
@@ -172,7 +176,7 @@ function ProfileSummary({
           onClick={onEdit}
           className="h-auto p-0 text-xs cursor-pointer"
         >
-          Edit linked profile
+          {t("office.agentCliConfig.editLinkedProfile")}
         </Button>
         <Button
           type="button"
@@ -180,27 +184,24 @@ function ProfileSummary({
           onClick={onCreateNew}
           className="h-auto p-0 text-xs cursor-pointer"
         >
-          + Create a new CLI profile
+          {t("office.agentCliConfig.createNewProfile")}
         </Button>
       </div>
     </div>
   );
 }
 
-function UnassignedHint({ onCreate }: { onCreate: () => void }) {
+function UnassignedHint({ onCreate, t }: { onCreate: () => void; t: (key: string) => string }) {
   return (
     <div className="space-y-2 text-xs text-muted-foreground">
-      <p>
-        No CLI profile selected. The agent will not be able to launch sessions until a profile is
-        picked.
-      </p>
+      <p>{t("office.agentCliConfig.noProfileHint")}</p>
       <Button
         type="button"
         variant="link"
         onClick={onCreate}
         className="h-auto p-0 cursor-pointer text-primary"
       >
-        + Create a CLI profile inline
+        {t("office.agentCliConfig.createInline")}
       </Button>
     </div>
   );

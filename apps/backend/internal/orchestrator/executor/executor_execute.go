@@ -1095,11 +1095,14 @@ func (e *Executor) startAgentOnExistingWorkspace(ctx context.Context, task *v1.T
 		}
 	}
 
-	// If config MCP mode is needed, reconfigure the MCP server before starting the agent.
-	// The workspace may have been prepared before config_mode was set on the session.
+	// Reconfigure the MCP server before starting the agent when the prepared
+	// workspace was created with a different mode (e.g. default task mode during
+	// prepare-only launch, then a Design task starts via StartCreatedSession).
 	effectiveMcpMode := mcpMode
 	if effectiveMcpMode == "" && isConfigModeSession(session) {
 		effectiveMcpMode = McpModeConfig
+	} else if effectiveMcpMode == "" {
+		effectiveMcpMode = e.resolveDesignMcpMode(ctx, task)
 	}
 	if effectiveMcpMode != "" {
 		if err := e.agentManager.SetMcpMode(ctx, executionID, effectiveMcpMode); err != nil {

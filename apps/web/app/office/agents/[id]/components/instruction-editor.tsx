@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { IconDeviceFloppy, IconTrash } from "@tabler/icons-react";
 import { Button } from "@kandev/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@kandev/ui/dialog";
@@ -21,6 +22,7 @@ export function InstructionEditor({
   onSave,
   onDelete,
 }: InstructionEditorProps) {
+  const { t } = useTranslation();
   const [content, setContent] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -63,7 +65,9 @@ export function InstructionEditor({
   if (!file) {
     return (
       <div className="flex-1 border border-border rounded-lg flex items-center justify-center">
-        <p className="text-sm text-muted-foreground">Select a file to view or edit.</p>
+        <p className="text-sm text-muted-foreground">
+          {t("office.agentTabs.instructions.noInstructions")}
+        </p>
       </div>
     );
   }
@@ -81,7 +85,7 @@ export function InstructionEditor({
             className="cursor-pointer"
           >
             <IconDeviceFloppy className="h-4 w-4 mr-1" />
-            {isSaving ? "Saving..." : "Save"}
+            {isSaving ? t("office.agentTabs.instructions.saving") : t("common.actions.save")}
           </Button>
           {!file.is_entry && (
             <Button
@@ -109,6 +113,7 @@ export function InstructionEditor({
         onOpenChange={setConfirmDelete}
         filename={file.filename}
         onConfirm={handleDelete}
+        t={t}
       />
     </div>
   );
@@ -119,27 +124,31 @@ function DeleteConfirmDialog({
   onOpenChange,
   filename,
   onConfirm,
+  t,
 }: {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   filename: string;
   onConfirm: () => void;
+  t: (key: string) => string;
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Delete {filename}?</DialogTitle>
+          <DialogTitle>
+            {t("common.actions.delete")} {filename}?
+          </DialogTitle>
         </DialogHeader>
         <p className="text-sm text-muted-foreground">
-          This will permanently delete this instruction file. This action cannot be undone.
+          {t("office.agentTabs.instructions.saveFailed")}
         </p>
         <DialogFooter>
           <Button variant="ghost" onClick={() => onOpenChange(false)} className="cursor-pointer">
-            Cancel
+            {t("common.actions.cancel")}
           </Button>
           <Button variant="destructive" onClick={onConfirm} className="cursor-pointer">
-            Delete
+            {t("common.actions.delete")}
           </Button>
         </DialogFooter>
       </DialogContent>

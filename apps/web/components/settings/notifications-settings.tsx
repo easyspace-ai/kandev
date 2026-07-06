@@ -1,13 +1,12 @@
 "use client";
 
-import { useMemo, useReducer, useSyncExternalStore, type FormEvent } from "react";
+import { useMemo, useReducer, useSyncExternalStore } from "react";
+import { useTranslation } from "react-i18next";
 import { IconBell, IconRefresh } from "@tabler/icons-react";
 import { Button } from "@kandev/ui/button";
 import { Checkbox } from "@kandev/ui/checkbox";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@kandev/ui/hover-card";
-import { Input } from "@kandev/ui/input";
 import { Separator } from "@kandev/ui/separator";
-import { Textarea } from "@kandev/ui/textarea";
 import { SettingsPageTemplate } from "@/components/settings/settings-page-template";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@kandev/ui/tooltip";
 import { DEFAULT_NOTIFICATION_EVENTS, EVENT_LABELS } from "@/lib/notifications/events";
@@ -20,6 +19,10 @@ import {
   type NotificationsState,
   type AppriseFormMode,
 } from "@/components/settings/notifications-settings-actions";
+import {
+  AppriseProviderForm,
+  handleTextareaInput,
+} from "@/components/settings/apprise-provider-form";
 
 type DesktopNotificationsSectionProps = {
   notificationPermission: NotificationPermission | "unsupported";
@@ -33,19 +36,22 @@ function DesktopNotificationsSection({
   onRequestPermission,
   onRefreshPermission,
   onTestNotification,
-}: DesktopNotificationsSectionProps) {
+  t,
+}: DesktopNotificationsSectionProps & { t: (key: string) => string }) {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-4">
         <div>
-          <div className="text-base font-medium">Desktop Notifications</div>
+          <div className="text-base font-medium">
+            {t("settings.notificationsPage.desktopNotifications")}
+          </div>
           <p className="text-sm text-muted-foreground">
-            Notify this device when an agent needs your input.
+            {t("settings.notificationsPage.desktopDesc")}
           </p>
         </div>
         <div className="flex items-center gap-2">
           <Button
-            title="Enable desktop notifications"
+            title={t("settings.notificationsPage.enableNotifications")}
             variant="default"
             size="sm"
             onClick={onRequestPermission}
@@ -58,7 +64,9 @@ function DesktopNotificationsSection({
                 : undefined
             }
           >
-            {notificationPermission === "granted" ? "Enabled" : "Enable"}
+            {notificationPermission === "granted"
+              ? t("settings.notificationsPage.enabled")
+              : t("settings.notificationsPage.enable")}
           </Button>
           <TooltipProvider>
             <Tooltip>
@@ -67,13 +75,13 @@ function DesktopNotificationsSection({
                   <IconRefresh className="h-4 w-4" />
                 </Button>
               </TooltipTrigger>
-              <TooltipContent>Refresh permission status</TooltipContent>
+              <TooltipContent>{t("settings.notificationsPage.refreshPermission")}</TooltipContent>
             </Tooltip>
           </TooltipProvider>
           <HoverCard>
             <HoverCardTrigger asChild>
               <Button
-                title="Send test notification"
+                title={t("settings.notificationsPage.sendTest")}
                 variant="outline"
                 className="cursor-pointer"
                 size="icon"
@@ -85,22 +93,17 @@ function DesktopNotificationsSection({
               </Button>
             </HoverCardTrigger>
             <HoverCardContent side="top" className="text-sm">
-              If you do not see notifications, check your OS settings and allow this browser.
+              {t("settings.notificationsPage.checkOsSettings")}
             </HoverCardContent>
           </HoverCard>
         </div>
       </div>
 
       {notificationPermission === "denied" && (
-        <p className="text-sm text-amber-600">
-          Notifications are blocked in your browser. Enable them in site settings, then click
-          Refresh.
-        </p>
+        <p className="text-sm text-amber-600">{t("settings.notificationsPage.blocked")}</p>
       )}
       {notificationPermission === "unsupported" && (
-        <p className="text-sm text-amber-600">
-          This browser does not support desktop notifications.
-        </p>
+        <p className="text-sm text-amber-600">{t("settings.notificationsPage.notSupported")}</p>
       )}
     </div>
   );
@@ -118,9 +121,12 @@ function NotificationEventsTable({
   tableEvents,
   onToggleEvent,
   onTestProvider,
-}: NotificationEventsTableProps) {
+  t,
+}: NotificationEventsTableProps & { t: (key: string) => string }) {
   if (tableProviders.length === 0) {
-    return <p className="text-sm text-muted-foreground">No providers configured yet.</p>;
+    return (
+      <p className="text-sm text-muted-foreground">{t("settings.notificationsPage.noProviders")}</p>
+    );
   }
 
   return (
@@ -128,7 +134,9 @@ function NotificationEventsTable({
       <table className="min-w-full text-sm">
         <thead className="bg-muted/40">
           <tr>
-            <th className="px-4 py-3 text-left font-medium">Notification type</th>
+            <th className="px-4 py-3 text-left font-medium">
+              {t("settings.notificationsPage.notificationType")}
+            </th>
             {tableProviders.map((provider) => (
               <th key={provider.id} className="px-4 py-3 text-center font-medium">
                 <div className="flex items-center justify-center gap-1.5">
@@ -192,11 +200,13 @@ function AppriseProviderCardActions({
   onOpenForm,
   onDeleteProvider,
   onTestProvider,
+  t,
 }: {
   provider: NotificationProvider;
   onOpenForm: (mode: AppriseFormMode, provider: NotificationProvider) => void;
   onDeleteProvider: (providerId: string) => void;
   onTestProvider: (providerId: string) => Promise<void>;
+  t: (key: string) => string;
 }) {
   return (
     <div className="flex items-center gap-2">
@@ -213,7 +223,7 @@ function AppriseProviderCardActions({
               <IconBell className="h-4 w-4" />
             </Button>
           </TooltipTrigger>
-          <TooltipContent>Send test notification</TooltipContent>
+          <TooltipContent>{t("settings.notificationsPage.sendTest")}</TooltipContent>
         </Tooltip>
       </TooltipProvider>
       <Button
@@ -222,7 +232,7 @@ function AppriseProviderCardActions({
         className="cursor-pointer"
         onClick={() => onOpenForm("edit", provider)}
       >
-        Edit
+        {t("settings.notificationsPage.edit")}
       </Button>
       <Button
         variant="outline"
@@ -230,7 +240,7 @@ function AppriseProviderCardActions({
         className="cursor-pointer"
         onClick={() => onDeleteProvider(provider.id)}
       >
-        Remove
+        {t("settings.notificationsPage.remove")}
       </Button>
     </div>
   );
@@ -251,6 +261,7 @@ function AppriseProviderList({
   onDeleteProvider,
   onTestProvider,
   onTextareaInput,
+  t,
 }: {
   providers: NotificationProvider[];
   appriseFormMode: AppriseFormMode;
@@ -265,7 +276,8 @@ function AppriseProviderList({
   onCloseForm: () => void;
   onDeleteProvider: (providerId: string) => void;
   onTestProvider: (providerId: string) => Promise<void>;
-  onTextareaInput: (event: FormEvent<HTMLTextAreaElement>) => void;
+  onTextareaInput: (event: React.FormEvent<HTMLTextAreaElement>) => void;
+  t: (key: string) => string;
 }) {
   return (
     <>
@@ -289,6 +301,7 @@ function AppriseProviderList({
                 onSubmit={onCloseForm}
                 onCancel={onCloseForm}
                 onInput={onTextareaInput}
+                t={t}
               />
             ) : (
               <div className="flex items-center justify-between gap-4">
@@ -301,6 +314,7 @@ function AppriseProviderList({
                   onOpenForm={onOpenForm}
                   onDeleteProvider={onDeleteProvider}
                   onTestProvider={onTestProvider}
+                  t={t}
                 />
               </div>
             )}
@@ -341,7 +355,7 @@ type ExternalProvidersSectionProps = {
   onCloseForm: () => void;
   onDeleteProvider: (id: string) => void;
   onTestProvider: (id: string) => Promise<void>;
-  onTextareaInput: (e: FormEvent<HTMLTextAreaElement>) => void;
+  onTextareaInput: (e: React.FormEvent<HTMLTextAreaElement>) => void;
   onCreateAppriseProvider: () => Promise<void>;
 };
 
@@ -363,31 +377,36 @@ function ExternalProvidersSection({
   onTestProvider,
   onTextareaInput,
   onCreateAppriseProvider,
-}: ExternalProvidersSectionProps) {
+  t,
+}: ExternalProvidersSectionProps & { t: (key: string) => string }) {
   return (
     <div className="space-y-4">
       <div>
-        <div className="text-base font-medium">External Providers</div>
+        <div className="text-base font-medium">
+          {t("settings.notificationsPage.externalProviders")}
+        </div>
         <p className="text-sm text-muted-foreground">
-          Configure external providers for remote notifications.
+          {t("settings.notificationsPage.externalDesc")}
         </p>
       </div>
       {!appriseAvailable && (
         <p className="text-sm text-muted-foreground">
-          Apprise is not installed yet. You can add it later to enable remote notifications.{" "}
+          {t("settings.notificationsPage.appriseNotInstalled")}{" "}
           <a
             className="underline"
             href="https://github.com/caronc/apprise?tab=readme-ov-file#installation"
             target="_blank"
             rel="noreferrer"
           >
-            View installation instructions
+            {t("settings.notificationsPage.viewInstructions")}
           </a>
           .
         </p>
       )}
       {appriseProviders.length === 0 && (
-        <p className="text-sm text-muted-foreground">No Apprise providers configured yet.</p>
+        <p className="text-sm text-muted-foreground">
+          {t("settings.notificationsPage.noAppriseProviders")}
+        </p>
       )}
       <AppriseProviderList
         providers={appriseProviders}
@@ -404,11 +423,12 @@ function ExternalProvidersSection({
         onDeleteProvider={onDeleteProvider}
         onTestProvider={onTestProvider}
         onTextareaInput={onTextareaInput}
+        t={t}
       />
       {appriseAvailable && (
         <div className="space-y-3">
           <Button variant="outline" className="cursor-pointer" onClick={() => onOpenForm("create")}>
-            Add Apprise Provider
+            {t("settings.notificationsPage.addAppriseProvider")}
           </Button>
           {showAppriseForm && appriseFormMode === "create" && (
             <AppriseProviderForm
@@ -423,6 +443,7 @@ function ExternalProvidersSection({
               }}
               onCancel={onCloseForm}
               onInput={onTextareaInput}
+              t={t}
             />
           )}
         </div>
@@ -454,7 +475,42 @@ function useTableData(state: NotificationsState) {
   return { tableProviders, tableEvents };
 }
 
+function NotificationEventsSection({
+  tableProviders,
+  tableEvents,
+  actions,
+  t,
+}: {
+  tableProviders: NotificationProvider[];
+  tableEvents: string[];
+  actions: ReturnType<typeof useNotificationsActions>;
+  t: (key: string) => string;
+}) {
+  return (
+    <div className="space-y-4">
+      <div>
+        <div className="text-base font-medium">
+          {t("settings.notificationsPage.notificationEvents")}
+        </div>
+        <p className="text-sm text-muted-foreground">
+          {t("settings.notificationsPage.notificationEventsDesc")}
+        </p>
+      </div>
+      {tableProviders.length > 0 && (
+        <NotificationEventsTable
+          tableProviders={tableProviders}
+          tableEvents={tableEvents}
+          onToggleEvent={actions.handleToggleEvent}
+          onTestProvider={actions.handleTestProvider}
+          t={t}
+        />
+      )}
+    </div>
+  );
+}
+
 export function NotificationsSettings() {
+  const { t } = useTranslation();
   const state = useNotificationsState();
   const { notificationPermission, bumpPermission } = useNotificationPermission();
   const saveRequest = useSaveRequest(state);
@@ -473,7 +529,6 @@ export function NotificationsSettings() {
     activeAppriseId,
   } = state;
   const appriseProviders = providers.filter((provider) => provider.type === "apprise");
-
   const handleSave = async () => {
     try {
       await saveRequest.run();
@@ -481,11 +536,10 @@ export function NotificationsSettings() {
       console.error("[NotificationsSettings] Failed to save notifications", error);
     }
   };
-
   return (
     <SettingsPageTemplate
-      title="Notifications"
-      description="Configure providers and choose which events should alert you."
+      title={t("settings.notificationsPage.title")}
+      description={t("settings.notificationsPage.description")}
       isDirty={isDirty}
       saveStatus={saveRequest.status}
       onSave={handleSave}
@@ -495,6 +549,7 @@ export function NotificationsSettings() {
         onRequestPermission={actions.handleRequestPermission}
         onRefreshPermission={actions.handleRefreshPermission}
         onTestNotification={actions.handleTestNotification}
+        t={t}
       />
       <Separator className="my-4" />
       <ExternalProvidersSection
@@ -515,79 +570,15 @@ export function NotificationsSettings() {
         onTestProvider={actions.handleTestProvider}
         onTextareaInput={handleTextareaInput}
         onCreateAppriseProvider={actions.handleCreateAppriseProvider}
+        t={t}
       />
       <Separator className="my-4" />
-      <div className="space-y-4">
-        <div>
-          <div className="text-base font-medium">Notification Events</div>
-          <p className="text-sm text-muted-foreground">
-            Select which providers should receive each notification type.
-          </p>
-        </div>
-        {tableProviders.length > 0 && (
-          <NotificationEventsTable
-            tableProviders={tableProviders}
-            tableEvents={tableEvents}
-            onToggleEvent={actions.handleToggleEvent}
-            onTestProvider={actions.handleTestProvider}
-          />
-        )}
-      </div>
+      <NotificationEventsSection
+        tableProviders={tableProviders}
+        tableEvents={tableEvents}
+        actions={actions}
+        t={t}
+      />
     </SettingsPageTemplate>
   );
-}
-
-type AppriseProviderFormProps = {
-  mode: AppriseFormMode;
-  name: string;
-  urls: string;
-  onNameChange: (value: string) => void;
-  onUrlsChange: (value: string) => void;
-  onSubmit: () => void | Promise<void>;
-  onCancel: () => void;
-  onInput: (event: FormEvent<HTMLTextAreaElement>) => void;
-};
-
-function AppriseProviderForm({
-  mode,
-  name,
-  urls,
-  onNameChange,
-  onUrlsChange,
-  onSubmit,
-  onCancel,
-  onInput,
-}: AppriseProviderFormProps) {
-  return (
-    <div className="rounded-lg border border-dashed border-muted p-4 space-y-3">
-      <div className="text-base font-medium">Apprise Provider</div>
-      <Input
-        value={name}
-        onChange={(event) => onNameChange(event.target.value)}
-        placeholder="Provider name"
-      />
-      <Textarea
-        value={urls}
-        onChange={(event) => onUrlsChange(event.target.value)}
-        onInput={onInput}
-        placeholder="Service URL(s)"
-        rows={1}
-        className="min-h-0 h-auto"
-      />
-      <div className="flex items-center gap-2">
-        <Button className="cursor-pointer" onClick={onSubmit}>
-          {mode === "create" ? "Add provider" : "Done"}
-        </Button>
-        <Button variant="ghost" className="cursor-pointer" onClick={onCancel}>
-          Cancel
-        </Button>
-      </div>
-    </div>
-  );
-}
-
-function handleTextareaInput(event: FormEvent<HTMLTextAreaElement>) {
-  const t = event.currentTarget;
-  t.style.height = "auto";
-  t.style.height = `${t.scrollHeight}px`;
 }

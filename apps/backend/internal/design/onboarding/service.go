@@ -54,8 +54,14 @@ type Service struct {
 	workspaceLister  DesignWorkspaceLister
 	workspaceConfig  WorkspaceConfigurator
 	profileEnsurer   AgentProfileEnsurer
+	agentSeeder      DesignAgentSeeder
 	homeDir          string
 	log              *logger.Logger
+}
+
+// SetAgentSeeder wires optional design agent roster seeding after onboarding.
+func (s *Service) SetAgentSeeder(seeder DesignAgentSeeder) {
+	s.agentSeeder = seeder
 }
 
 // NewService constructs the design onboarding service.
@@ -161,6 +167,11 @@ func (s *Service) finalizeWorkspaceSetup(ctx context.Context, wsID string, req C
 	if s.homeDir != "" {
 		if err := skills.MaterializeHome(s.homeDir); err != nil {
 			s.log.Warn("materialize design skills failed", zap.Error(err))
+		}
+	}
+	if s.agentSeeder != nil {
+		if _, err := s.agentSeeder.EnsureBuiltInAgents(ctx, wsID); err != nil {
+			s.log.Warn("seed design agents failed", zap.Error(err))
 		}
 	}
 	return nil

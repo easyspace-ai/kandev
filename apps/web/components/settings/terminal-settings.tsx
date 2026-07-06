@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { IconTerminal2 } from "@tabler/icons-react";
 import { Badge } from "@kandev/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@kandev/ui/card";
@@ -69,6 +70,7 @@ function FontGroupOptions() {
 }
 
 function TerminalFontSizeCard() {
+  const { t } = useTranslation();
   const storeApi = useAppStoreApi();
   const userSettings = useAppStore((state) => state.userSettings);
   const setUserSettings = useAppStore((state) => state.setUserSettings);
@@ -108,11 +110,11 @@ function TerminalFontSizeCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">Terminal Font Size</CardTitle>
+        <CardTitle className="text-base">{t("settings.terminal.fontSize.title")}</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="space-y-2">
-          <Label htmlFor="terminal-font-size">Font Size</Label>
+          <Label htmlFor="terminal-font-size">{t("settings.terminal.fontSize.label")}</Label>
           <div className="flex items-center gap-3">
             <Input
               id="terminal-font-size"
@@ -129,10 +131,12 @@ function TerminalFontSizeCard() {
               disabled={isSaving}
               data-testid="terminal-font-size-input"
             />
-            <span className="text-xs text-muted-foreground">px (8-24)</span>
+            <span className="text-xs text-muted-foreground">
+              {t("settings.terminal.fontSize.suffix")}
+            </span>
           </div>
           <p className="text-xs text-muted-foreground">
-            Set the font size for the terminal. Default is 13px.
+            {t("settings.terminal.fontSize.description")}
           </p>
         </div>
       </CardContent>
@@ -141,6 +145,7 @@ function TerminalFontSizeCard() {
 }
 
 function TerminalFontCard() {
+  const { t } = useTranslation();
   const storeApi = useAppStoreApi();
   const userSettings = useAppStore((state) => state.userSettings);
   const setUserSettings = useAppStore((state) => state.setUserSettings);
@@ -197,25 +202,27 @@ function TerminalFontCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">Terminal Font</CardTitle>
+        <CardTitle className="text-base">{t("settings.terminal.fontFamily.title")}</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="space-y-3">
-          <Label htmlFor="terminal-font">Font Family</Label>
+          <Label htmlFor="terminal-font">{t("settings.terminal.fontFamily.label")}</Label>
           <Select value={selectValue} onValueChange={handleSelectChange} disabled={isSaving}>
             <SelectTrigger id="terminal-font" data-testid="terminal-font-select">
-              <SelectValue placeholder="Default" />
+              <SelectValue placeholder={t("settings.terminal.fontFamily.default")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="default">Default (Menlo / Monaco)</SelectItem>
+              <SelectItem value="default">{t("settings.terminal.fontFamily.default")}</SelectItem>
               <FontGroupOptions />
               <SelectSeparator />
-              <SelectItem value={CUSTOM_VALUE}>Custom...</SelectItem>
+              <SelectItem value={CUSTOM_VALUE}>
+                {t("settings.terminal.fontFamily.custom")}
+              </SelectItem>
             </SelectContent>
           </Select>
           {isCustom && (
             <Input
-              placeholder='e.g. "My Custom Font"'
+              placeholder={t("settings.terminal.fontFamily.customPlaceholder")}
               value={customValue}
               onChange={(e) => setCustomValue(e.target.value)}
               onBlur={handleCustomBlur}
@@ -226,7 +233,7 @@ function TerminalFontCard() {
             />
           )}
           <p className="text-xs text-muted-foreground">
-            Choose a monospace font for the terminal. Nerd Fonts include icons for CLI tools.
+            {t("settings.terminal.fontFamily.description")}
           </p>
         </div>
       </CardContent>
@@ -235,6 +242,7 @@ function TerminalFontCard() {
 }
 
 function TerminalLinksCard() {
+  const { t } = useTranslation();
   const userSettings = useAppStore((state) => state.userSettings);
   const setUserSettings = useAppStore((state) => state.setUserSettings);
   const storeApi = useAppStoreApi();
@@ -265,11 +273,11 @@ function TerminalLinksCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">Terminal Links</CardTitle>
+        <CardTitle className="text-base">{t("settings.terminal.links.title")}</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="space-y-2">
-          <Label htmlFor="terminal-link-behavior">Open links in</Label>
+          <Label htmlFor="terminal-link-behavior">{t("settings.terminal.links.label")}</Label>
           <Select
             value={userSettings.terminalLinkBehavior}
             onValueChange={(v) => void handleChange(v as "new_tab" | "browser_panel")}
@@ -279,11 +287,15 @@ function TerminalLinksCard() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="new_tab">New browser tab</SelectItem>
-              <SelectItem value="browser_panel">Built-in browser panel</SelectItem>
+              <SelectItem value="new_tab">{t("settings.terminal.links.newTab")}</SelectItem>
+              <SelectItem value="browser_panel">
+                {t("settings.terminal.links.browserPanel")}
+              </SelectItem>
             </SelectContent>
           </Select>
-          <p className="text-xs text-muted-foreground">Click a URL in the terminal to open it.</p>
+          <p className="text-xs text-muted-foreground">
+            {t("settings.terminal.links.description")}
+          </p>
         </div>
       </CardContent>
     </Card>
@@ -291,6 +303,7 @@ function TerminalLinksCard() {
 }
 
 export function TerminalSettings() {
+  const { t } = useTranslation();
   return (
     <div className="space-y-8">
       <ShellSettingsCard />
@@ -299,8 +312,8 @@ export function TerminalSettings() {
 
       <SettingsSection
         icon={<IconTerminal2 className="h-5 w-5" />}
-        title="Terminal"
-        description="Configure terminal appearance and behavior"
+        title={t("settings.terminal.title")}
+        description={t("settings.terminal.description")}
       >
         <TerminalFontCard />
         <TerminalFontSizeCard />

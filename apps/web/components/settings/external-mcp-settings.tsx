@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   IconCheck,
   IconChevronDown,
@@ -29,6 +30,7 @@ import {
 import { EXTERNAL_MCP_TOOL_GROUPS, countExternalMcpTools } from "@/lib/settings/external-mcp-tools";
 
 export function ExternalMcpSettings() {
+  const { t } = useTranslation();
   const baseUrl = useMemo(() => getBackendConfig().apiBaseUrl.replace(/\/$/, ""), []);
   const streamableUrl = `${baseUrl}/mcp`;
   const sseUrl = `${baseUrl}/mcp/sse`;
@@ -50,45 +52,43 @@ export function ExternalMcpSettings() {
   return (
     <div className="space-y-8">
       <div>
-        <h2 className="text-2xl font-bold">External MCP</h2>
+        <h2 className="text-2xl font-bold">{t("settings.externalMcpPage.title")}</h2>
         <p className="text-sm text-muted-foreground mt-1">
-          Use this if you want to manage Kandev from coding agents that run <strong>outside</strong>{" "}
-          Kandev (e.g. Claude Code, Cursor, or Codex on your host), or from{" "}
-          <strong>passthrough agents</strong> running inside Kandev. <br />
-          Agents launched inside Kandev in their normal mode already have the Kandev MCP wired in
-          automatically, no setup needed.
+          {t("settings.externalMcpPage.description")}
         </p>
       </div>
 
-      <ToolsPreview />
+      <ToolsPreview t={t} />
 
       <Separator />
 
       <SettingsSection
         icon={<IconPlugConnected className="h-5 w-5" />}
-        title="Endpoints"
-        description="Available on the same host and port as Kandev. Use localhost for same-machine agents, or the reachable Kandev URL for LAN, VPN, and reverse-proxy clients."
+        title={t("settings.externalMcpPage.endpoints")}
+        description={t("settings.externalMcpPage.endpointsDesc")}
       >
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Streamable HTTP</CardTitle>
+            <CardTitle className="text-base">
+              {t("settings.externalMcpPage.streamableHttp")}
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <UrlRow url={streamableUrl} copied={copied} onCopy={handleCopy} />
             <p className="text-xs text-muted-foreground mt-2">
-              Recommended for Claude Code, Cursor, and Codex.
+              {t("settings.externalMcpPage.streamableHttpDesc")}
             </p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Server-Sent Events (SSE)</CardTitle>
+            <CardTitle className="text-base">{t("settings.externalMcpPage.sse")}</CardTitle>
           </CardHeader>
           <CardContent>
             <UrlRow url={sseUrl} copied={copied} onCopy={handleCopy} />
             <p className="text-xs text-muted-foreground mt-2">
-              Compatibility transport for older MCP clients.
+              {t("settings.externalMcpPage.sseDesc")}
             </p>
           </CardContent>
         </Card>
@@ -96,12 +96,12 @@ export function ExternalMcpSettings() {
 
       <Separator />
 
-      <SnippetsSection streamableUrl={streamableUrl} copied={copied} onCopy={handleCopy} />
+      <SnippetsSection streamableUrl={streamableUrl} copied={copied} onCopy={handleCopy} t={t} />
     </div>
   );
 }
 
-function ToolsPreview() {
+function ToolsPreview({ t }: { t: (key: string) => string }) {
   const [open, setOpen] = useState(false);
   const total = countExternalMcpTools();
   return (
@@ -113,7 +113,7 @@ function ToolsPreview() {
         >
           <IconTools className="h-4 w-4 text-muted-foreground shrink-0" />
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium">Available tools</p>
+            <p className="text-sm font-medium">{t("settings.externalMcpPage.availableTools")}</p>
             <p className="text-xs text-muted-foreground">
               {total} tools across {EXTERNAL_MCP_TOOL_GROUPS.length} categories &mdash; expand to
               preview what external agents can do.
@@ -154,16 +154,18 @@ function SnippetsSection({
   streamableUrl,
   copied,
   onCopy,
+  t,
 }: {
   streamableUrl: string;
   copied: string | null;
   onCopy: (text: string) => void;
+  t: (key: string) => string;
 }) {
   return (
     <SettingsSection
       icon={<IconCode className="h-5 w-5" />}
-      title="Configuration snippets"
-      description="Paste these into your agent's global MCP configuration."
+      title={t("settings.externalMcpPage.configSnippets")}
+      description={t("settings.externalMcpPage.configSnippetsDesc")}
     >
       <SnippetCard
         title="Claude Code"

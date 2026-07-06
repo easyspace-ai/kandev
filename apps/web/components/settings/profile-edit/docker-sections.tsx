@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useCallback, useRef, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { IconPlayerPlay, IconLoader2, IconCheck, IconX, IconTrash } from "@tabler/icons-react";
 import { Badge } from "@kandev/ui/badge";
 import { Button } from "@kandev/ui/button";
@@ -58,21 +59,22 @@ function parseDockerLine(raw: string): string | null {
   }
 }
 
-function BuildStatusBadge({ status }: { status: BuildStatus }) {
+function BuildStatusBadge({ status, t }: { status: BuildStatus; t: (key: string) => string }) {
   if (status === "idle") return null;
-  if (status === "building") return <Badge variant="secondary">Building...</Badge>;
+  if (status === "building")
+    return <Badge variant="secondary">{t("settings.profileEdit.building")}</Badge>;
   if (status === "success") {
     return (
       <Badge variant="default" className="bg-green-600">
         <IconCheck className="mr-1 h-3 w-3" />
-        Success
+        {t("settings.profileEdit.success")}
       </Badge>
     );
   }
   return (
     <Badge variant="destructive">
       <IconX className="mr-1 h-3 w-3" />
-      Failed
+      {t("settings.profileEdit.failed")}
     </Badge>
   );
 }
@@ -163,6 +165,7 @@ export function DockerfileBuildCard({
   onImageTagChange,
   onBuildSuccess,
 }: DockerfileBuildCardProps) {
+  const { t } = useTranslation();
   const { buildStatus, buildLog, runBuild } = useBuildStream(onBuildSuccess);
   const logRef = useRef<HTMLPreElement>(null);
 
@@ -186,8 +189,8 @@ export function DockerfileBuildCard({
       <CardHeader>
         <div className="flex items-center justify-between">
           <div className="space-y-1">
-            <CardTitle>Dockerfile</CardTitle>
-            <CardDescription>Define the Docker image. Build and test it here.</CardDescription>
+            <CardTitle>{t("settings.profileEdit.dockerfile")}</CardTitle>
+            <CardDescription>{t("settings.profileEdit.dockerfileDesc")}</CardDescription>
           </div>
           {canFillDefaults && (
             <Button
@@ -196,14 +199,14 @@ export function DockerfileBuildCard({
               onClick={fillDefaults}
               className="cursor-pointer text-xs text-muted-foreground"
             >
-              Use defaults
+              {t("settings.profileEdit.useDefaults")}
             </Button>
           )}
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="space-y-2">
-          <Label htmlFor="image-tag">Image Tag</Label>
+          <Label htmlFor="image-tag">{t("settings.profileEdit.imageTag")}</Label>
           <Input
             id="image-tag"
             value={imageTag}
@@ -213,7 +216,7 @@ export function DockerfileBuildCard({
           />
         </div>
         <div className="space-y-2">
-          <Label>Dockerfile Content</Label>
+          <Label>{t("settings.profileEdit.dockerfileContent")}</Label>
           <div className="overflow-hidden rounded-md border">
             <ScriptEditor
               value={dockerfile}
@@ -232,11 +235,13 @@ export function DockerfileBuildCard({
             {buildStatus === "building" ? (
               <IconLoader2 className="mr-1.5 h-4 w-4 animate-spin" />
             ) : (
-              <IconPlayerPlay className="mr-1.5 h-4 w-4" />
+              <>
+                <IconPlayerPlay className="mr-1.5 h-4 w-4" />
+                {t("settings.profileEdit.buildImage")}
+              </>
             )}
-            Build Image
           </Button>
-          <BuildStatusBadge status={buildStatus} />
+          <BuildStatusBadge status={buildStatus} t={t} />
         </div>
         {buildLog && (
           <pre
@@ -251,16 +256,20 @@ export function DockerfileBuildCard({
   );
 }
 
-function ContainersEmptyState({ loading }: { loading: boolean }) {
+function ContainersEmptyState({ loading, t }: { loading: boolean; t: (key: string) => string }) {
   if (loading) {
     return (
       <div className="flex items-center gap-2 py-4 text-sm text-muted-foreground">
         <IconLoader2 className="h-4 w-4 animate-spin" />
-        Loading...
+        {t("settings.profileEdit.loading")}
       </div>
     );
   }
-  return <p className="py-4 text-sm text-muted-foreground">No Docker containers.</p>;
+  return (
+    <p className="py-4 text-sm text-muted-foreground">
+      {t("settings.profileEdit.noDockerContainers")}
+    </p>
+  );
 }
 
 export function useDockerProfileContainers(profileId: string, enabled = true) {
@@ -357,6 +366,7 @@ function ContainerRow({
 }
 
 export function DockerContainersCard({ profileId }: { profileId: string }) {
+  const { t } = useTranslation();
   const { containers, loading, refresh } = useDockerProfileContainers(profileId);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
 
@@ -376,20 +386,20 @@ export function DockerContainersCard({ profileId }: { profileId: string }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Docker Containers</CardTitle>
-        <CardDescription>Docker containers created by this profile.</CardDescription>
+        <CardTitle>{t("settings.profileEdit.dockerContainers")}</CardTitle>
+        <CardDescription>{t("settings.profileEdit.dockerContainersDesc")}</CardDescription>
       </CardHeader>
       <CardContent>
         {containers.length === 0 ? (
-          <ContainersEmptyState loading={loading} />
+          <ContainersEmptyState loading={loading} t={t} />
         ) : (
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Name</TableHead>
-                <TableHead>Image</TableHead>
-                <TableHead>Task</TableHead>
-                <TableHead>Status</TableHead>
+                <TableHead>{t("settings.profileEdit.nameCol")}</TableHead>
+                <TableHead>{t("settings.profileEdit.imageCol")}</TableHead>
+                <TableHead>{t("settings.profileEdit.taskCol")}</TableHead>
+                <TableHead>{t("settings.profileEdit.statusCol")}</TableHead>
                 <TableHead className="w-[100px]" />
               </TableRow>
             </TableHeader>

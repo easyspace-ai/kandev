@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -92,6 +93,29 @@ func (r *Repository) ListProjects(ctx context.Context, workspaceID string) ([]*d
 		out = append(out, p)
 	}
 	return out, rows.Err()
+}
+
+// ListRunnableProjectPaths returns distinct project_path values for ready projects.
+func (r *Repository) ListRunnableProjectPaths(ctx context.Context) ([]string, error) {
+	rows, err := r.ro.QueryContext(ctx, r.ro.Rebind(`
+		SELECT DISTINCT project_path FROM design_projects
+		WHERE project_path != '' AND status IN ('ready', 'active')
+	`))
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = rows.Close() }()
+	var paths []string
+	for rows.Next() {
+		var path string
+		if err := rows.Scan(&path); err != nil {
+			return nil, err
+		}
+		if path = strings.TrimSpace(path); path != "" {
+			paths = append(paths, path)
+		}
+	}
+	return paths, rows.Err()
 }
 
 // UpdateProjectStatus updates status, optional message, and preview port.

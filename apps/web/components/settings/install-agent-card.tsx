@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslation } from "react-i18next";
 import { IconDownload, IconLoader2 } from "@tabler/icons-react";
 import { Button } from "@kandev/ui/button";
 import { Card, CardContent } from "@kandev/ui/card";
@@ -9,19 +10,22 @@ import type { AvailableAgent } from "@/lib/types/http";
 
 type InstallStatus = InstallJob["status"] | "idle";
 
-function installButtonContent(status: InstallStatus): {
+function installButtonContent(
+  status: InstallStatus,
+  t: (key: string) => string,
+): {
   icon: "spinner" | "download";
   label: string;
 } {
   switch (status) {
     case "queued":
-      return { icon: "spinner", label: "Queued…" };
+      return { icon: "spinner", label: t("settings.installAgent.queued") };
     case "running":
-      return { icon: "spinner", label: "Installing…" };
+      return { icon: "spinner", label: t("settings.installAgent.installing") };
     case "failed":
-      return { icon: "download", label: "Retry" };
+      return { icon: "download", label: t("settings.installAgent.retry") };
     default:
-      return { icon: "download", label: "Install" };
+      return { icon: "download", label: t("settings.installAgent.install") };
   }
 }
 
@@ -29,13 +33,15 @@ function InstallButton({
   agentName,
   status,
   onInstall,
+  t,
 }: {
   agentName: string;
   status: InstallStatus;
   onInstall: (name: string) => void;
+  t: (key: string) => string;
 }) {
   const isInFlight = status === "queued" || status === "running";
-  const btn = installButtonContent(status);
+  const btn = installButtonContent(status, t);
   return (
     <Button
       size="sm"
@@ -71,6 +77,7 @@ export function InstallAgentCard({
   scriptSlot?: React.ReactNode;
   onInstall: (name: string) => void;
 }) {
+  const { t } = useTranslation();
   const status: InstallStatus = job?.status ?? "idle";
   const failed = status === "failed";
   const showLog = Boolean(job?.output) && (status === "queued" || status === "running" || failed);
@@ -87,7 +94,7 @@ export function InstallAgentCard({
         )}
         {scriptSlot}
         {agent.install_script && (
-          <InstallButton agentName={agent.name} status={status} onInstall={onInstall} />
+          <InstallButton agentName={agent.name} status={status} onInstall={onInstall} t={t} />
         )}
         {showLog && (
           <pre

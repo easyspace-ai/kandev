@@ -956,6 +956,7 @@ func registerSecondaryRoutes(
 	if p.services.DesignSvcs != nil {
 		api := p.router.Group("/api/v1/design")
 		design.RegisterAllRoutes(api, p.services.DesignSvcs, p.log)
+		design.RegisterLuckableDataRoutes(p.router, p.services.DesignSvcs, p.log)
 		p.log.Debug("Registered Design handlers (HTTP)")
 	}
 }

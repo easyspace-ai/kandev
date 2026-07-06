@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 
 type BudgetGaugeProps = {
@@ -7,8 +8,13 @@ type BudgetGaugeProps = {
 };
 
 export function BudgetGauge({ budgetCents, spentCents = 0, className }: BudgetGaugeProps) {
+  const { t } = useTranslation();
   if (budgetCents <= 0) {
-    return <span className={cn("text-xs text-muted-foreground", className)}>No budget</span>;
+    return (
+      <span className={cn("text-xs text-muted-foreground", className)}>
+        {t("office.agentCard.noBudget")}
+      </span>
+    );
   }
 
   const pct = Math.min(100, Math.round((spentCents / budgetCents) * 100));

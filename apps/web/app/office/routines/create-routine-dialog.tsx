@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@kandev/ui/button";
 import { Input } from "@kandev/ui/input";
 import { Label } from "@kandev/ui/label";
@@ -66,14 +67,16 @@ function dotColor(index: number, current: number): string {
   return "bg-muted";
 }
 
-function StepIndicator({ current }: { current: number }) {
+function StepIndicator({ current, t }: { current: number; t: (key: string) => string }) {
   return (
     <div className="flex items-center justify-center gap-2 pt-1">
       {STEP_TITLES.map((title, i) => (
         <div
           key={title}
           className={`h-2 w-2 rounded-full transition-colors ${dotColor(i, current)}`}
-          aria-label={`Step ${i + 1}: ${title}`}
+          aria-label={t("office.routine.create.stepOf")
+            .replace("{{current}}", String(i + 1))
+            .replace("{{total}}", String(STEP_COUNT))}
         />
       ))}
     </div>
@@ -84,26 +87,28 @@ function StepDetails({
   state,
   agents,
   onUpdate,
+  t,
 }: {
   state: RoutineFormState;
   agents: AgentProfile[];
   onUpdate: (patch: Partial<RoutineFormState>) => void;
+  t: (key: string) => string;
 }) {
   return (
     <div className="space-y-4">
       <div>
-        <Label htmlFor="routine-name">Name</Label>
+        <Label htmlFor="routine-name">{t("office.routine.create.name")}</Label>
         <Input
           id="routine-name"
           value={state.name}
           onChange={(e) => onUpdate({ name: e.target.value })}
-          placeholder="Daily Dep Update"
+          placeholder={t("office.routine.create.namePlaceholder")}
           className="mt-1.5"
           autoFocus
         />
       </div>
       <div>
-        <Label htmlFor="routine-description">Description</Label>
+        <Label htmlFor="routine-description">{t("office.routine.create.description")}</Label>
         <Textarea
           id="routine-description"
           value={state.description}
@@ -113,10 +118,10 @@ function StepDetails({
         />
       </div>
       <div>
-        <Label>Assignee</Label>
+        <Label>{t("office.routine.create.assignee")}</Label>
         <Select value={state.assignee} onValueChange={(v) => onUpdate({ assignee: v })}>
           <SelectTrigger className="cursor-pointer mt-1.5">
-            <SelectValue placeholder="Select agent" />
+            <SelectValue placeholder={t("office.routine.create.assigneePlaceholder")} />
           </SelectTrigger>
           <SelectContent>
             {agents.map((a) => (
@@ -127,7 +132,7 @@ function StepDetails({
           </SelectContent>
         </Select>
         <p className="text-xs text-muted-foreground mt-1.5">
-          Agent that picks up runs triggered by this routine
+          {t("office.routine.create.assigneeHint")}
         </p>
       </div>
     </div>
@@ -137,28 +142,29 @@ function StepDetails({
 function StepTaskTemplate({
   state,
   onUpdate,
+  t,
 }: {
   state: RoutineFormState;
   onUpdate: (patch: Partial<RoutineFormState>) => void;
+  t: (key: string) => string;
 }) {
   return (
     <div className="space-y-4">
       <div>
-        <Label htmlFor="routine-task-title">Task Title Template</Label>
+        <Label htmlFor="routine-task-title">{t("office.routine.create.taskTitleTemplate")}</Label>
         <Input
           id="routine-task-title"
           value={state.taskTitle}
           onChange={(e) => onUpdate({ taskTitle: e.target.value })}
-          placeholder="{{name}} - {{date}}"
+          placeholder={t("office.routine.create.taskTitlePlaceholder")}
           className="mt-1.5"
         />
         <p className="text-xs text-muted-foreground mt-1.5">
-          Title for auto-created tasks. Use &#123;&#123;name&#125;&#125; and
-          &#123;&#123;date&#125;&#125; as placeholders.
+          {t("office.routine.create.taskTitleHint")}
         </p>
       </div>
       <div>
-        <Label htmlFor="routine-task-desc">Task Description Template</Label>
+        <Label htmlFor="routine-task-desc">{t("office.routine.create.taskDescTemplate")}</Label>
         <Textarea
           id="routine-task-desc"
           value={state.taskDesc}
@@ -167,7 +173,7 @@ function StepTaskTemplate({
           className="mt-1.5"
         />
         <p className="text-xs text-muted-foreground mt-1.5">
-          Instructions the agent receives when this routine triggers
+          {t("office.routine.create.taskDescHint")}
         </p>
       </div>
     </div>
@@ -177,15 +183,17 @@ function StepTaskTemplate({
 function TriggerFields({
   state,
   onUpdate,
+  t,
 }: {
   state: RoutineFormState;
   onUpdate: (patch: Partial<RoutineFormState>) => void;
+  t: (key: string) => string;
 }) {
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Trigger Type</Label>
+          <Label>{t("office.routine.create.triggerType")}</Label>
           <Select value={state.triggerKind} onValueChange={(v) => onUpdate({ triggerKind: v })}>
             <SelectTrigger className="cursor-pointer mt-1.5">
               <SelectValue />
@@ -202,7 +210,7 @@ function TriggerFields({
         </div>
         {state.triggerKind === "cron" && (
           <div>
-            <Label htmlFor="routine-cron">Cron Expression</Label>
+            <Label htmlFor="routine-cron">{t("office.routine.create.cronExpression")}</Label>
             <Input
               id="routine-cron"
               value={state.cronExpr}
@@ -216,10 +224,10 @@ function TriggerFields({
       {state.triggerKind === "cron" && (
         <>
           <p className="text-xs text-muted-foreground -mt-2">
-            Standard cron expression (e.g. 0 9 * * MON for every Monday at 9am)
+            {t("office.routine.create.cronHint")}
           </p>
           <div>
-            <Label htmlFor="routine-timezone">Timezone</Label>
+            <Label htmlFor="routine-timezone">{t("office.routine.create.timezone")}</Label>
             <Input
               id="routine-timezone"
               value={state.timezone}
@@ -237,56 +245,58 @@ function TriggerFields({
 function PolicyFields({
   state,
   onUpdate,
+  t,
 }: {
   state: RoutineFormState;
   onUpdate: (patch: Partial<RoutineFormState>) => void;
+  t: (key: string) => string;
 }) {
   return (
     <div className="grid grid-cols-2 gap-4">
       <div>
-        <Label>Concurrency</Label>
+        <Label>{t("office.routine.create.concurrency")}</Label>
         <Select value={state.concurrency} onValueChange={(v) => onUpdate({ concurrency: v })}>
           <SelectTrigger className="cursor-pointer mt-1.5">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="skip_if_active" className="cursor-pointer">
-              Skip if active
+              {t("office.routine.create.skipIfActive")}
             </SelectItem>
             <SelectItem value="coalesce_if_active" className="cursor-pointer">
-              Coalesce
+              {t("office.routine.create.coalesce")}
             </SelectItem>
             <SelectItem value="always_create" className="cursor-pointer">
-              Always create
+              {t("office.routine.create.alwaysCreate")}
             </SelectItem>
           </SelectContent>
         </Select>
         <p className="text-xs text-muted-foreground mt-1.5">
-          What happens if the previous run is still active
+          {t("office.routine.create.concurrencyHint")}
         </p>
       </div>
       <div>
-        <Label>Catch-up policy</Label>
+        <Label>{t("office.routine.create.catchUpPolicy")}</Label>
         <Select value={state.catchUpPolicy} onValueChange={(v) => onUpdate({ catchUpPolicy: v })}>
           <SelectTrigger className="cursor-pointer mt-1.5">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="enqueue_missed_with_cap" className="cursor-pointer">
-              Enqueue missed (with cap)
+              {t("office.routine.create.enqueueMissed")}
             </SelectItem>
             <SelectItem value="skip_missed" className="cursor-pointer">
-              Skip missed
+              {t("office.routine.create.skipMissed")}
             </SelectItem>
           </SelectContent>
         </Select>
         <p className="text-xs text-muted-foreground mt-1.5">
-          What happens to ticks missed while the backend was offline
+          {t("office.routine.create.catchUpHint")}
         </p>
       </div>
       {state.catchUpPolicy === "enqueue_missed_with_cap" && (
         <div className="col-span-2">
-          <Label htmlFor="routine-catchup-max">Catch-up max</Label>
+          <Label htmlFor="routine-catchup-max">{t("office.routine.create.catchUpMax")}</Label>
           <Input
             id="routine-catchup-max"
             type="number"
@@ -296,7 +306,7 @@ function PolicyFields({
             className="mt-1.5"
           />
           <p className="text-xs text-muted-foreground mt-1.5">
-            Beyond this count, missed ticks are dropped (default 25)
+            {t("office.routine.create.catchUpMaxHint")}
           </p>
         </div>
       )}
@@ -307,14 +317,16 @@ function PolicyFields({
 function StepSchedule({
   state,
   onUpdate,
+  t,
 }: {
   state: RoutineFormState;
   onUpdate: (patch: Partial<RoutineFormState>) => void;
+  t: (key: string) => string;
 }) {
   return (
     <div className="space-y-6">
-      <TriggerFields state={state} onUpdate={onUpdate} />
-      <PolicyFields state={state} onUpdate={onUpdate} />
+      <TriggerFields state={state} onUpdate={onUpdate} t={t} />
+      <PolicyFields state={state} onUpdate={onUpdate} t={t} />
     </div>
   );
 }
@@ -330,15 +342,17 @@ function StepContent({
   state,
   agents,
   onUpdate,
+  t,
 }: {
   step: number;
   state: RoutineFormState;
   agents: AgentProfile[];
   onUpdate: (patch: Partial<RoutineFormState>) => void;
+  t: (key: string) => string;
 }) {
-  if (step === 0) return <StepDetails state={state} agents={agents} onUpdate={onUpdate} />;
-  if (step === 1) return <StepTaskTemplate state={state} onUpdate={onUpdate} />;
-  return <StepSchedule state={state} onUpdate={onUpdate} />;
+  if (step === 0) return <StepDetails state={state} agents={agents} onUpdate={onUpdate} t={t} />;
+  if (step === 1) return <StepTaskTemplate state={state} onUpdate={onUpdate} t={t} />;
+  return <StepSchedule state={state} onUpdate={onUpdate} t={t} />;
 }
 
 export function CreateRoutineDialog({
@@ -347,6 +361,7 @@ export function CreateRoutineDialog({
   agents,
   onSubmit,
 }: CreateRoutineDialogProps) {
+  const { t } = useTranslation();
   const [step, setStep] = useState(0);
   const [state, setState] = useState<RoutineFormState>(INITIAL_ROUTINE_STATE);
   const update = (patch: Partial<RoutineFormState>) => setState((prev) => ({ ...prev, ...patch }));
@@ -385,14 +400,17 @@ export function CreateRoutineDialog({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle>Create Routine</DialogTitle>
+          <DialogTitle>{t("office.routine.create.title")}</DialogTitle>
           <p className="text-sm text-muted-foreground">
-            Step {step + 1} of {STEP_COUNT} — {STEP_TITLES[step]}
+            {t("office.routine.create.stepOf")
+              .replace("{{current}}", String(step + 1))
+              .replace("{{total}}", String(STEP_COUNT))}{" "}
+            — {STEP_TITLES[step]}
           </p>
-          <StepIndicator current={step} />
+          <StepIndicator current={step} t={t} />
         </DialogHeader>
         <div className="pt-2">
-          <StepContent step={step} state={state} agents={agents} onUpdate={update} />
+          <StepContent step={step} state={state} agents={agents} onUpdate={update} t={t} />
         </div>
         <DialogFooter className="sm:justify-between">
           <div>
@@ -403,7 +421,7 @@ export function CreateRoutineDialog({
                 className="cursor-pointer"
               >
                 <IconArrowLeft className="h-4 w-4 mr-1" />
-                Back
+                {t("office.routine.create.back")}
               </Button>
             )}
           </div>
@@ -413,11 +431,11 @@ export function CreateRoutineDialog({
               onClick={() => handleOpenChange(false)}
               className="cursor-pointer"
             >
-              Cancel
+              {t("office.routine.create.cancel")}
             </Button>
             {isLast ? (
               <Button onClick={handleSubmit} disabled={!advanceEnabled} className="cursor-pointer">
-                Create
+                {t("office.routine.create.create")}
               </Button>
             ) : (
               <Button
@@ -425,7 +443,7 @@ export function CreateRoutineDialog({
                 disabled={!advanceEnabled}
                 className="cursor-pointer"
               >
-                Next
+                {t("office.routine.create.next")}
                 <IconArrowRight className="h-4 w-4 ml-1" />
               </Button>
             )}

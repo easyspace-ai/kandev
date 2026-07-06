@@ -30,7 +30,10 @@ func RegisterRoutes(router *gin.RouterGroup, h *Handler) {
 	registerDevServerRoutes(router, h)
 	registerFileRoutes(router, h)
 	registerPreviewRoutes(router, h)
+	registerDashboardRoutes(router, h)
+	registerVisualEditRoutes(router, h)
 	registerDataRoutes(router, h)
+	registerJobRoutes(router, h)
 }
 
 func workspaceID(c *gin.Context) string {

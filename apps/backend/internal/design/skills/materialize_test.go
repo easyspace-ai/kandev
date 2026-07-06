@@ -22,7 +22,7 @@ func TestMaterializeHomeAndCopyToProject(t *testing.T) {
 		t.Fatalf("CopyToProject: %v", err)
 	}
 	for _, slug := range DefaultSkillIDs {
-		for _, subdir := range []string{".agents/skills", ".pi/agent/skills"} {
+		for _, subdir := range []string{".agents/skills", ".pi/agent/skills", ".whale/skills"} {
 			path := filepath.Join(project, subdir, slug, "SKILL.md")
 			if _, err := os.Stat(path); err != nil {
 				t.Fatalf("expected project skill %s: %v", path, err)

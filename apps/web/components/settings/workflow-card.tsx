@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { IconDownload, IconTrash } from "@tabler/icons-react";
 import { Card, CardContent } from "@kandev/ui/card";
 import { Button } from "@kandev/ui/button";
@@ -46,6 +47,7 @@ function useWorkflowSteps(
   initialSteps: WorkflowStep[] | undefined,
   isNewWorkflow: boolean,
   toast: ReturnType<typeof useToast>["toast"],
+  t: (key: string) => string,
 ) {
   const [workflowSteps, setWorkflowSteps] = useState<WorkflowStep[]>(initialSteps ?? []);
   const [workflowLoading, setWorkflowLoading] = useState(false);
@@ -63,7 +65,8 @@ function useWorkflowSteps(
         const res = await listWorkflowStepsAction(workflowId);
         if (!cancelled) setWorkflowSteps(res.steps ?? []);
       } catch {
-        if (!cancelled) toast({ title: "Failed to load workflow steps", variant: "error" });
+        if (!cancelled)
+          toast({ title: t("settings.workflow.failedToLoadSteps"), variant: "error" });
       } finally {
         if (!cancelled) setWorkflowLoading(false);
       }
@@ -181,6 +184,7 @@ function WorkflowCardActions({
   onDeleteClick,
   deleteDisabled,
 }: WorkflowCardActionsProps) {
+  const { t } = useTranslation();
   return (
     <div className="flex justify-end gap-2">
       {!isNewWorkflow && (
@@ -191,7 +195,7 @@ function WorkflowCardActions({
           className="cursor-pointer"
         >
           <IconDownload className="h-4 w-4 mr-2" />
-          Export
+          {t("settings.workflow.export")}
         </Button>
       )}
       <Button
@@ -203,7 +207,7 @@ function WorkflowCardActions({
         data-testid="delete-workflow-button"
       >
         <IconTrash className="h-4 w-4 mr-2" />
-        Delete Workflow
+        {t("settings.workflow.deleteWorkflow")}
       </Button>
     </div>
   );
@@ -258,6 +262,7 @@ function WorkflowCardBody({
   workflowSteps,
   stepActions,
 }: WorkflowCardBodyProps) {
+  const { t } = useTranslation();
   const healthyProfiles = useHealthyAgentProfiles(workflow.agent_profile_id);
 
   return (
@@ -265,7 +270,7 @@ function WorkflowCardBody({
       <div className="flex items-end gap-2">
         <div className="flex-1 space-y-1.5">
           <Label className="flex items-center gap-2">
-            <span>Workflow Name</span>
+            <span>{t("settings.workflow.name")}</span>
             {isWorkflowDirty && <UnsavedChangesBadge />}
           </Label>
           <Input
@@ -275,8 +280,8 @@ function WorkflowCardBody({
         </div>
         <div className="w-[240px] shrink-0 space-y-1.5">
           <Label className="flex items-center gap-1">
-            <span>Agent Profile</span>
-            <HelpTip text="Default agent profile for tasks in this workflow. When set, the agent selector is locked in the task creation dialog." />
+            <span>{t("settings.workflow.agentProfile")}</span>
+            <HelpTip text={t("settings.workflow.agentProfileHelp")} />
           </Label>
           <Select
             value={workflow.agent_profile_id || "none"}
@@ -288,11 +293,11 @@ function WorkflowCardBody({
               className="w-full cursor-pointer"
               data-testid="workflow-agent-profile-select"
             >
-              <SelectValue placeholder="None (use task default)" />
+              <SelectValue placeholder={t("settings.workflow.noneProfile")} />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="none" className="cursor-pointer">
-                None (use task default)
+                {t("settings.workflow.noneProfile")}
               </SelectItem>
               {healthyProfiles.map((p) => (
                 <SelectItem key={p.id} value={p.id} className="cursor-pointer">
@@ -310,9 +315,9 @@ function WorkflowCardBody({
         />
       </div>
       <div className="space-y-2">
-        <Label>Workflow Steps</Label>
+        <Label>{t("settings.workflow.steps")}</Label>
         {workflowLoading ? (
-          <div className="text-sm text-muted-foreground">Loading workflow steps...</div>
+          <div className="text-sm text-muted-foreground">{t("settings.workflow.loadingSteps")}</div>
         ) : (
           <WorkflowPipelineEditor
             steps={workflowSteps}
@@ -339,6 +344,7 @@ function WorkflowCardDialogs({
   stepsForStepMigration,
   stepDeleteHandlers,
 }: WorkflowCardDialogsProps) {
+  const { t } = useTranslation();
   return (
     <>
       <WorkflowDeleteDialog
@@ -359,7 +365,7 @@ function WorkflowCardDialogs({
       <WorkflowExportDialog
         open={exportOpen}
         onOpenChange={setExportOpen}
-        title="Export Workflow"
+        title={t("settings.workflow.exportTitle")}
         content={exportYaml}
       />
       <StepDeleteDialog
@@ -380,6 +386,7 @@ function WorkflowCardDialogs({
 function useWorkflowCardState(props: WorkflowCardProps) {
   const { workflow, initialWorkflowSteps, templateStepCount = 0, otherWorkflows = [] } = props;
   const { onDeleteWorkflow, onSaveWorkflow, onWorkflowCreated } = props;
+  const { t } = useTranslation();
   const { toast } = useToast();
   const [exportOpen, setExportOpen] = useState(false);
   const [exportYaml, setExportYaml] = useState("");
@@ -388,7 +395,7 @@ function useWorkflowCardState(props: WorkflowCardProps) {
   const isNewWorkflow = workflow.id.startsWith("temp-");
   const deleteWorkflowRequest = useRequest(onDeleteWorkflow);
   const { workflowSteps, setWorkflowSteps, workflowLoading, refreshWorkflowSteps } =
-    useWorkflowSteps(workflow.id, initialWorkflowSteps, isNewWorkflow, toast);
+    useWorkflowSteps(workflow.id, initialWorkflowSteps, isNewWorkflow, toast, t);
   const stepActions = useWorkflowStepActions({
     workflow,
     isNewWorkflow,

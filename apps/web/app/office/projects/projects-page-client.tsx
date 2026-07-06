@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { IconPlus } from "@tabler/icons-react";
 import { Button } from "@kandev/ui/button";
 import { useAppStore } from "@/components/state-provider";
@@ -17,6 +18,7 @@ type ProjectsPageClientProps = {
 };
 
 export function ProjectsPageClient({ initialProjects }: ProjectsPageClientProps) {
+  const { t } = useTranslation();
   const projects = useAppStore((s) => s.office.projects);
   const agents = useAppStore((s) => s.office.agentProfiles);
   const setProjects = useAppStore((s) => s.setProjects);
@@ -56,14 +58,14 @@ export function ProjectsPageClient({ initialProjects }: ProjectsPageClientProps)
       <div className="flex justify-end">
         <Button size="sm" onClick={() => setDialogOpen(true)} className="cursor-pointer">
           <IconPlus className="h-4 w-4 mr-1" />
-          New Project
+          {t("office.project.list.newProject")}
         </Button>
       </div>
 
       {projects.length === 0 ? (
         <EmptyState
-          message="No projects yet."
-          description="Projects group related tasks and repositories together."
+          message={t("office.project.list.noProjects")}
+          description={t("office.project.list.noProjectsDesc")}
           action={
             <Button
               variant="outline"
@@ -71,7 +73,7 @@ export function ProjectsPageClient({ initialProjects }: ProjectsPageClientProps)
               className="cursor-pointer"
             >
               <IconPlus className="h-4 w-4 mr-1" />
-              Create your first project
+              {t("office.project.list.createFirst")}
             </Button>
           }
         />

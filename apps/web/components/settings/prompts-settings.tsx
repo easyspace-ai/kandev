@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useRef, useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { IconEdit, IconTrash, IconLock } from "@tabler/icons-react";
 import { Button } from "@kandev/ui/button";
 import { Badge } from "@kandev/ui/badge";
@@ -50,32 +51,33 @@ function PromptCreateForm({
   isValid,
   isBusy,
 }: PromptCreateFormProps) {
+  const { t } = useTranslation();
   return (
     <div
       className="rounded-lg border border-border/70 bg-background p-4 space-y-3"
       data-testid="prompt-create-form"
     >
-      <div className="text-sm font-medium text-foreground">Add prompt</div>
+      <div className="text-sm font-medium text-foreground">{t("settings.prompts.addPrompt")}</div>
       <Input
         value={formState.name}
         onChange={(event) => onFormChange({ name: event.target.value })}
-        placeholder="Prompt name"
+        placeholder={t("settings.prompts.promptName")}
         data-testid="prompt-name-input"
       />
       <Textarea
         value={formState.content}
         onChange={(event) => onFormChange({ content: event.target.value })}
-        placeholder="Prompt content"
+        placeholder={t("settings.prompts.promptContent")}
         rows={5}
         className="resize-y max-h-60 overflow-auto"
         data-testid="prompt-content-input"
       />
       <div className="flex items-center gap-2">
         <Button onClick={onSubmit} disabled={!isValid || isBusy} data-testid="prompt-submit">
-          Add prompt
+          {t("settings.prompts.addPrompt")}
         </Button>
         <Button variant="ghost" onClick={onCancel} disabled={isBusy}>
-          Cancel
+          {t("settings.prompts.cancel")}
         </Button>
       </div>
     </div>
@@ -111,6 +113,7 @@ function PromptListItem({
   isBusy,
   showCreate,
 }: PromptListItemProps) {
+  const { t } = useTranslation();
   const getPromptPreview = (content: string) => {
     return content.split(/\r?\n/)[0] ?? "";
   };
@@ -128,7 +131,7 @@ function PromptListItem({
           {prompt.builtin && (
             <Badge variant="secondary" className="text-xs">
               <IconLock className="h-3 w-3 mr-1" />
-              Built-in
+              {t("settings.prompts.builtIn")}
             </Badge>
           )}
         </div>
@@ -159,23 +162,23 @@ function PromptListItem({
           <Input
             value={formState.name}
             onChange={(event) => onFormChange({ name: event.target.value })}
-            placeholder="Prompt name"
+            placeholder={t("settings.prompts.promptName")}
             data-testid="prompt-name-input"
           />
           <Textarea
             value={formState.content}
             onChange={(event) => onFormChange({ content: event.target.value })}
-            placeholder="Prompt content"
+            placeholder={t("settings.prompts.promptContent")}
             rows={5}
             className="resize-y max-h-60 overflow-auto"
             data-testid="prompt-content-input"
           />
           <div className="flex items-center gap-2">
             <Button onClick={onUpdate} disabled={!isValid || isBusy} data-testid="prompt-submit">
-              Save changes
+              {t("settings.prompts.saveChanges")}
             </Button>
             <Button variant="ghost" onClick={onCancel} disabled={isBusy}>
-              Cancel
+              {t("settings.prompts.cancel")}
             </Button>
           </div>
         </div>
@@ -219,17 +222,18 @@ function PromptListContent({
   isBusy,
   showCreate,
 }: PromptListContentProps) {
+  const { t } = useTranslation();
   if (!promptsLoaded) {
     return (
       <div className="rounded-lg border border-dashed border-border/70 p-6 text-sm text-muted-foreground">
-        Loading prompts…
+        {t("settings.prompts.loadingPrompts")}
       </div>
     );
   }
   if (prompts.length === 0) {
     return (
       <div className="rounded-lg border border-dashed border-border/70 p-6 text-sm text-muted-foreground">
-        No prompts yet. Add your first prompt to get started.
+        {t("settings.prompts.noPrompts")}
       </div>
     );
   }
@@ -264,6 +268,7 @@ type DeletePromptDialogProps = {
 };
 
 function DeletePromptDialog({ deleteTarget, onClose, onConfirm, isBusy }: DeletePromptDialogProps) {
+  const { t } = useTranslation();
   return (
     <Dialog
       open={Boolean(deleteTarget)}
@@ -275,21 +280,17 @@ function DeletePromptDialog({ deleteTarget, onClose, onConfirm, isBusy }: Delete
     >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Delete prompt</DialogTitle>
+          <DialogTitle>{t("settings.prompts.deleteTitle")}</DialogTitle>
           <DialogDescription>
-            This will permanently remove{" "}
-            <span className="font-medium text-foreground">
-              {deleteTarget ? `@${deleteTarget.name}` : "this prompt"}
-            </span>
-            . This action cannot be undone.
+            {t("settings.prompts.deleteDesc", { name: deleteTarget?.name ?? "this prompt" })}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <Button type="button" variant="outline" onClick={onClose}>
-            Cancel
+            {t("settings.prompts.cancel")}
           </Button>
           <Button type="button" variant="destructive" onClick={onConfirm} disabled={isBusy}>
-            Delete prompt
+            {t("settings.prompts.deleteConfirm")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -323,6 +324,7 @@ function usePromptsState() {
 }
 
 function usePromptsActions(state: ReturnType<typeof usePromptsState>) {
+  const { t } = useTranslation();
   const {
     prompts,
     setPrompts,
@@ -384,11 +386,11 @@ function usePromptsActions(state: ReturnType<typeof usePromptsState>) {
     toast({ title, description: errorMessage(err), variant: "error" });
   const handleCreate = () => {
     if (!isValid || isBusy) return;
-    createRequest.run(formState).catch(toastError("Couldn't create prompt"));
+    createRequest.run(formState).catch(toastError(t("settings.prompts.createFailed")));
   };
   const handleUpdate = () => {
     if (!isValid || isBusy || !editingId) return;
-    updateRequest.run(editingId, formState).catch(toastError("Couldn't save prompt"));
+    updateRequest.run(editingId, formState).catch(toastError(t("settings.prompts.saveFailed")));
   };
   const startEditing = (prompt: CustomPrompt) => {
     setEditingId(prompt.id);
@@ -408,7 +410,7 @@ function usePromptsActions(state: ReturnType<typeof usePromptsState>) {
   };
   const confirmDelete = () => {
     if (!deleteTarget) return;
-    deleteRequest.run(deleteTarget.id).catch(toastError("Couldn't delete prompt"));
+    deleteRequest.run(deleteTarget.id).catch(toastError(t("settings.prompts.deleteFailed")));
     closeDeleteDialog();
   };
 
@@ -427,6 +429,7 @@ function usePromptsActions(state: ReturnType<typeof usePromptsState>) {
 }
 
 export function PromptsSettings() {
+  const { t } = useTranslation();
   const state = usePromptsState();
   const {
     editingId,
@@ -459,26 +462,27 @@ export function PromptsSettings() {
 
   return (
     <SettingsPageTemplate
-      title="Prompts"
-      description="Create reusable prompt snippets for the chat input."
+      title={t("settings.prompts.title")}
+      description={t("settings.prompts.description")}
       isDirty={false}
       saveStatus="idle"
       onSave={() => undefined}
       showSaveButton={false}
     >
       <div className="rounded-lg border border-border/70 bg-muted/30 p-4 text-xs text-muted-foreground">
-        Use <span className="font-medium text-foreground">@name</span> in the chat input to insert a
-        prompt’s content. Prompts are matched by name and expanded in place.
+        {t("settings.prompts.usageHint")}
       </div>
       <div className="space-y-6 mt-4">
         <div className="flex items-center justify-between">
-          <div className="text-sm font-medium text-foreground">Custom prompts</div>
+          <div className="text-sm font-medium text-foreground">
+            {t("settings.prompts.customPrompts")}
+          </div>
           <Button
             onClick={startCreate}
             disabled={isBusy || isEditing || showCreate}
             data-testid="prompt-create-button"
           >
-            Add prompt
+            {t("settings.prompts.addPrompt")}
           </Button>
         </div>
 

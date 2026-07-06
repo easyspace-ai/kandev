@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { IconPlus } from "@tabler/icons-react";
 import { Button } from "@kandev/ui/button";
 import { useAppStore } from "@/components/state-provider";
@@ -19,6 +20,7 @@ type AgentsPageClientProps = {
 };
 
 export function AgentsPageClient({ initialAgents }: AgentsPageClientProps) {
+  const { t } = useTranslation();
   const agents = useAppStore((s) => s.office.agentProfiles);
   const setOfficeAgentProfiles = useAppStore((s) => s.setOfficeAgentProfiles);
   const workspaceId = useAppStore((s) => s.workspaces.activeId);
@@ -55,19 +57,19 @@ export function AgentsPageClient({ initialAgents }: AgentsPageClientProps) {
   return (
     <div className="p-6 space-y-4">
       <PageHeader
-        title="Agents"
+        title={t("office.agentsPage.title")}
         action={
           <Button size="sm" className="cursor-pointer" onClick={() => setShowCreate(true)}>
             <IconPlus className="h-4 w-4 mr-1" />
-            New Agent
+            {t("office.agentsPage.newAgent")}
           </Button>
         }
       />
 
       {agents.length === 0 ? (
         <EmptyState
-          message="No agents yet."
-          description="Create a CEO agent to start orchestrating work across your projects."
+          message={t("office.agentsPage.noAgents")}
+          description={t("office.agentsPage.noAgentsDesc")}
           action={
             <Button
               variant="outline"
@@ -76,7 +78,7 @@ export function AgentsPageClient({ initialAgents }: AgentsPageClientProps) {
               onClick={() => setShowCreate(true)}
             >
               <IconPlus className="h-4 w-4 mr-1" />
-              Create Agent
+              {t("office.agentsPage.createAgent")}
             </Button>
           }
         />

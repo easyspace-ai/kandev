@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import {
   IconEdit,
   IconTrash,
@@ -88,18 +89,17 @@ function LspLanguageCards({
   toggleAutoStart,
   toggleAutoInstall,
 }: LspLanguageCardsProps) {
+  const { t } = useTranslation();
   return (
     <div className="space-y-3">
       <div>
-        <div className="text-sm font-medium text-foreground">Language Servers</div>
-        <div className="text-xs text-muted-foreground">
-          Auto-start language servers when opening files to get diagnostics, hover info, and
-          go-to-definition. You can also toggle each server on/off per file.
-          <br />
-          When enabled, install your project&apos;s dependencies (e.g.{" "}
-          <code className="text-[11px] bg-muted px-1 rounded">npm install</code> via repository
-          setup scripts) to avoid missing type errors.
+        <div className="text-sm font-medium text-foreground">
+          {t("settings.editors.languageServers")}
         </div>
+        <div
+          className="text-xs text-muted-foreground"
+          dangerouslySetInnerHTML={{ __html: t("settings.editors.languageServersDesc") }}
+        />
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         {LSP_LANGUAGE_OPTIONS.map((lang) => (
@@ -112,7 +112,9 @@ function LspLanguageCards({
               <div className="text-xs text-muted-foreground">{lang.binary}</div>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-xs text-muted-foreground">Auto-start</span>
+              <span className="text-xs text-muted-foreground">
+                {t("settings.editors.autoStart")}
+              </span>
               <Switch
                 checked={lspAutoStartLanguages.includes(lang.id)}
                 onCheckedChange={(checked) => toggleAutoStart(lang.id, checked === true)}
@@ -129,7 +131,7 @@ function LspLanguageCards({
                 htmlFor={`lsp-install-${lang.id}`}
                 className="text-xs text-muted-foreground cursor-pointer"
               >
-                Auto-install if not found
+                {t("settings.editors.autoInstall")}
               </label>
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -162,15 +164,17 @@ function LspServerConfigSection({
   setExpandedConfigLang,
   updateLspConfigString,
 }: LspServerConfigSectionProps) {
+  const { t } = useTranslation();
   return (
     <div className="space-y-3">
       <div>
-        <div className="text-sm font-medium text-foreground">Server Configuration</div>
-        <div className="text-xs text-muted-foreground">
-          Override settings sent to each language server via{" "}
-          <code className="text-[11px] bg-muted px-1 rounded">workspace/configuration</code>. JSON
-          format.
+        <div className="text-sm font-medium text-foreground">
+          {t("settings.editors.serverConfig")}
         </div>
+        <div
+          className="text-xs text-muted-foreground"
+          dangerouslySetInnerHTML={{ __html: t("settings.editors.serverConfigDesc") }}
+        />
       </div>
       {LSP_LANGUAGE_OPTIONS.map((lang) => {
         const isExpanded = expandedConfigLang === lang.id;
@@ -192,7 +196,7 @@ function LspServerConfigSection({
                 <span className="text-sm text-foreground">{lang.label}</span>
                 {configStr.trim() && (
                   <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
-                    custom
+                    {t("settings.editors.custom")}
                   </Badge>
                 )}
               </div>
@@ -204,7 +208,7 @@ function LspServerConfigSection({
               <div className="border-t border-border/60 px-4 py-3 space-y-2">
                 {hasDefaults && (
                   <div className="text-[11px] text-muted-foreground">
-                    Defaults:{" "}
+                    {t("settings.editors.defaults")}:{" "}
                     <code className="bg-muted px-1 rounded">{JSON.stringify(defaultConfig)}</code>
                   </div>
                 )}
@@ -214,7 +218,7 @@ function LspServerConfigSection({
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground transition-colors"
                 >
-                  View available settings
+                  {t("settings.editors.viewAvailableSettings")}
                   <IconExternalLink className="h-3 w-3" />
                 </a>
                 <Textarea
@@ -267,6 +271,7 @@ function CustomEditorRow({
   updateRequest,
   deleteRequest,
 }: CustomEditorRowProps) {
+  const { t } = useTranslation();
   return (
     <EditableCard
       key={editor.id}
@@ -276,7 +281,7 @@ function CustomEditorRow({
       onClose={() => setEditingId(null)}
       renderEdit={({ close }) => (
         <EditorForm
-          title={`Edit ${editor.name}`}
+          title={`${t("settings.editors.edit")} ${editor.name}`}
           initialState={formStateFromEditor(editor)}
           onCancel={close}
           onSave={(state) => {
@@ -284,7 +289,7 @@ function CustomEditorRow({
               close();
             });
           }}
-          submitLabel="Save changes"
+          submitLabel={t("settings.editors.saveChanges")}
           isSaving={updateRequest.isLoading}
         />
       )}
@@ -311,7 +316,7 @@ function CustomEditorRow({
               }}
             >
               <IconEdit className="h-4 w-4" />
-              Edit
+              {t("settings.editors.edit")}
             </Button>
             <Button
               type="button"
@@ -324,7 +329,7 @@ function CustomEditorRow({
               }}
             >
               <IconTrash className="h-4 w-4" />
-              Remove
+              {t("settings.editors.remove")}
             </Button>
           </div>
         </div>
@@ -343,30 +348,33 @@ function CustomEditorsList({
   updateRequest,
   deleteRequest,
 }: CustomEditorsListProps) {
+  const { t } = useTranslation();
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <div className="text-sm font-medium text-foreground">Custom Editors</div>
+        <div className="text-sm font-medium text-foreground">
+          {t("settings.editors.customEditors")}
+        </div>
         <Button type="button" variant="outline" onClick={() => setIsAdding(true)}>
-          Add custom editor
+          {t("settings.editors.addCustomEditor")}
         </Button>
       </div>
       {isAdding && (
         <EditorForm
-          title="New custom editor"
+          title={t("settings.editors.newCustomEditor")}
           initialState={defaultFormState()}
           onCancel={() => setIsAdding(false)}
           onSave={(state) => {
             void createRequest.run(state);
           }}
-          submitLabel="Add editor"
+          submitLabel={t("settings.editors.addEditor")}
           isSaving={createRequest.isLoading}
         />
       )}
       <div className="space-y-3">
         {customEditors.length === 0 && !isAdding && (
           <div className="rounded-lg border border-dashed border-border/70 bg-muted/30 p-4 text-sm text-muted-foreground">
-            No custom editors yet.
+            {t("settings.editors.noCustomEditors")}
           </div>
         )}
         {customEditors.map((editor) => (
@@ -415,13 +423,14 @@ function EditorsSection({
   updateRequest,
   deleteRequest,
 }: EditorsSectionProps) {
+  const { t } = useTranslation();
   return (
     <div className="space-y-6">
       <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-        Editors
+        {t("settings.editors.editorsSection")}
       </div>
       <div className="space-y-2">
-        <div className="text-sm font-medium text-foreground">Default</div>
+        <div className="text-sm font-medium text-foreground">{t("settings.editors.default")}</div>
         <div className="min-w-[280px]">
           <Combobox
             options={defaultOptions}
@@ -430,9 +439,9 @@ function EditorsSection({
               if (!value) return;
               onDefaultEditorChange(value);
             }}
-            placeholder="Select a default editor"
-            searchPlaceholder="Search editors..."
-            emptyMessage="No editor found."
+            placeholder={t("settings.editors.selectDefaultEditor")}
+            searchPlaceholder={t("settings.editors.searchEditors")}
+            emptyMessage={t("settings.editors.noEditorFound")}
             disabled={availableEditors.length === 0}
           />
         </div>
@@ -449,7 +458,9 @@ function EditorsSection({
       />
       {builtInEditors.length > 0 && (
         <div className="space-y-2">
-          <div className="text-sm font-medium text-foreground">Supported Editors</div>
+          <div className="text-sm font-medium text-foreground">
+            {t("settings.editors.supportedEditors")}
+          </div>
           <div className="grid gap-2 md:grid-cols-2">
             {builtInEditors.map((editor) => (
               <div
@@ -458,7 +469,9 @@ function EditorsSection({
               >
                 <span className="text-sm text-foreground truncate">{editor.name}</span>
                 <Badge variant={editor.installed ? "secondary" : "outline"}>
-                  {editor.installed ? "Installed" : "Not installed"}
+                  {editor.installed
+                    ? t("settings.editors.installed")
+                    : t("settings.editors.notInstalled")}
                 </Badge>
               </div>
             ))}
@@ -544,10 +557,11 @@ export function EditorsSettings() {
     setEditors(editors);
   }, [editors, setEditors]);
 
+  const { t } = useTranslation();
   return (
     <SettingsPageTemplate
-      title="Editors"
-      description="Configure the included code editor and external editors"
+      title={t("settings.editors.title")}
+      description={t("settings.editors.description")}
       isDirty={isDirty}
       saveStatus={saveDefaultRequest.status}
       onSave={() => void saveDefaultRequest.run()}
@@ -555,7 +569,7 @@ export function EditorsSettings() {
       <div className="space-y-6">
         <div className="space-y-4">
           <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            File Editor
+            {t("settings.editors.fileEditor")}
           </div>
           <LspLanguageCards
             lspAutoStartLanguages={state.lspAutoStartLanguages}

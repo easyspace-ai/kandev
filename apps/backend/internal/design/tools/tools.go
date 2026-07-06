@@ -5,14 +5,17 @@ package tools
 
 // Tool names registered for Design workspace tasks.
 const (
-	ReadFile    = "design_read_file"
-	WriteFile   = "design_write_file"
-	ListFiles   = "design_list_files"
-	RunCommand  = "design_run_command"
-	DataSchema  = "design_data_schema"
-	DataQuery   = "design_data_query"
-	DataMigrate = "design_data_migrate"
-	ExportPPT   = "design_export_ppt" // Phase 5 stub
+	ReadFile      = "design_read_file"
+	WriteFile     = "design_write_file"
+	ListFiles     = "design_list_files"
+	RunCommand    = "design_run_command"
+	DataSchema    = "design_data_schema"
+	DataQuery     = "design_data_query"
+	DataMigrate   = "design_data_migrate"
+	ExportPPT     = "design_export_ppt" // Phase 5 stub
+	ListJobs      = "design_list_jobs"
+	RunJob        = "design_run_job"
+	CreateRoutine = "design_create_routine"
 )
 
 const toolKeyDescription = "description"
@@ -29,5 +32,8 @@ func Definitions() []map[string]any {
 		{toolKeyName: DataQuery, toolKeyDescription: "Run a read-only SQL query against project data"},
 		{toolKeyName: DataMigrate, toolKeyDescription: "Apply a named SQL migration to project data"},
 		{toolKeyName: ExportPPT, toolKeyDescription: "Export design project to PPT (stub)"},
+		{toolKeyName: ListJobs, toolKeyDescription: "List data/jobs YAML pipelines for the project"},
+		{toolKeyName: RunJob, toolKeyDescription: "Run a data/jobs pipeline by id"},
+		{toolKeyName: CreateRoutine, toolKeyDescription: "Create or update a cron routine under data/routines"},
 	}
 }

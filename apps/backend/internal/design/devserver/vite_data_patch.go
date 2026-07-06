@@ -92,10 +92,10 @@ func patchViteDataConfig(viteConfig string) (string, bool) {
 	needsPlugin := !strings.Contains(viteConfig, dataTokenPluginMarker)
 	needsProxy := !strings.Contains(viteConfig, dataProxyMarker)
 	needsBypass := strings.Contains(viteConfig, dataProxyMarker) && !strings.Contains(viteConfig, previewBypassMarker)
-	needsRecharts := !strings.Contains(viteConfig, rechartsOptimizeMarker) &&
+	needsDashboardDeps := !strings.Contains(viteConfig, dashboardOptimizeMarker) &&
 		strings.Contains(viteConfig, "optimizeDeps:") &&
 		strings.Contains(viteConfig, "optimizeDeps: {")
-	if !needsPlugin && !needsProxy && !needsBypass && !needsRecharts {
+	if !needsPlugin && !needsProxy && !needsBypass && !needsDashboardDeps {
 		return viteConfig, false
 	}
 

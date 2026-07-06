@@ -10,6 +10,7 @@ import {
   IconAt,
   IconListCheck,
   IconClipboardList,
+  IconRobot,
 } from "@tabler/icons-react";
 import { HoverCard, HoverCardTrigger, HoverCardContent } from "@kandev/ui/hover-card";
 import { isDirectory } from "@/lib/utils/file-path";
@@ -19,7 +20,7 @@ import { LazyFilePreview } from "./context-items/lazy-file-preview";
 import { LazyPlanPreview } from "./context-items/lazy-plan-preview";
 import { PromptPreviewFromStore } from "./context-items/prompt-preview";
 
-export type MentionKind = "file" | "prompt" | "plan" | "task";
+export type MentionKind = "file" | "prompt" | "plan" | "task" | "agent";
 
 export type ContextMentionOptions = {
   /** Suggestion configs — one per trigger character (e.g. @ and /) */
@@ -182,6 +183,7 @@ function getMentionIcon(kind: MentionKind, path?: string) {
   if (kind === "prompt") return IconAt;
   if (kind === "plan") return IconListCheck;
   if (kind === "task") return IconClipboardList;
+  if (kind === "agent") return IconRobot;
   if (path && isDirectory(path)) return IconFolder;
   return IconFile;
 }

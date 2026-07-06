@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Card, CardContent, CardHeader, CardTitle } from "@kandev/ui/card";
 import { StackedBars, type StackedBarRow } from "./stacked-bars";
 import type { AgentSuccessRateDay } from "@/lib/api/domains/office-extended-api";
@@ -37,6 +38,7 @@ function rowsFromDays(days: AgentSuccessRateDay[]): StackedBarRow[] {
 }
 
 export function SuccessRateChart({ days }: Props) {
+  const { t } = useTranslation();
   const totals = days.reduce(
     (acc, d) => ({ succeeded: acc.succeeded + d.succeeded, total: acc.total + d.total }),
     { succeeded: 0, total: 0 },
@@ -46,9 +48,14 @@ export function SuccessRateChart({ days }: Props) {
     <Card data-testid="success-rate-card">
       <CardHeader className="pb-2">
         <CardTitle className="flex items-baseline justify-between text-sm">
-          <span>Success rate</span>
+          <span>{t("office.agentDashboard.charts.successRate")}</span>
           <span className="text-xs font-normal text-muted-foreground">
-            {totals.total === 0 ? "—" : `${overall}% over ${totals.total} runs`}
+            {totals.total === 0
+              ? "—"
+              : t("office.agentDashboard.charts.successRateSummary", {
+                  pct: overall,
+                  count: totals.total,
+                })}
           </span>
         </CardTitle>
       </CardHeader>

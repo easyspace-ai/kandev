@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslation } from "react-i18next";
 import { Badge } from "@kandev/ui/badge";
 import { useAppStore } from "@/components/state-provider";
 import type { AgentRole } from "@/lib/state/slices/office/types";
@@ -19,9 +20,10 @@ type AgentRoleBadgeProps = {
 };
 
 export function AgentRoleBadge({ role }: AgentRoleBadgeProps) {
+  const { t } = useTranslation();
   const meta = useAppStore((s) => s.office.meta);
   const metaRole = meta?.roles.find((r) => r.id === role);
   const colorClass = metaRole?.color ?? FALLBACK_COLORS[role] ?? "";
-  const label = metaRole?.label ?? role;
+  const label = metaRole?.label ?? t(`office.agentRoles.${role}`);
   return <Badge className={colorClass}>{label}</Badge>;
 }

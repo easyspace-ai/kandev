@@ -5,9 +5,9 @@ import (
 	"database/sql"
 	"fmt"
 	"os"
+	"path/filepath"
 	"sync"
 
-	"github.com/kandev/kandev/internal/design/projectdata"
 	_ "github.com/mattn/go-sqlite3"
 )
 
@@ -31,12 +31,12 @@ func NewManager(projectBase, legacyBase string) *Manager {
 
 // DBPath returns the SQLite file path for a project.
 func (m *Manager) DBPath(projectID string) string {
-	return projectdata.AppDBPath(m.projectBase, projectID)
+	return filepath.Join(m.projectBase, projectID, "data", "app.db")
 }
 
 // DataRoot returns the project data/ directory.
 func (m *Manager) DataRoot(projectID string) string {
-	return projectdata.Root(m.projectBase, projectID)
+	return filepath.Join(m.projectBase, projectID, "data")
 }
 
 // ProjectBase returns the projects root directory.
@@ -53,15 +53,15 @@ func (m *Manager) Open(projectID string) (*sql.DB, error) {
 		return db, nil
 	}
 
-	if err := projectdata.EnsureLayout(m.projectBase, projectID); err != nil {
+	if err := ensureProjectLayout(m.projectBase, projectID); err != nil {
 		return nil, fmt.Errorf("ensure data layout: %w", err)
 	}
-	if err := projectdata.MigrateLegacyDB(m.legacyBase, m.projectBase, projectID); err != nil {
+	if err := migrateLegacyDB(m.legacyBase, m.projectBase, projectID); err != nil {
 		return nil, fmt.Errorf("migrate legacy db: %w", err)
 	}
 
-	path := projectdata.AppDBPath(m.projectBase, projectID)
-	if err := os.MkdirAll(projectdata.Root(m.projectBase, projectID), 0o755); err != nil {
+	path := m.DBPath(projectID)
+	if err := os.MkdirAll(m.DataRoot(projectID), 0o755); err != nil {
 		return nil, fmt.Errorf("create data dir: %w", err)
 	}
 
@@ -71,24 +71,13 @@ func (m *Manager) Open(projectID string) (*sql.DB, error) {
 	}
 	db.SetMaxOpenConns(1)
 
-	if err := initMeta(db); err != nil {
+	if err := EnsureMeta(db); err != nil {
 		_ = db.Close()
 		return nil, err
 	}
 
 	m.dbs[projectID] = db
 	return db, nil
-}
-
-func initMeta(db *sql.DB) error {
-	_, err := db.Exec(`
-		CREATE TABLE IF NOT EXISTS _luckable_migrations (
-			migration_id TEXT PRIMARY KEY,
-			sql_hash     TEXT NOT NULL,
-			applied_at   TEXT NOT NULL DEFAULT (datetime('now'))
-		)
-	`)
-	return err
 }
 
 // Close shuts down all cached connections.

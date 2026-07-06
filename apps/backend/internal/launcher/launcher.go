@@ -14,6 +14,9 @@ type BuildInfo struct {
 }
 
 func Run(args []string, build BuildInfo) int {
+	if len(args) > 0 && args[0] == "luckable" {
+		return runLuckable(args[1:])
+	}
 	if len(args) > 0 && args[0] == "service" {
 		return runService(args[1:], build)
 	}

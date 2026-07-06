@@ -75,6 +75,22 @@ func main() {
 		c.Data(http.StatusOK, "application/json", raw)
 	})
 
+	// Job/webhook stubs for Kandev data/jobs integration (Phase 4 MVP).
+	r.POST("/api/webhook/:name", func(c *gin.Context) {
+		c.JSON(http.StatusAccepted, gin.H{
+			"status":  "accepted",
+			"webhook": c.Param("name"),
+			"message": "webhook stub; wire to data/jobs executor in production",
+		})
+	})
+	r.POST("/api/jobs/:id/run", func(c *gin.Context) {
+		c.JSON(http.StatusAccepted, gin.H{
+			"status": "accepted",
+			"job_id": c.Param("id"),
+			"message": "job run stub; invoke luckable serve job runner",
+		})
+	})
+
 	sub, _ := fs.Sub(staticFS, "dist")
 	r.NoRoute(gin.WrapH(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
 		if strings.Contains(req.Header.Get("Accept"), "text/html") {

@@ -11,6 +11,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/kandev/kandev/internal/design/fs"
+	"github.com/kandev/kandev/internal/design/previewdata"
 )
 
 func registerPreviewRoutes(router *gin.RouterGroup, h *Handler) {
@@ -37,8 +38,18 @@ func (h *Handler) previewProxy(c *gin.Context) {
 	subPath := c.Param("path")
 	targetPath := viteRequestPath(projectID, subPath)
 
-	target, _ := url.Parse(ds.URL)
-	proxy := httputil.NewSingleHostReverseProxy(target)
+	target, err := url.Parse(ds.URL)
+	if err != nil || target.Host == "" {
+		c.JSON(http.StatusServiceUnavailable, gin.H{
+			jsonKeyError: "dev server URL is invalid",
+			"message":    "Restart the Vite dev server for this project.",
+		})
+		return
+	}
+	// Use a bare ReverseProxy with Rewrite only. NewSingleHostReverseProxy plus a
+	// custom Rewrite leaves both Director and Rewrite set on Go 1.26+, which
+	// makes ServeHTTP fail immediately with 502 Bad Gateway.
+	proxy := &httputil.ReverseProxy{}
 	proxy.Rewrite = func(req *httputil.ProxyRequest) {
 		req.SetURL(target)
 		req.Out.URL.Path = targetPath
@@ -50,7 +61,6 @@ func (h *Handler) previewProxy(c *gin.Context) {
 		rewritePreviewLocation(resp, ds.URL, projectID)
 		return rewritePreviewHTML(resp, projectID)
 	}
-	// ReverseProxy panics with http.ErrAbortHandler when the client disconnects
 	// mid-stream (iframe reload, navigation cancel). Gin recovery logs that as
 	// a panic; swallow the sentinel and re-raise anything else.
 	defer func() {
@@ -111,7 +121,8 @@ func rewritePreviewHTML(resp *http.Response, projectID string) error {
 		return err
 	}
 	_ = resp.Body.Close()
-	snippet := fmt.Sprintf(`<script>window.__KANDEV_DESIGN_PROJECT_ID=%q;</script>`, projectID)
+	token, _ := previewdata.MintToken(projectID)
+	snippet := previewdata.InjectHTMLScript(projectID, token)
 	html := string(body)
 	lower := strings.ToLower(html)
 	if idx := strings.Index(lower, "<head>"); idx >= 0 {
@@ -120,6 +131,7 @@ func rewritePreviewHTML(resp *http.Response, projectID string) error {
 	} else {
 		html = snippet + html
 	}
+	html = previewdata.InjectPreviewScripts(html)
 	resp.Body = io.NopCloser(bytes.NewReader([]byte(html)))
 	resp.ContentLength = int64(len(html))
 	resp.Header.Set("Content-Length", fmt.Sprintf("%d", len(html)))

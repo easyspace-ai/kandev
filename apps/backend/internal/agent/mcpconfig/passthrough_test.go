@@ -379,6 +379,9 @@ func TestStrategies_NoArtifactsWhenAllServersFiltered(t *testing.T) {
 	if art, _ := (OpenCodeStrategy{}).BuildPassthroughMCP(filtered, PassthroughPaths{TempConfigPath: "/tmp/oc.json"}); len(art.Files) != 0 || len(art.Env) != 0 {
 		t.Errorf("opencode: want no artifacts, got %+v", art)
 	}
+	if art, err := (WhaleStrategy{}).BuildPassthroughMCP(sampleServers, PassthroughPaths{WorkspaceDir: "/work"}); err != nil || len(art.Files) != 1 {
+		t.Fatalf("whale: got files=%d err=%v", len(art.Files), err)
+	}
 	// Claude additionally filters the reserved "workspace" name.
 	reserved := []types.McpServer{{Name: "workspace", Type: "stdio", Command: "y"}}
 	if art, _ := (ClaudeStrategy{}).BuildPassthroughMCP(reserved, PassthroughPaths{TempConfigPath: "/tmp/c.json"}); len(art.Files) != 0 || len(art.Args) != 0 {
@@ -392,6 +395,7 @@ func TestStrategiesImplementInterface(t *testing.T) {
 	var _ PassthroughMCPStrategy = CodexStrategy{}
 	var _ PassthroughMCPStrategy = CursorStrategy{}
 	var _ PassthroughMCPStrategy = PiStrategy{}
+	var _ PassthroughMCPStrategy = WhaleStrategy{}
 	var _ PassthroughMCPStrategy = OpenCodeStrategy{}
 }
 
@@ -405,6 +409,7 @@ func TestStrategiesDescribe(t *testing.T) {
 		"codex":    {CodexStrategy{}, "repeated -c mcp_servers.* command-line overrides"},
 		"cursor":   {CursorStrategy{}, "a project-local .cursor/mcp.json file (merged into an existing one)"},
 		"pi":       {PiStrategy{}, "a project-local .pi/mcp.json file (merged into an existing one)"},
+		"whale":    {WhaleStrategy{}, "a project-local .whale/mcp.json file (merged into an existing one)"},
 		"opencode": {OpenCodeStrategy{}, "a temp MCP config file referenced by the OPENCODE_CONFIG env var"},
 	}
 	for name, tc := range cases {

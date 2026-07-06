@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslation } from "react-i18next";
-import { IconBoxMultiple } from "@tabler/icons-react";
+import { IconBoxMultiple, IconRobot } from "@tabler/icons-react";
 import { APP_SIDEBAR_SECTION_IDS } from "../app-sidebar-constants";
 import { AppSidebarNavItem } from "../app-sidebar-nav-item";
 import { AppSidebarSection } from "../app-sidebar-section";
@@ -27,6 +27,12 @@ export function DesignNavigationSection({ collapsed }: DesignNavigationSectionPr
         href="/design"
         collapsed={collapsed}
         exactMatch
+      />
+      <AppSidebarNavItem
+        icon={IconRobot}
+        label="Agents"
+        href="/design/agents"
+        collapsed={collapsed}
       />
     </AppSidebarSection>
   );

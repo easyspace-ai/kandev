@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@kandev/ui/button";
 import { Badge } from "@kandev/ui/badge";
 import { Textarea } from "@kandev/ui/textarea";
@@ -41,6 +42,7 @@ export function NewTaskDialog({
   defaultProjectId,
   defaultAssigneeId,
 }: NewIssueDialogProps) {
+  const { t } = useTranslation();
   const workspaceId = useAppStore((s) => s.workspaces.activeId);
   const [submitting, setSubmitting] = useState(false);
   const [stages, setStages] = useState<StagesDraft>(EMPTY_STAGES);
@@ -74,13 +76,13 @@ export function NewTaskDialog({
       clearDraft();
       setStages(EMPTY_STAGES);
       onOpenChange(false);
-      toast.success("Task created");
+      toast.success(t("office.newTask.dialog.created"));
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to create issue");
+      toast.error(err instanceof Error ? err.message : t("office.newTask.dialog.createFailed"));
     } finally {
       setSubmitting(false);
     }
-  }, [draft, stages, workspaceId, parentTaskId, clearDraft, onOpenChange]);
+  }, [draft, stages, workspaceId, parentTaskId, clearDraft, onOpenChange, t]);
 
   const handleDiscard = useCallback(() => {
     clearDraft();
@@ -102,6 +104,7 @@ export function NewTaskDialog({
           submitting={submitting}
           onDiscard={handleDiscard}
           onCreate={handleCreate}
+          t={t}
         />
       </DialogContent>
     </Dialog>
@@ -117,6 +120,7 @@ function NewIssueDialogBody({
   submitting,
   onDiscard,
   onCreate,
+  t,
 }: {
   draft: IssueDraft;
   updateDraft: (patch: Partial<IssueDraft>) => void;
@@ -126,19 +130,20 @@ function NewIssueDialogBody({
   submitting: boolean;
   onDiscard: () => void;
   onCreate: () => void;
+  t: (key: string) => string;
 }) {
   return (
     <>
       <DialogHeader>
-        <DialogTitle className="sr-only">New issue</DialogTitle>
+        <DialogTitle className="sr-only">{t("office.newTask.dialog.title")}</DialogTitle>
         <div className="flex items-center gap-2">
           <Badge variant="outline" className="font-mono text-xs">
             KAN
           </Badge>
-          <span className="text-sm text-muted-foreground">New issue</span>
+          <span className="text-sm text-muted-foreground">{t("office.newTask.dialog.title")}</span>
           {parentTaskId && (
             <Badge variant="secondary" className="text-xs">
-              Sub-issue of {parentTaskId}
+              {t("office.newTask.dialog.subIssueOf").replace("{{id}}", parentTaskId)}
             </Badge>
           )}
         </div>
@@ -146,7 +151,7 @@ function NewIssueDialogBody({
 
       <div className="space-y-4">
         <Textarea
-          placeholder="Task title"
+          placeholder={t("office.newTask.dialog.taskTitle")}
           value={draft.title}
           onChange={(e) => updateDraft({ title: e.target.value })}
           className="text-lg font-medium border-0 resize-none focus-visible:ring-0 min-h-[40px]"
@@ -155,7 +160,7 @@ function NewIssueDialogBody({
         />
         <NewTaskSelectorRow draft={draft} onUpdate={updateDraft} />
         <Textarea
-          placeholder="Add description..."
+          placeholder={t("office.newTask.dialog.addDescription")}
           value={draft.description}
           onChange={(e) => updateDraft({ description: e.target.value })}
           className="min-h-[120px] text-sm"
@@ -170,9 +175,9 @@ function NewIssueDialogBody({
           className="text-muted-foreground cursor-pointer"
           onClick={onDiscard}
         >
-          Discard Draft
+          {t("office.newTask.dialog.discardDraft")}
         </Button>
-        <CreateTaskButton draft={draft} submitting={submitting} onCreate={onCreate} />
+        <CreateTaskButton draft={draft} submitting={submitting} onCreate={onCreate} t={t} />
       </DialogFooter>
     </>
   );
@@ -182,17 +187,19 @@ export function CreateTaskButton({
   draft,
   submitting,
   onCreate,
+  t,
 }: {
   draft: IssueDraft;
   submitting: boolean;
   onCreate: () => void;
+  t: (key: string) => string;
 }) {
   const missingTitle = !draft.title.trim();
   const missingProject = !draft.projectId;
   const disabled = missingTitle || missingProject || submitting;
   let reason: string | null = null;
-  if (missingProject) reason = "Select a project to create a task";
-  else if (missingTitle) reason = "Add a title to create a task";
+  if (missingProject) reason = t("office.newTask.dialog.selectProject");
+  else if (missingTitle) reason = t("office.newTask.dialog.addTitle");
 
   const button = (
     <Button
@@ -201,7 +208,7 @@ export function CreateTaskButton({
       className="cursor-pointer"
       data-testid="new-task-create-button"
     >
-      {submitting ? "Creating..." : "Create Task"}
+      {submitting ? t("office.newTask.dialog.creating") : t("office.newTask.dialog.createTask")}
     </Button>
   );
 

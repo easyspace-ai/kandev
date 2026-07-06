@@ -14,8 +14,16 @@ var luckableWorkspacePackages = []string{"data", "types", "dashboard-kit", "ui"}
 // dashboardKitRuntimeDeps are npm packages required by @luckable/dashboard-kit but not
 // copied by linkLuckablePackage (copyTree skips node_modules).
 var dashboardKitRuntimeDeps = []string{
+	"lucide-react@^0.525.0",
 	"react-grid-layout@^1.5.1",
 	"react-resizable@^3.0.0",
+}
+
+// dashboardKitRuntimeDepNames are the package names checked before auto-install.
+var dashboardKitRuntimeDepNames = []string{
+	"lucide-react",
+	"react-grid-layout",
+	"react-resizable",
 }
 
 // LinkDataPackage copies @luckable workspace packages into the project's node_modules
@@ -95,7 +103,7 @@ func copyFile(src, dst string) error {
 
 func ensureDashboardKitRuntimeDeps(projectPath string) error {
 	needInstall := false
-	for _, dep := range []string{"react-grid-layout", "react-resizable"} {
+	for _, dep := range dashboardKitRuntimeDepNames {
 		if _, err := os.Stat(filepath.Join(projectPath, "node_modules", dep, "package.json")); err != nil {
 			needInstall = true
 			break

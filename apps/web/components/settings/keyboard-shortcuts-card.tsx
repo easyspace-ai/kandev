@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { IconRotate, IconX } from "@tabler/icons-react";
 import { Button } from "@kandev/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@kandev/ui/card";
@@ -141,6 +142,7 @@ function renderRecorderLabel({
 }
 
 export function KeyboardShortcutsCard() {
+  const { t } = useTranslation();
   const storeOverrides = useAppStore((s) => s.userSettings.keyboardShortcuts);
   const setUserSettings = useAppStore((s) => s.setUserSettings);
   const userSettings = useAppStore((s) => s.userSettings);
@@ -153,7 +155,7 @@ export function KeyboardShortcutsCard() {
       setUserSettings({ ...userSettings, keyboardShortcuts: overrides });
       updateUserSettings({ keyboard_shortcuts: overrides }).catch(() => {
         setUserSettings({ ...userSettings, keyboardShortcuts: previous });
-        toast({ title: "Failed to save shortcut", variant: "error" });
+        toast({ title: t("settings.keyboardShortcuts.failedToSave"), variant: "error" });
       });
     },
     [userSettings, setUserSettings, toast],

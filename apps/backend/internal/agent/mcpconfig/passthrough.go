@@ -386,6 +386,64 @@ func piTransport(t string) string {
 	return piStreamableHTTPTransport
 }
 
+// --- Whale -------------------------------------------------------------------
+
+// WhaleStrategy writes a project-local .whale/mcp.json into the workspace.
+// whale-acp sets WHALE_HOME to the project .whale directory and merges MCP
+// config from this file at session start.
+type WhaleStrategy struct{}
+
+type whaleMCPFile struct {
+	MCPServers map[string]whaleServerEntry `json:"mcpServers"`
+}
+
+type whaleServerEntry struct {
+	Type    string            `json:"type,omitempty"`
+	Command string            `json:"command,omitempty"`
+	Args    []string          `json:"args,omitempty"`
+	Env     map[string]string `json:"env,omitempty"`
+	URL     string            `json:"url,omitempty"`
+	Headers map[string]string `json:"headers,omitempty"`
+}
+
+func (WhaleStrategy) BuildPassthroughMCP(servers []types.McpServer, paths PassthroughPaths) (PassthroughArtifacts, error) {
+	if len(servers) == 0 || paths.WorkspaceDir == "" {
+		return PassthroughArtifacts{}, nil
+	}
+	entries := make(map[string]whaleServerEntry, len(servers))
+	for _, srv := range servers {
+		if srv.Name == "" {
+			continue
+		}
+		if isStdioServer(srv) {
+			entries[srv.Name] = whaleServerEntry{
+				Type: string(ServerTypeStdio), Command: srv.Command, Args: srv.Args, Env: srv.Env,
+			}
+		} else {
+			entries[srv.Name] = whaleServerEntry{URL: srv.URL, Headers: srv.Headers}
+		}
+	}
+	if len(entries) == 0 {
+		return PassthroughArtifacts{}, nil
+	}
+	content, err := marshalMCPFile(whaleMCPFile{MCPServers: entries})
+	if err != nil {
+		return PassthroughArtifacts{}, err
+	}
+	return PassthroughArtifacts{
+		Files: []PassthroughConfigFile{{
+			Path:     filepath.Join(paths.WorkspaceDir, ".whale", "mcp.json"),
+			Content:  content,
+			MergeKey: "mcpServers",
+		}},
+		Env: map[string]string{"WHALE_HOME": filepath.Join(paths.WorkspaceDir, ".whale")},
+	}, nil
+}
+
+func (WhaleStrategy) Describe() string {
+	return "a project-local .whale/mcp.json file (merged into an existing one)"
+}
+
 // --- OpenCode ----------------------------------------------------------------
 
 const (

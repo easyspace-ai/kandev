@@ -55,23 +55,24 @@ type Repositories struct {
 }
 
 type Services struct {
-	Task         *taskservice.Service
-	User         *userservice.Service
-	Editor       *editorservice.Service
-	Notification *notificationservice.Service
-	Prompts      *promptservice.Service
-	Utility      *utilityservice.Service
-	Workflow     *workflowservice.Service
-	GitHub       *github.Service
-	GitLab       *gitlab.Service
-	Jira         *jira.Service
-	Linear       *linear.Service
-	Sentry       *sentry.Service
-	Slack        *slack.Service
-	Share        *share.HTTPHandlers
-	Office       *officeservice.Service
-	OfficeSvcs   *office.Services
-	DesignSvcs   *design.Services
+	Task                *taskservice.Service
+	User                *userservice.Service
+	Editor              *editorservice.Service
+	Notification        *notificationservice.Service
+	Prompts             *promptservice.Service
+	Utility             *utilityservice.Service
+	Workflow            *workflowservice.Service
+	GitHub              *github.Service
+	GitLab              *gitlab.Service
+	Jira                *jira.Service
+	Linear              *linear.Service
+	Sentry              *sentry.Service
+	Slack               *slack.Service
+	Share               *share.HTTPHandlers
+	Office              *officeservice.Service
+	OfficeSvcs          *office.Services
+	DesignSvcs          *design.Services
+	DesignRoutineRunner interface{ Stop() }
 	// OrchScheduler is the office SchedulerIntegration constructed by
 	// startOfficeSchedulersAndGC. Exposed here so registerRoutes can
 	// wire SetTaskContextProvider after the HandoffService is built.

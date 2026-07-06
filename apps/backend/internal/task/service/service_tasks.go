@@ -848,7 +848,12 @@ func (s *Service) UpdateTask(ctx context.Context, id string, req *UpdateTaskRequ
 		task.Position = *req.Position
 	}
 	if req.Metadata != nil {
-		task.Metadata = req.Metadata
+		if task.Metadata == nil {
+			task.Metadata = make(map[string]interface{})
+		}
+		for k, v := range req.Metadata {
+			task.Metadata[k] = v
+		}
 	}
 	task.UpdatedAt = time.Now().UTC()
 

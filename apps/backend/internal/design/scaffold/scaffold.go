@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 
 	"github.com/kandev/kandev/internal/common/logger"
+	"github.com/kandev/kandev/internal/design/agents"
 	"github.com/kandev/kandev/internal/design/devserver"
 	"github.com/kandev/kandev/internal/design/projectdata"
 	"github.com/kandev/kandev/internal/design/templates"
@@ -99,8 +100,8 @@ func (m *Manager) finalizeProject(projectPath string, tpl templates.Template) er
 	}
 
 	if tpl.ID == string(templates.CategoryDashboard) {
-		if err := m.initDataLayout(projectPath); err != nil {
-			m.log.Warn("failed to init data layout", zap.Error(err))
+		if err := projectdata.EnsureProjectData(projectPath); err != nil {
+			m.log.Warn("failed to ensure dashboard project data", zap.Error(err))
 		}
 	}
 
@@ -109,6 +110,15 @@ func (m *Manager) finalizeProject(projectPath string, tpl templates.Template) er
 	}
 	if _, err := visualedit.EnsurePlatformViteConfig(projectPath); err != nil {
 		m.log.Warn("platform vite config write failed", zap.Error(err))
+	}
+	if err := MaterializeWhaleSkeleton(projectPath); err != nil {
+		m.log.Warn("whale skeleton write failed", zap.Error(err))
+	}
+	if err := projectdata.WriteManifest(projectPath, projectdata.Manifest{
+		Template:         tpl.ID,
+		DefaultAgentSlug: agents.DefaultAgentSlugForTemplate(tpl.ID),
+	}); err != nil {
+		m.log.Warn("luckable.yaml write failed", zap.Error(err))
 	}
 
 	m.log.Info("project initialized", zap.String("path", projectPath), zap.String("template", tpl.ID))
@@ -219,12 +229,13 @@ const client = {
   ): Promise<DataQueryResult> => {
     const result = await db.query(sql, params ?? []);
     return {
-      ok: result.ok,
+      ok: result.ok !== false,
       rows: result.rows,
       rowCount: result.rowCount,
       fields: result.fields,
       truncated: result.truncated ?? false,
       elapsed_ms: result.elapsed_ms,
+      error: result.error,
     };
   },
 };
@@ -342,107 +353,6 @@ body {
   background-image: radial-gradient(ellipse 80% 60% at 50% -20%, oklch(0.92 0.04 280 / 0.5), transparent);
 }
 `
-
-func (m *Manager) initDataLayout(projectPath string) error {
-	dataRoot := filepath.Join(projectPath, projectdata.DataDirName)
-	for _, sub := range []string{projectdata.FilesSubdir, projectdata.DashboardsSubdir, projectdata.SemanticSubdir, projectdata.SemanticSubdir + "/transforms", projectdata.MigrationsSubdir} {
-		if err := os.MkdirAll(filepath.Join(dataRoot, sub), 0o755); err != nil {
-			return err
-		}
-	}
-	cfgPath := filepath.Join(dataRoot, projectdata.PlyDBConfigName)
-	if _, err := os.Stat(cfgPath); os.IsNotExist(err) {
-		raw, _ := json.MarshalIndent(projectdata.DefaultPlyDBConfig(), "", "  ")
-		if err := os.WriteFile(cfgPath, raw, 0o644); err != nil {
-			return err
-		}
-	}
-	dashPath := filepath.Join(dataRoot, projectdata.DashboardsSubdir, "main.json")
-	if _, err := os.Stat(dashPath); os.IsNotExist(err) {
-		if err := m.writeDefaultSemantic(dataRoot); err != nil {
-			return err
-		}
-		defaultDash := []byte(`{
-  "title": "电商数据看板",
-  "refresh": "30s",
-  "panels": [
-    {
-      "id": "kpi-gmv",
-      "title": "GMV 成交总额",
-      "query": "SELECT SUM(amount) AS gmv FROM (VALUES (128900.0), (96200.0), (84500.0), (71200.0)) AS t(amount)",
-      "binding": { "kind": "catalog", "catalog": "app", "query": "SELECT SUM(amount) AS gmv FROM (VALUES (128900.0), (96200.0), (84500.0), (71200.0)) AS t(amount)" },
-      "refresh": { "interval": "30s", "onMount": true },
-      "viz": { "type": "stat", "y": "gmv" },
-      "grid": { "x": 0, "y": 0, "w": 3, "h": 2 }
-    },
-    {
-      "id": "kpi-orders",
-      "title": "今日订单",
-      "query": "SELECT COUNT(*) AS orders FROM (VALUES (1),(2),(3),(4),(5)) AS t(n)",
-      "binding": { "kind": "catalog", "catalog": "app", "query": "SELECT COUNT(*) AS orders FROM (VALUES (1),(2),(3),(4),(5)) AS t(n)" },
-      "refresh": { "interval": "30s", "onMount": true },
-      "viz": { "type": "stat", "y": "orders" },
-      "grid": { "x": 3, "y": 0, "w": 3, "h": 2 }
-    },
-    {
-      "id": "bar-daily",
-      "title": "近7日销售额",
-      "query": "SELECT day_label, revenue FROM (VALUES ('周一', 52000), ('周二', 48000), ('周三', 61000), ('周四', 55000), ('周五', 72000), ('周六', 89000), ('周日', 78000)) AS t(day_label, revenue)",
-      "binding": { "kind": "catalog", "catalog": "app", "query": "SELECT day_label, revenue FROM (VALUES ('周一', 52000), ('周二', 48000), ('周三', 61000), ('周四', 55000), ('周五', 72000), ('周六', 89000), ('周日', 78000)) AS t(day_label, revenue)" },
-      "refresh": { "interval": "1m", "onMount": true },
-      "viz": { "type": "bar", "x": "day_label", "y": "revenue" },
-      "grid": { "x": 0, "y": 2, "w": 6, "h": 4 }
-    },
-    {
-      "id": "table-orders",
-      "title": "最新订单",
-      "query": "SELECT order_id, product, amount, status FROM (VALUES ('ORD-1001', '无线耳机', 299.0, '已发货'), ('ORD-1002', '运动跑鞋', 459.0, '待发货')) AS orders(order_id, product, amount, status)",
-      "binding": { "kind": "catalog", "catalog": "app", "query": "SELECT order_id, product, amount, status FROM (VALUES ('ORD-1001', '无线耳机', 299.0, '已发货'), ('ORD-1002', '运动跑鞋', 459.0, '待发货')) AS orders(order_id, product, amount, status)" },
-      "refresh": { "interval": "30s", "onMount": true },
-      "viz": { "type": "table" },
-      "grid": { "x": 6, "y": 2, "w": 6, "h": 4 }
-    }
-  ]
-}`)
-		_ = os.WriteFile(dashPath, defaultDash, 0o644)
-	}
-	gitignore := filepath.Join(dataRoot, ".gitignore")
-	if _, err := os.Stat(gitignore); os.IsNotExist(err) {
-		_ = os.WriteFile(gitignore, []byte("app.db\n*.duckdb\n"), 0o644)
-	}
-	return nil
-}
-
-func (m *Manager) writeDefaultSemantic(dataRoot string) error {
-	transformsDir := filepath.Join(dataRoot, projectdata.SemanticSubdir, "transforms")
-	if err := os.MkdirAll(transformsDir, 0o755); err != nil {
-		return err
-	}
-	transformPath := filepath.Join(transformsDir, "sales_summary.sql")
-	if _, err := os.Stat(transformPath); os.IsNotExist(err) {
-		sql := `SELECT region, SUM(amount) AS total_amount
-FROM (VALUES ('North', 42000), ('South', 31800)) AS sales(region, amount)
-GROUP BY region`
-		if err := os.WriteFile(transformPath, []byte(sql), 0o644); err != nil {
-			return err
-		}
-	}
-	modelsPath := filepath.Join(dataRoot, projectdata.SemanticSubdir, "models.json")
-	if _, err := os.Stat(modelsPath); os.IsNotExist(err) {
-		models := map[string]any{
-			"sales_summary": map[string]any{
-				"sql":         "transforms/sales_summary.sql",
-				"depends":     []string{},
-				"description": "Regional revenue totals from sample sales data",
-			},
-		}
-		raw, _ := json.MarshalIndent(models, "", "  ")
-		if err := os.WriteFile(modelsPath, raw, 0o644); err != nil {
-			return err
-		}
-	}
-	return nil
-}
 
 func copyDir(src, dst string) error {
 	return filepath.Walk(src, func(path string, info os.FileInfo, err error) error {

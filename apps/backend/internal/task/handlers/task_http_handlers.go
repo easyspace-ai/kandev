@@ -943,13 +943,14 @@ func (h *TaskHandlers) startAgentForNewTask(
 }
 
 type httpUpdateTaskRequest struct {
-	Title        *string                   `json:"title,omitempty"`
-	Description  *string                   `json:"description,omitempty"`
-	Priority     *string                   `json:"priority,omitempty"`
-	State        *v1.TaskState             `json:"state,omitempty"`
-	Repositories []httpTaskRepositoryInput `json:"repositories,omitempty"`
-	Position     *int                      `json:"position,omitempty"`
-	Metadata     map[string]interface{}    `json:"metadata,omitempty"`
+	Title                  *string                   `json:"title,omitempty"`
+	Description            *string                   `json:"description,omitempty"`
+	Priority               *string                   `json:"priority,omitempty"`
+	State                  *v1.TaskState             `json:"state,omitempty"`
+	Repositories           []httpTaskRepositoryInput `json:"repositories,omitempty"`
+	Position               *int                      `json:"position,omitempty"`
+	Metadata               map[string]interface{}    `json:"metadata,omitempty"`
+	AssigneeAgentProfileID *string                   `json:"assignee_agent_profile_id,omitempty"`
 }
 
 func (h *TaskHandlers) httpUpdateTask(c *gin.Context) {
@@ -983,6 +984,13 @@ func (h *TaskHandlers) httpUpdateTask(c *gin.Context) {
 	if body.Description != nil {
 		trimmed := strings.TrimSpace(*body.Description)
 		description = &trimmed
+	}
+
+	if body.AssigneeAgentProfileID != nil {
+		if body.Metadata == nil {
+			body.Metadata = map[string]interface{}{}
+		}
+		body.Metadata[models.MetaKeyAgentProfileID] = strings.TrimSpace(*body.AssigneeAgentProfileID)
 	}
 
 	task, err := h.service.UpdateTask(c.Request.Context(), c.Param("id"), &service.UpdateTaskRequest{

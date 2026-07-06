@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import { IconPlus, IconTrash } from "@tabler/icons-react";
 import { Badge } from "@kandev/ui/badge";
 import { Button } from "@kandev/ui/button";
@@ -110,6 +111,7 @@ type NetworkPoliciesCardProps = {
 };
 
 export function NetworkPoliciesCard({ rules, onRulesChange }: NetworkPoliciesCardProps) {
+  const { t } = useTranslation();
   const addRule = useCallback(() => {
     onRulesChange([...rules, { domain: "", action: "allow" }]);
   }, [rules, onRulesChange]);
@@ -133,10 +135,8 @@ export function NetworkPoliciesCard({ rules, onRulesChange }: NetworkPoliciesCar
       <CardHeader>
         <div className="flex items-center justify-between">
           <div>
-            <CardTitle>Network Policies</CardTitle>
-            <CardDescription>
-              Define network access rules applied when a sprite is created for this profile.
-            </CardDescription>
+            <CardTitle>{t("settings.networkPolicies.title")}</CardTitle>
+            <CardDescription>{t("settings.networkPolicies.description")}</CardDescription>
           </div>
           <Button
             type="button"
@@ -146,13 +146,13 @@ export function NetworkPoliciesCard({ rules, onRulesChange }: NetworkPoliciesCar
             className="cursor-pointer"
           >
             <IconPlus className="mr-1 h-3.5 w-3.5" />
-            Add Rule
+            {t("settings.networkPolicies.addRule")}
           </Button>
         </div>
       </CardHeader>
       <CardContent>
         {rules.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No network policy rules configured.</p>
+          <p className="text-sm text-muted-foreground">{t("settings.networkPolicies.noRules")}</p>
         ) : (
           <PolicyRulesTable rules={rules} onUpdate={updateRule} onRemove={removeRule} />
         )}

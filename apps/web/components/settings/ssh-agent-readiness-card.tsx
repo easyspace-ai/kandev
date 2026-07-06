@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Badge } from "@kandev/ui/badge";
 import { Button } from "@kandev/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@kandev/ui/card";
@@ -160,6 +161,7 @@ export function SSHAgentReadinessCard({
   shell: shellProp,
   onShellChange,
 }: SSHAgentReadinessCardProps) {
+  const { t } = useTranslation();
   const state = useReadinessState({ executorId, shellProp, onShellChange });
   const {
     rows,
@@ -180,11 +182,8 @@ export function SSHAgentReadinessCard({
       <CardHeader>
         <div className="flex items-start justify-between gap-3">
           <div>
-            <CardTitle>Available agents on this host</CardTitle>
-            <CardDescription>
-              Probes the remote {"$PATH"} for each enabled agent under the chosen login shell. Copy
-              the install hint and run it on the remote when an agent is missing.
-            </CardDescription>
+            <CardTitle>{t("settings.sshReadiness.availableAgents")}</CardTitle>
+            <CardDescription>{t("settings.sshReadiness.availableAgentsDesc")}</CardDescription>
           </div>
           <Button
             variant="outline"
@@ -195,7 +194,9 @@ export function SSHAgentReadinessCard({
             className="cursor-pointer shrink-0"
           >
             {loading ? <IconLoader2 className="mr-1.5 h-4 w-4 animate-spin" /> : null}
-            {hasProbed ? "Re-probe" : "Probe agents"}
+            {hasProbed
+              ? t("settings.sshReadiness.reProbe")
+              : t("settings.sshReadiness.probeAgents")}
           </Button>
         </div>
         <ShellSelector
@@ -204,10 +205,11 @@ export function SSHAgentReadinessCard({
           loading={shellsLoading}
           defaultShell={defaultShell}
           onChange={handleShellChange}
+          t={t}
         />
       </CardHeader>
       <CardContent>
-        <ReadinessContent error={error} hasProbed={hasProbed} rows={rows} />
+        <ReadinessContent error={error} hasProbed={hasProbed} rows={rows} t={t} />
       </CardContent>
     </Card>
   );
@@ -219,12 +221,14 @@ function ShellSelector({
   loading,
   defaultShell,
   onChange,
+  t,
 }: {
   shell: string;
   shells: string[] | null;
   loading: boolean;
   defaultShell: string;
   onChange: (s: string) => void | Promise<void>;
+  t: (key: string) => string;
 }) {
   // While probing, show a placeholder option so the dropdown can't surface
   // a stale "bash" selection that we haven't confirmed exists on the host.
@@ -234,7 +238,7 @@ function ShellSelector({
   return (
     <div className="flex items-center gap-2 pt-3">
       <Label htmlFor="ssh-readiness-shell" className="text-xs text-muted-foreground">
-        Login shell
+        {t("settings.sshReadiness.loginShell")}
       </Label>
       <Select value={shell} onValueChange={(v) => void onChange(v)} disabled={loading}>
         <SelectTrigger
@@ -249,7 +253,9 @@ function ShellSelector({
             <SelectItem key={s} value={s} className="text-xs">
               {s}
               {shells && !shells.includes(s) ? (
-                <span className="text-amber-600 ml-1">(not detected)</span>
+                <span className="text-amber-600 ml-1">
+                  {t("settings.sshReadiness.notDetected")}
+                </span>
               ) : null}
             </SelectItem>
           ))}
@@ -272,10 +278,12 @@ function ReadinessContent({
   error,
   hasProbed,
   rows,
+  t,
 }: {
   error: string | null;
   hasProbed: boolean;
   rows: SSHAgentReadinessRow[];
+  t: (key: string) => string;
 }) {
   if (error) {
     return (
@@ -286,78 +294,89 @@ function ReadinessContent({
   }
   if (!hasProbed) {
     return (
-      <p className="text-sm text-muted-foreground">
-        Click {`"Probe agents"`} to check which agents are installed on the remote.
-      </p>
+      <p className="text-sm text-muted-foreground">{t("settings.sshReadiness.clickProbeHint")}</p>
     );
   }
   if (rows.length === 0) {
-    return <p className="text-sm text-muted-foreground">No enabled agents to probe.</p>;
+    return (
+      <p className="text-sm text-muted-foreground">{t("settings.sshReadiness.noAgentsToProbe")}</p>
+    );
   }
-  return <ReadinessTable rows={rows} />;
+  return <ReadinessTable rows={rows} t={t} />;
 }
 
-function ReadinessTable({ rows }: { rows: SSHAgentReadinessRow[] }) {
+function ReadinessTable({ rows, t }: { rows: SSHAgentReadinessRow[]; t: (key: string) => string }) {
   return (
     <Table data-testid="ssh-agent-readiness-table">
       <TableHeader>
         <TableRow>
-          <TableHead>Agent</TableHead>
-          <TableHead>Binary</TableHead>
-          <TableHead>Status</TableHead>
-          <TableHead>Install hint</TableHead>
+          <TableHead>{t("settings.sshReadiness.agent")}</TableHead>
+          <TableHead>{t("settings.sshReadiness.binary")}</TableHead>
+          <TableHead>{t("settings.sshReadiness.statusLabel")}</TableHead>
+          <TableHead>{t("settings.sshReadiness.installHintLabel")}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {rows.map((row) => (
-          <ReadinessRow key={row.agent_id} row={row} />
+          <ReadinessRow key={row.agent_id} row={row} t={t} />
         ))}
       </TableBody>
     </Table>
   );
 }
 
-function ReadinessRow({ row }: { row: SSHAgentReadinessRow }) {
+function ReadinessRow({ row, t }: { row: SSHAgentReadinessRow; t: (key: string) => string }) {
   const slug = row.agent_id.replace(/[^a-z0-9]+/gi, "-");
   return (
     <TableRow data-testid={`ssh-readiness-row-${slug}`} data-available={row.available}>
       <TableCell className="font-medium">{row.agent_name || row.agent_id}</TableCell>
       <TableCell className="font-mono text-xs">{row.binary}</TableCell>
       <TableCell>
-        <StatusBadge row={row} />
+        <StatusBadge row={row} t={t} />
       </TableCell>
       <TableCell className="text-xs">
-        <InstallHint hint={row.install_hint} available={row.available} />
+        <InstallHint hint={row.install_hint} available={row.available} t={t} />
       </TableCell>
     </TableRow>
   );
 }
 
-function StatusBadge({ row }: { row: SSHAgentReadinessRow }) {
+function StatusBadge({ row, t }: { row: SSHAgentReadinessRow; t: (key: string) => string }) {
   if (row.error) {
     return (
       <Badge variant="outline" className="border-amber-500/30 bg-amber-500/10 text-amber-700">
-        <IconX className="mr-1 h-3 w-3" /> Probe error
+        <IconX className="mr-1 h-3 w-3" /> {t("settings.sshReadiness.probeError")}
       </Badge>
     );
   }
   if (row.available) {
     return (
       <Badge variant="outline" className="border-green-500/30 bg-green-500/10 text-green-700">
-        <IconCheck className="mr-1 h-3 w-3" /> Installed
+        <IconCheck className="mr-1 h-3 w-3" /> {t("settings.sshReadiness.installed")}
       </Badge>
     );
   }
   return (
     <Badge variant="outline" className="border-red-500/30 bg-red-500/10 text-red-700">
-      <IconX className="mr-1 h-3 w-3" /> Missing
+      <IconX className="mr-1 h-3 w-3" /> {t("settings.sshReadiness.missing")}
     </Badge>
   );
 }
 
-function InstallHint({ hint, available }: { hint?: string; available: boolean }) {
+function InstallHint({
+  hint,
+  available,
+  t,
+}: {
+  hint?: string;
+  available: boolean;
+  t: (key: string) => string;
+}) {
   if (available) return <span className="text-muted-foreground">—</span>;
-  if (!hint) return <span className="text-muted-foreground">No hint available</span>;
+  if (!hint)
+    return (
+      <span className="text-muted-foreground">{t("settings.sshReadiness.noHintAvailable")}</span>
+    );
   return (
     <div className="flex items-center gap-1">
       <code className="truncate">{hint}</code>
@@ -366,7 +385,9 @@ function InstallHint({ hint, available }: { hint?: string; available: boolean })
         className="cursor-pointer text-muted-foreground hover:text-foreground"
         aria-label="Copy install hint"
         onClick={() => {
-          void navigator.clipboard.writeText(hint).then(() => toast.success("Install hint copied"));
+          void navigator.clipboard
+            .writeText(hint)
+            .then(() => toast.success(t("settings.sshReadiness.installHintCopied")));
         }}
       >
         <IconCopy className="h-3 w-3" />

@@ -62,7 +62,7 @@ export default defineConfig({
   },
   optimizeDeps: {
     // recharts imports lodash/* as default ESM; pre-bundle to apply CJS interop.
-    include: ["recharts"],
+    include: ["recharts", "react-grid-layout", "react-draggable"],
     exclude: [
       "@luckable/data",
       "@doable/data",

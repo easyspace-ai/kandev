@@ -15,6 +15,10 @@ type designToolPayload struct {
 	Command     string `json:"command"`
 	SQL         string `json:"sql"`
 	MigrationID string `json:"migration_id"`
+	JobID       string `json:"job_id"`
+	RoutineID   string `json:"routine_id"`
+	Cron        string `json:"cron"`
+	Enable      string `json:"enable"`
 }
 
 func (h *Handlers) handleDesignTool(
@@ -99,5 +103,24 @@ func (h *Handlers) handleDesignDataMigrate(ctx context.Context, msg *ws.Message)
 func (h *Handlers) handleDesignExportPPT(ctx context.Context, msg *ws.Message) (*ws.Message, error) {
 	return h.handleDesignTool(ctx, msg, func(exec *designtools.Executor, taskID string, _ designToolPayload) designtools.Result {
 		return exec.ExportPPT(ctx, taskID)
+	})
+}
+
+func (h *Handlers) handleDesignListJobs(ctx context.Context, msg *ws.Message) (*ws.Message, error) {
+	return h.handleDesignTool(ctx, msg, func(exec *designtools.Executor, taskID string, _ designToolPayload) designtools.Result {
+		return exec.ListJobs(ctx, taskID)
+	})
+}
+
+func (h *Handlers) handleDesignRunJob(ctx context.Context, msg *ws.Message) (*ws.Message, error) {
+	return h.handleDesignTool(ctx, msg, func(exec *designtools.Executor, taskID string, p designToolPayload) designtools.Result {
+		return exec.RunJob(ctx, taskID, p.JobID)
+	})
+}
+
+func (h *Handlers) handleDesignCreateRoutine(ctx context.Context, msg *ws.Message) (*ws.Message, error) {
+	return h.handleDesignTool(ctx, msg, func(exec *designtools.Executor, taskID string, p designToolPayload) designtools.Result {
+		enable := p.Enable == "" || p.Enable == "true"
+		return exec.CreateRoutine(ctx, taskID, p.RoutineID, p.Cron, p.JobID, enable)
 	})
 }

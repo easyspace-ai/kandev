@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import { Card, CardContent, CardHeader, CardTitle } from "@kandev/ui/card";
 import { Input } from "@kandev/ui/input";
 import { Label } from "@kandev/ui/label";
@@ -24,6 +25,7 @@ function IdentityCard({
   roles,
   onNameChange,
   onRoleChange,
+  t,
 }: {
   name: string;
   role: AgentRole;
@@ -31,23 +33,24 @@ function IdentityCard({
   roles: Array<{ id: string; label: string }>;
   onNameChange: (v: string) => void;
   onRoleChange: (v: AgentRole) => void;
+  t: (key: string) => string;
 }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-sm">Identity</CardTitle>
+        <CardTitle className="text-sm">{t("office.agentConfig.identity.title")}</CardTitle>
         <p className="text-xs text-muted-foreground">
-          Name, role, and reporting structure for this agent.
+          {t("office.agentConfig.identity.description")}
         </p>
       </CardHeader>
       <CardContent className="space-y-3">
         <div>
-          <Label>Name</Label>
+          <Label>{t("office.agentConfig.identity.name")}</Label>
           <Input value={name} onChange={(e) => onNameChange(e.target.value)} className="mt-1" />
         </div>
         <div className="flex gap-4">
           <div className="flex-1">
-            <Label>Role</Label>
+            <Label>{t("office.agentConfig.identity.role")}</Label>
             <Select value={role} onValueChange={(v) => onRoleChange(v as AgentRole)}>
               <SelectTrigger className="mt-1 cursor-pointer">
                 <SelectValue />
@@ -62,7 +65,7 @@ function IdentityCard({
             </Select>
           </div>
           <div className="flex-1">
-            <Label>Reports to</Label>
+            <Label>{t("office.agentConfig.identity.reportsTo")}</Label>
             <Input value={reportsToName} disabled className="mt-1" />
           </div>
         </div>
@@ -79,6 +82,7 @@ function ConfigurationCard({
   onBudgetChange,
   onMaxConcurrentChange,
   onExecutorTypeChange,
+  t,
 }: {
   budget: number;
   maxConcurrent: number;
@@ -87,19 +91,20 @@ function ConfigurationCard({
   onBudgetChange: (v: number) => void;
   onMaxConcurrentChange: (v: number) => void;
   onExecutorTypeChange: (v: string) => void;
+  t: (key: string) => string;
 }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-sm">Configuration</CardTitle>
+        <CardTitle className="text-sm">{t("office.workspaceSettings.configuration")}</CardTitle>
         <p className="text-xs text-muted-foreground">
-          Budget limits, concurrency, and execution environment.
+          {t("office.agentConfig.orchestration.description")}
         </p>
       </CardHeader>
       <CardContent className="space-y-3">
         <div className="flex gap-4">
           <div className="flex-1">
-            <Label>Monthly budget ($)</Label>
+            <Label>{t("office.agentConfig.orchestration.monthlyBudget")}</Label>
             <Input
               type="number"
               min={0}
@@ -109,7 +114,7 @@ function ConfigurationCard({
             />
           </div>
           <div className="flex-1">
-            <Label>Max concurrent sessions</Label>
+            <Label>{t("office.agentConfig.orchestration.maxConcurrent")}</Label>
             <Input
               type="number"
               min={1}
@@ -121,17 +126,17 @@ function ConfigurationCard({
           </div>
         </div>
         <div>
-          <Label>Executor preference</Label>
+          <Label>{t("office.agentConfig.orchestration.executorPreference")}</Label>
           <Select
             value={executorType || "__inherit__"}
             onValueChange={(v) => onExecutorTypeChange(v === "__inherit__" ? "" : v)}
           >
             <SelectTrigger className="mt-1 cursor-pointer">
-              <SelectValue placeholder="Inherit from project/workspace" />
+              <SelectValue placeholder={t("office.agentConfig.orchestration.inheritPlaceholder")} />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="__inherit__" className="cursor-pointer">
-                Inherit
+                {t("office.agentConfig.orchestration.inherit")}
               </SelectItem>
               {executorTypes.map((et) => (
                 <SelectItem key={et.id} value={et.id} className="cursor-pointer">
@@ -149,9 +154,11 @@ function ConfigurationCard({
 function QuotaCard({
   agentId,
   initialUsage,
+  t,
 }: {
   agentId: string;
   initialUsage: ProviderUsage | null | undefined;
+  t: (key: string) => string;
 }) {
   const [usage, setUsage] = useState<ProviderUsage | null>(initialUsage ?? null);
   const [refreshing, setRefreshing] = useState(false);
@@ -162,20 +169,20 @@ function QuotaCard({
       const result = await getAgentUtilization(agentId);
       setUsage(result.utilization);
     } catch {
-      toast.error("Failed to refresh utilization");
+      toast.error(t("office.agentDashboard.noRuns"));
     } finally {
       setRefreshing(false);
     }
-  }, [agentId]);
+  }, [agentId, t]);
 
   return (
     <Card>
       <CardHeader>
         <div className="flex items-center justify-between">
           <div>
-            <CardTitle className="text-sm">Subscription Quota</CardTitle>
+            <CardTitle className="text-sm">{t("office.agentDashboard.totalCost")}</CardTitle>
             <p className="text-xs text-muted-foreground mt-1">
-              Current utilization of subscription rate-limit windows.
+              {t("office.agentDashboard.monthlyCost")}
             </p>
           </div>
           <Button
@@ -184,7 +191,7 @@ function QuotaCard({
             onClick={handleRefresh}
             disabled={refreshing}
             className="cursor-pointer h-7 w-7"
-            title="Refresh utilization"
+            title={t("common.actions.refresh")}
           >
             <IconRefresh className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
           </Button>
@@ -194,9 +201,7 @@ function QuotaCard({
         {usage ? (
           <UtilizationBars usage={usage} />
         ) : (
-          <p className="text-xs text-muted-foreground">
-            No utilization data. Click refresh to fetch current usage.
-          </p>
+          <p className="text-xs text-muted-foreground">{t("office.agentDashboard.noBudget")}</p>
         )}
       </CardContent>
     </Card>
@@ -217,6 +222,7 @@ const FALLBACK_EXECUTOR_TYPES = [
 ];
 
 export function AgentOverviewTab({ agent }: AgentOverviewTabProps) {
+  const { t } = useTranslation();
   const agents = useAppStore((s) => s.office.agentProfiles);
   const meta = useAppStore((s) => s.office.meta);
   const updateStore = useAppStore((s) => s.updateOfficeAgentProfile);
@@ -253,13 +259,13 @@ export function AgentOverviewTab({ agent }: AgentOverviewTabProps) {
         executorPreference: executorType ? { type: executorType } : undefined,
       });
       setDirty(false);
-      toast.success("Agent updated");
+      toast.success(t("office.agentConfig.saved"));
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to update agent");
+      toast.error(err instanceof Error ? err.message : t("office.agentConfig.saveFailed"));
     } finally {
       setSaving(false);
     }
-  }, [agent.id, name, role, budget, maxConcurrent, executorType, updateStore]);
+  }, [agent.id, name, role, budget, maxConcurrent, executorType, updateStore, t]);
 
   const reportsToAgent = agents.find((a) => a.id === agent.reportsTo);
 
@@ -270,7 +276,7 @@ export function AgentOverviewTab({ agent }: AgentOverviewTabProps) {
       <IdentityCard
         name={name}
         role={role}
-        reportsToName={reportsToAgent?.name ?? "None"}
+        reportsToName={reportsToAgent?.name ?? t("common.status.none")}
         roles={roles}
         onNameChange={(v) => {
           setName(v);
@@ -280,6 +286,7 @@ export function AgentOverviewTab({ agent }: AgentOverviewTabProps) {
           setRole(v);
           markDirty();
         }}
+        t={t}
       />
       <ConfigurationCard
         budget={budget}
@@ -298,12 +305,13 @@ export function AgentOverviewTab({ agent }: AgentOverviewTabProps) {
           setExecutorType(v);
           markDirty();
         }}
+        t={t}
       />
-      {isSubscription && <QuotaCard agentId={agent.id} initialUsage={agent.utilization} />}
+      {isSubscription && <QuotaCard agentId={agent.id} initialUsage={agent.utilization} t={t} />}
       {dirty && (
         <div className="flex justify-end">
           <Button onClick={handleSave} disabled={saving} className="cursor-pointer">
-            {saving ? "Saving..." : "Save Changes"}
+            {saving ? t("office.agentConfig.saving") : t("common.actions.save")}
           </Button>
         </div>
       )}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import Link from "@/components/routing/app-link";
 import { useParams } from "@/lib/routing/client-router";
 import { IconTrash } from "@tabler/icons-react";
@@ -79,7 +80,8 @@ function ProfileEditorHeader({
   isLoading,
   saveStatus,
   onSave,
-}: ProfileEditorHeaderProps) {
+  t,
+}: ProfileEditorHeaderProps & { t: (key: string) => string }) {
   return (
     <div className="flex items-start justify-between">
       <div>
@@ -87,7 +89,9 @@ function ProfileEditorHeader({
           <AgentLogo agentName={agentName} size={28} className="shrink-0" />
           {agentDisplayName} • {savedProfileName}
         </h2>
-        <p className="text-sm text-muted-foreground mt-1">{agentDisplayName} profile settings</p>
+        <p className="text-sm text-muted-foreground mt-1">
+          {agentDisplayName} {t("settings.agentProfiles.profileSettings")}
+        </p>
       </div>
       <div className="flex items-center gap-3">
         {isDirty && <UnsavedChangesBadge />}
@@ -106,20 +110,27 @@ type DeleteProfileCardProps = {
   onDelete: () => void;
 };
 
-function DeleteProfileCard({ onDelete }: DeleteProfileCardProps) {
+function DeleteProfileCard({
+  onDelete,
+  t,
+}: DeleteProfileCardProps & { t: (key: string) => string }) {
   return (
     <Card className="border-destructive">
       <CardHeader>
-        <CardTitle className="text-destructive">Delete profile</CardTitle>
+        <CardTitle className="text-destructive">
+          {t("settings.agentProfiles.deleteProfile")}
+        </CardTitle>
       </CardHeader>
       <CardContent className="flex items-center justify-between">
         <div>
-          <p className="text-sm font-medium">Remove this profile</p>
-          <p className="text-xs text-muted-foreground">This action cannot be undone.</p>
+          <p className="text-sm font-medium">{t("settings.agentProfiles.removeProfile")}</p>
+          <p className="text-xs text-muted-foreground">
+            {t("settings.agentProfiles.cannotUndone")}
+          </p>
         </div>
         <Button variant="destructive" onClick={onDelete}>
           <IconTrash className="h-4 w-4 mr-2" />
-          Delete
+          {t("settings.agentProfiles.delete")}
         </Button>
       </CardContent>
     </Card>
@@ -142,7 +153,8 @@ function ProfileSettingsCard({
   modelConfig,
   permissionSettings,
   passthroughConfig,
-}: ProfileSettingsCardProps) {
+  t,
+}: ProfileSettingsCardProps & { t: (key: string) => string }) {
   const handleFormChange = (patch: Partial<ProfileFormData>) => {
     onDraftChange(toAgentProfilePatch(patch));
   };
@@ -152,7 +164,7 @@ function ProfileSettingsCard({
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <span>Profile settings</span>
+          <span>{t("settings.agentProfiles.profileSettings")}</span>
           {agent.supports_mcp && <Badge variant="secondary">MCP</Badge>}
         </CardTitle>
       </CardHeader>
@@ -250,12 +262,13 @@ function useProfileSave({
   settingsAgents,
   syncAgentsToStore,
   toast,
-}: ProfileEditorActionsOptions) {
+  t,
+}: ProfileEditorActionsOptions & { t: (key: string) => string }) {
   return async () => {
     if (!draft.name.trim()) {
       toast({
-        title: "Profile name is required",
-        description: "Please enter a profile name before saving.",
+        title: t("settings.agentProfiles.nameRequired"),
+        description: t("settings.agentProfiles.nameRequiredDesc"),
         variant: "error",
       });
       return;
@@ -291,7 +304,7 @@ function useProfileSave({
     } catch (error) {
       setSaveStatus("error");
       toast({
-        title: "Failed to save profile",
+        title: t("settings.agentProfiles.failedToSave"),
         description: errorMessage(error),
         variant: "error",
       });
@@ -302,15 +315,15 @@ function useProfileSave({
 function useProfileDelete(
   agent: Agent,
   draft: AgentProfile,
-  settingsAgents: Agent[],
-  syncAgentsToStore: (agents: Agent[]) => void,
+  agentsStore: { items: Agent[]; sync: (agents: Agent[]) => void },
   toast: ReturnType<typeof useToast>["toast"],
+  t: (key: string) => string,
 ) {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [conflict, setConflict] = useState<AgentProfileDeleteConflict | null>(null);
 
   const removeProfileFromStore = () => {
-    const nextAgents = settingsAgents.map((agentItem: Agent) =>
+    const nextAgents = agentsStore.items.map((agentItem: Agent) =>
       agentItem.id === agent.id
         ? {
             ...agentItem,
@@ -318,7 +331,7 @@ function useProfileDelete(
           }
         : agentItem,
     );
-    syncAgentsToStore(nextAgents);
+    agentsStore.sync(nextAgents);
     window.location.assign("/settings/agents");
   };
 
@@ -334,7 +347,11 @@ function useProfileDelete(
     } else if (result.status === "conflict") {
       setConflict({ activeSessions: result.activeSessions, watchers: result.watchers });
     } else {
-      toast({ title: "Failed to delete profile", description: result.message, variant: "error" });
+      toast({
+        title: t("settings.agentProfiles.failedToDelete"),
+        description: result.message,
+        variant: "error",
+      });
     }
   };
 
@@ -344,7 +361,11 @@ function useProfileDelete(
     if (result.status === "ok") {
       removeProfileFromStore();
     } else if (result.status === "error") {
-      toast({ title: "Failed to delete profile", description: result.message, variant: "error" });
+      toast({
+        title: t("settings.agentProfiles.failedToDelete"),
+        description: result.message,
+        variant: "error",
+      });
     }
   };
 
@@ -420,6 +441,7 @@ function ProfileEditorBody({
   initialMcpConfig,
   onToastError,
 }: ProfileEditorBodyProps) {
+  const { t } = useTranslation();
   return (
     <>
       <ProfileSettingsCard
@@ -429,6 +451,7 @@ function ProfileEditorBody({
         modelConfig={modelConfig}
         permissionSettings={permissionSettings}
         passthroughConfig={passthroughConfig}
+        t={t}
       />
 
       <CustomCLIFlagsCard
@@ -469,6 +492,7 @@ function ProfileEditor({
   passthroughConfig,
   initialMcpConfig,
 }: ProfileEditorProps) {
+  const { t } = useTranslation();
   const { toast } = useToast();
   const settingsAgents = useAppStore((state) => state.settingsAgents.items);
   const syncAgentsToStore = useSyncAgentsToStore();
@@ -498,6 +522,7 @@ function ProfileEditor({
     settingsAgents,
     syncAgentsToStore,
     toast,
+    t,
   });
   const {
     requestDelete,
@@ -507,7 +532,7 @@ function ProfileEditor({
     conflict,
     setConflict,
     handleForceDelete,
-  } = useProfileDelete(agent, draft, settingsAgents, syncAgentsToStore, toast);
+  } = useProfileDelete(agent, draft, { items: settingsAgents, sync: syncAgentsToStore }, toast, t);
 
   return (
     <div className="space-y-8">
@@ -519,6 +544,7 @@ function ProfileEditor({
         isLoading={saveStatus === "loading"}
         saveStatus={saveStatus}
         onSave={handleSave}
+        t={t}
       />
 
       <Separator />
@@ -541,7 +567,7 @@ function ProfileEditor({
         }
       />
 
-      <DeleteProfileCard onDelete={requestDelete} />
+      <DeleteProfileCard onDelete={requestDelete} t={t} />
 
       <ProfileDeleteDialogs
         showDeleteConfirm={showDeleteConfirm}
@@ -560,6 +586,7 @@ type AgentProfilePageClientProps = {
 };
 
 export function AgentProfilePage({ initialMcpConfig }: AgentProfilePageClientProps) {
+  const { t } = useTranslation();
   const params = useParams();
   const agentParam = Array.isArray(params.agentId) ? params.agentId[0] : params.agentId;
   const profileParam = Array.isArray(params.profileId) ? params.profileId[0] : params.profileId;
@@ -572,9 +599,9 @@ export function AgentProfilePage({ initialMcpConfig }: AgentProfilePageClientPro
     return (
       <Card>
         <CardContent className="py-12 text-center">
-          <p className="text-sm text-muted-foreground">Profile not found.</p>
+          <p className="text-sm text-muted-foreground">{t("settings.agentProfiles.notFound")}</p>
           <Button className="mt-4" asChild>
-            <Link href="/settings/agents">Back to Agents</Link>
+            <Link href="/settings/agents">{t("settings.agentProfiles.backToAgents")}</Link>
           </Button>
         </CardContent>
       </Card>

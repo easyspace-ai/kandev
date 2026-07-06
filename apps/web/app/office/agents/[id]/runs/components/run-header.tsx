@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslation } from "react-i18next";
 import {
   IconAlertTriangle,
   IconClock,
@@ -62,21 +63,23 @@ function formatTokens(n: number): string {
  * RunErrorEntry behaviour exactly.
  */
 export function RunHeader({ run }: Props) {
+  const { t } = useTranslation();
   const isFailed = run.status === "failed";
   const isRunning = run.status === "claimed";
   const sessionId = run.session.session_id;
   return (
     <div className="rounded-lg border border-border p-4 space-y-3" data-testid="run-header">
       <TopRow run={run} />
-      <RoutingStrip routing={run.routing} />
-      <StatsGrid run={run} />
-      <TokensRow run={run} />
+      <RoutingStrip routing={run.routing} t={t} />
+      <StatsGrid run={run} t={t} />
+      <TokensRow run={run} t={t} />
       {isFailed && run.error_message && <ErrorBanner message={run.error_message} />}
       <ActionBar
         runId={run.task_id}
         sessionId={sessionId}
         isRunning={isRunning}
         isFailed={isFailed}
+        t={t}
       />
     </div>
   );
@@ -86,7 +89,13 @@ export function RunHeader({ run }: Props) {
 // Only present when the run went through the routing path. The full
 // per-attempt panel lives in route-attempt-list and is not duplicated
 // here; this strip just calls out resolved vs intended + block state.
-function RoutingStrip({ routing }: { routing?: RunDetail["routing"] }) {
+function RoutingStrip({
+  routing,
+  t,
+}: {
+  routing?: RunDetail["routing"];
+  t: (key: string, opts?: Record<string, string>) => string;
+}) {
   if (!routing) return null;
   const resolved = routing.resolved_provider_id ?? "";
   const intended = routing.logical_provider_order?.[0] ?? "";
@@ -96,7 +105,9 @@ function RoutingStrip({ routing }: { routing?: RunDetail["routing"] }) {
     <div className="space-y-1 text-xs" data-testid="run-routing-strip">
       {resolved !== "" && (
         <div className="flex items-center gap-2 flex-wrap" data-testid="run-routing-resolved">
-          <span className="text-muted-foreground uppercase tracking-wide">Resolved</span>
+          <span className="text-muted-foreground uppercase tracking-wide">
+            {t("office.agentRuns.detail.resolved")}
+          </span>
           <span className="font-mono">
             {resolved}
             {routing.resolved_model ? ` · ${routing.resolved_model}` : ""}
@@ -105,27 +116,40 @@ function RoutingStrip({ routing }: { routing?: RunDetail["routing"] }) {
       )}
       {fellBack && (
         <div className="flex items-center gap-2 flex-wrap" data-testid="run-routing-intended">
-          <span className="text-muted-foreground uppercase tracking-wide">Intended</span>
+          <span className="text-muted-foreground uppercase tracking-wide">
+            {t("office.agentRuns.detail.intended")}
+          </span>
           <span className="font-mono">{intended}</span>
         </div>
       )}
-      {blocked !== "" && <RoutingBlockBadge status={blocked} retryAt={routing.earliest_retry_at} />}
+      {blocked !== "" && (
+        <RoutingBlockBadge status={blocked} retryAt={routing.earliest_retry_at} t={t} />
+      )}
     </div>
   );
 }
 
-function RoutingBlockBadge({ status, retryAt }: { status: string; retryAt?: string }) {
+function RoutingBlockBadge({
+  status,
+  retryAt,
+  t,
+}: {
+  status: string;
+  retryAt?: string;
+  t: (key: string, opts?: Record<string, string>) => string;
+}) {
   if (status === "blocked_provider_action_required") {
     return (
       <Badge variant="destructive" data-testid="run-routing-blocked">
-        Blocked — action required
+        {t("office.agentRuns.detail.blockedActionRequired")}
       </Badge>
     );
   }
   if (status === "waiting_for_provider_capacity") {
     return (
       <Badge variant="secondary" data-testid="run-routing-waiting">
-        Waiting for capacity{retryAt ? ` · retry ${retryAt}` : ""}
+        {t("office.agentRuns.detail.waitingForCapacity")}
+        {retryAt ? ` · ${t("office.agentRuns.detail.retry", { time: retryAt })}` : ""}
       </Badge>
     );
   }
@@ -149,26 +173,30 @@ function TopRow({ run }: { run: RunDetail }) {
   );
 }
 
-function StatsGrid({ run }: { run: RunDetail }) {
+function StatsGrid({ run, t }: { run: RunDetail; t: (key: string) => string }) {
   return (
     <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
       <div>
-        <div className="text-xs text-muted-foreground uppercase tracking-wider">Started</div>
+        <div className="text-xs text-muted-foreground uppercase tracking-wider">
+          {t("office.agentRuns.detail.started")}
+        </div>
         <div data-testid="run-started-at">{run.claimed_at || run.requested_at}</div>
       </div>
       <div>
-        <div className="text-xs text-muted-foreground uppercase tracking-wider">Finished</div>
+        <div className="text-xs text-muted-foreground uppercase tracking-wider">
+          {t("office.agentRuns.detail.finished")}
+        </div>
         <div data-testid="run-finished-at">{run.finished_at || "—"}</div>
       </div>
       <div>
         <div className="text-xs text-muted-foreground uppercase tracking-wider flex items-center gap-1">
-          <IconClock className="h-3 w-3" /> Duration
+          <IconClock className="h-3 w-3" /> {t("office.agentRuns.detail.duration")}
         </div>
         <div data-testid="run-duration">{formatDuration(run.duration_ms)}</div>
       </div>
       <div>
         <div className="text-xs text-muted-foreground uppercase tracking-wider flex items-center gap-1">
-          <IconCoin className="h-3 w-3" /> Cost
+          <IconCoin className="h-3 w-3" /> {t("office.agentRuns.detail.cost")}
         </div>
         <div data-testid="run-cost">{formatCostSubcents(run.costs.cost_subcents)}</div>
       </div>
@@ -176,17 +204,20 @@ function StatsGrid({ run }: { run: RunDetail }) {
   );
 }
 
-function TokensRow({ run }: { run: RunDetail }) {
+function TokensRow({ run, t }: { run: RunDetail; t: (key: string) => string }) {
   return (
     <div className="flex items-center gap-4 text-xs text-muted-foreground" data-testid="run-tokens">
       <span>
-        <span className="font-medium">In:</span> {formatTokens(run.costs.input_tokens)}
+        <span className="font-medium">{t("office.agentRuns.detail.input")}:</span>{" "}
+        {formatTokens(run.costs.input_tokens)}
       </span>
       <span>
-        <span className="font-medium">Out:</span> {formatTokens(run.costs.output_tokens)}
+        <span className="font-medium">{t("office.agentRuns.detail.output")}:</span>{" "}
+        {formatTokens(run.costs.output_tokens)}
       </span>
       <span>
-        <span className="font-medium">Cached:</span> {formatTokens(run.costs.cached_tokens)}
+        <span className="font-medium">{t("office.agentRuns.detail.cached")}:</span>{" "}
+        {formatTokens(run.costs.cached_tokens)}
       </span>
     </div>
   );
@@ -213,7 +244,13 @@ type ActionBarProps = {
   isFailed: boolean;
 };
 
-function ActionBar({ runId, sessionId, isRunning, isFailed }: ActionBarProps) {
+function ActionBar({
+  runId,
+  sessionId,
+  isRunning,
+  isFailed,
+  t,
+}: ActionBarProps & { t: (key: string) => string }) {
   const handleRecover = async (action: "resume" | "fresh_start") => {
     const client = getWebSocketClient();
     if (!client || !runId || !sessionId) return;
@@ -248,7 +285,7 @@ function ActionBar({ runId, sessionId, isRunning, isFailed }: ActionBarProps) {
           className="cursor-pointer gap-1.5"
           data-testid="run-cancel-button"
         >
-          <IconPlayerStop className="h-3.5 w-3.5" /> Cancel
+          <IconPlayerStop className="h-3.5 w-3.5" /> {t("office.agentRuns.detail.cancel")}
         </Button>
       )}
       {isFailed && sessionId && (
@@ -260,7 +297,7 @@ function ActionBar({ runId, sessionId, isRunning, isFailed }: ActionBarProps) {
             className="cursor-pointer gap-1.5"
             data-testid="run-resume-button"
           >
-            <IconRefresh className="h-3.5 w-3.5" /> Resume session
+            <IconRefresh className="h-3.5 w-3.5" /> {t("office.agentRuns.detail.resumeSession")}
           </Button>
           <Button
             variant="outline"
@@ -269,7 +306,7 @@ function ActionBar({ runId, sessionId, isRunning, isFailed }: ActionBarProps) {
             className="cursor-pointer gap-1.5"
             data-testid="run-fresh-start-button"
           >
-            <IconPlayerPlay className="h-3.5 w-3.5" /> Start fresh
+            <IconPlayerPlay className="h-3.5 w-3.5" /> {t("office.agentRuns.detail.startFresh")}
           </Button>
         </>
       )}

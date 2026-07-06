@@ -49,6 +49,12 @@ function carryForwardLspSettings(current: DisplaySettings) {
   };
 }
 
+const DEFAULT_SYSTEM_METRICS_DISPLAY = { showInTopbar: false };
+
+function withDefaults<T>(value: T | null | undefined, defaultValue: T): T {
+  return value ?? defaultValue;
+}
+
 function carryForwardCoreSettings(current: DisplaySettings) {
   return {
     shellOptions: current.shellOptions ?? [],
@@ -60,11 +66,11 @@ function carryForwardCoreSettings(current: DisplaySettings) {
     savedLayouts: current.savedLayouts ?? [],
     defaultUtilityAgentId: current.defaultUtilityAgentId ?? null,
     keyboardShortcuts: current.keyboardShortcuts ?? {},
-    tasksListSort: current.tasksListSort ?? DEFAULT_TASKS_LIST_SORT,
+    tasksListSort: withDefaults(current.tasksListSort, DEFAULT_TASKS_LIST_SORT),
     tasksListGroup: current.tasksListGroup ?? DEFAULT_TASKS_LIST_GROUP,
     changesPanelLayout: current.changesPanelLayout ?? "tree",
     uiLanguage: current.uiLanguage ?? "en",
-    systemMetricsDisplay: current.systemMetricsDisplay ?? { showInTopbar: false },
+    systemMetricsDisplay: current.systemMetricsDisplay ?? DEFAULT_SYSTEM_METRICS_DISPLAY,
     voiceMode: current.voiceMode ?? { ...DEFAULT_VOICE_MODE_STATE },
   };
 }

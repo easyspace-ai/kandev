@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@kandev/ui/dialog";
 import { Button } from "@kandev/ui/button";
 import { Input } from "@kandev/ui/input";
@@ -75,14 +76,15 @@ function AgentModelSelect({
   onModelChange,
   onRefresh,
 }: AgentModelSelectProps) {
+  const { t } = useTranslation();
   return (
     <div className="space-y-2">
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-2">
-          <Label>Agent</Label>
+          <Label>{t("settings.utilityAgents.agent")}</Label>
           <Select value={agentId} onValueChange={onAgentChange}>
             <SelectTrigger className="cursor-pointer">
-              <SelectValue placeholder="Select agent..." />
+              <SelectValue placeholder={t("settings.utilityAgents.selectAgent")} />
             </SelectTrigger>
             <SelectContent>
               {inferenceAgents.map((ia) => (
@@ -94,13 +96,13 @@ function AgentModelSelect({
           </Select>
         </div>
         <div className="space-y-2">
-          <Label>Model</Label>
+          <Label>{t("settings.utilityAgents.model")}</Label>
           <ModelCombobox
             value={model}
             onChange={onModelChange}
             models={availableModels}
             currentModelId={availableModels.find((m) => m.is_default)?.id}
-            placeholder="Select model..."
+            placeholder={t("settings.utilityAgents.selectModel")}
             disabled={availableModels.length === 0}
           />
         </div>
@@ -135,25 +137,26 @@ function UtilityAgentForm({
   placeholders,
   onRefreshAgent,
 }: UtilityAgentFormProps) {
+  const { t } = useTranslation();
   return (
     <div className="space-y-4 py-4">
       <div className="space-y-2">
-        <Label htmlFor="name">Name</Label>
+        <Label htmlFor="name">{t("settings.utilityAgents.name")}</Label>
         <Input
           id="name"
           value={form.name}
           onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-          placeholder="e.g., commit-message"
+          placeholder={t("settings.utilityAgents.namePlaceholder")}
           disabled={isBuiltin}
         />
       </div>
       <div className="space-y-2">
-        <Label htmlFor="description">Description</Label>
+        <Label htmlFor="description">{t("settings.utilityAgents.descriptionLabel")}</Label>
         <Input
           id="description"
           value={form.description}
           onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
-          placeholder="Brief description of what this agent does"
+          placeholder={t("settings.utilityAgents.descriptionPlaceholder")}
         />
       </div>
       <AgentModelSelect
@@ -167,7 +170,7 @@ function UtilityAgentForm({
         onRefresh={onRefreshAgent}
       />
       <div className="space-y-2">
-        <Label>Prompt Template</Label>
+        <Label>{t("settings.utilityAgents.promptTemplate")}</Label>
         <div className="border rounded-md overflow-hidden">
           <ScriptEditor
             value={form.prompt}
@@ -178,22 +181,18 @@ function UtilityAgentForm({
             lineNumbers="off"
           />
         </div>
-        <p className="text-xs text-muted-foreground">
-          Type {"{{"} to see available variables with autocomplete
-        </p>
+        <p className="text-xs text-muted-foreground">{t("settings.utilityAgents.promptHelp")}</p>
       </div>
     </div>
   );
 }
 
 export function UtilityAgentDialog({ open, onOpenChange, agent, onSuccess }: Props) {
+  const { t } = useTranslation();
   const [form, setForm] = useState<FormState>(defaultFormState);
   const [saving, setSaving] = useState(false);
   const [placeholders, setPlaceholders] = useState<ScriptPlaceholder[]>([]);
   const { inferenceAgents, setInferenceAgents, refreshAgent } = useInferenceAgents();
-  const isEdit = Boolean(agent);
-
-  // Fetch template variables and inference agents
   useEffect(() => {
     getTemplateVariables()
       .then(({ variables }) => setPlaceholders(toScriptPlaceholders(variables)))
@@ -203,7 +202,6 @@ export function UtilityAgentDialog({ open, onOpenChange, agent, onSuccess }: Pro
       .then(({ agents }) => setInferenceAgents(agents))
       .catch(() => setInferenceAgents([]));
   }, [setInferenceAgents]);
-
   const selectedAgent = useMemo(
     () => inferenceAgents.find((a) => a.id === form.agent_id),
     [inferenceAgents, form.agent_id],
@@ -246,7 +244,7 @@ export function UtilityAgentDialog({ open, onOpenChange, agent, onSuccess }: Pro
         model: form.model,
       };
 
-      if (isEdit && agent) {
+      if (agent) {
         await updateUtilityAgent(agent.id, data);
       } else {
         await createUtilityAgent(data);
@@ -259,10 +257,14 @@ export function UtilityAgentDialog({ open, onOpenChange, agent, onSuccess }: Pro
     }
   };
 
-  const dialogTitle = isEdit ? "Edit Utility Agent" : "Create Utility Agent";
+  const dialogTitle = agent
+    ? t("settings.utilityAgents.editTitle")
+    : t("settings.utilityAgents.createTitle");
   const getSubmitLabel = () => {
-    if (saving) return "Saving...";
-    return isEdit ? "Save Changes" : "Create Agent";
+    if (saving) return t("settings.utilityAgents.saving");
+    return agent
+      ? t("settings.utilityAgents.saveChanges")
+      : t("settings.utilityAgents.createAgent");
   };
 
   return (
@@ -283,7 +285,7 @@ export function UtilityAgentDialog({ open, onOpenChange, agent, onSuccess }: Pro
         />
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)} className="cursor-pointer">
-            Cancel
+            {t("common.actions.cancel")}
           </Button>
           <Button onClick={handleSubmit} disabled={saving || !form.name} className="cursor-pointer">
             {getSubmitLabel()}

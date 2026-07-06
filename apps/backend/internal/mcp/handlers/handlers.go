@@ -258,7 +258,10 @@ func (h *Handlers) RegisterHandlers(d *ws.Dispatcher) {
 		d.RegisterFunc(ws.ActionMCPDesignDataQuery, h.handleDesignDataQuery)
 		d.RegisterFunc(ws.ActionMCPDesignDataMigrate, h.handleDesignDataMigrate)
 		d.RegisterFunc(ws.ActionMCPDesignExportPPT, h.handleDesignExportPPT)
-		count += 8
+		d.RegisterFunc(ws.ActionMCPDesignListJobs, h.handleDesignListJobs)
+		d.RegisterFunc(ws.ActionMCPDesignRunJob, h.handleDesignRunJob)
+		d.RegisterFunc(ws.ActionMCPDesignCreateRoutine, h.handleDesignCreateRoutine)
+		count += 9
 	}
 	if h.taskSvc != nil {
 		d.RegisterFunc(ws.ActionMCPMoveTask, h.handleMoveTask)

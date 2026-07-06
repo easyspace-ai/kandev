@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Dialog,
   DialogContent,
@@ -33,6 +34,7 @@ function ConfirmView({
   enabled,
   onCancel,
   onConfirm,
+  t,
 }: {
   name: string;
   typed: string;
@@ -42,22 +44,23 @@ function ConfirmView({
   enabled: boolean;
   onCancel: () => void;
   onConfirm: () => void;
+  t: (key: string, opts?: Record<string, unknown>) => string;
 }) {
   return (
     <>
       <DialogHeader>
         <DialogTitle className="flex items-center gap-2">
           <IconAlertTriangle className="h-5 w-5 text-destructive" />
-          Restore snapshot
+          {t("settings.restore.title")}
         </DialogTitle>
         <DialogDescription className="space-y-2">
-          <span>
-            Restore <code className="font-mono">{name}</code> over the current database. After the
-            staged copy is in place you will be asked to quit and relaunch Kandev so the new data is
-            loaded fresh - the backend does not auto-restart.
-          </span>
+          <span
+            dangerouslySetInnerHTML={{
+              __html: t("settings.restore.desc", { name }),
+            }}
+          />
           <span className="block font-medium text-foreground">
-            Type <code>RESTORE</code> to enable the confirm button.
+            <span dangerouslySetInnerHTML={{ __html: t("settings.restore.typeToConfirm") }} />
           </span>
         </DialogDescription>
       </DialogHeader>
@@ -65,7 +68,7 @@ function ConfirmView({
       <div className="space-y-3">
         <Input
           autoFocus
-          placeholder="Type RESTORE to confirm"
+          placeholder={t("settings.restore.placeholder")}
           value={typed}
           onChange={(e) => onTyped(e.target.value)}
           disabled={submitting}
@@ -81,7 +84,7 @@ function ConfirmView({
             className="flex items-center gap-2 text-sm text-muted-foreground"
             data-testid="system-restore-pending"
           >
-            <Spinner className="size-4" /> Writing the snapshot over the live database...
+            <Spinner className="size-4" /> {t("settings.restore.restoring")}
           </div>
         )}
       </div>
@@ -94,7 +97,7 @@ function ConfirmView({
           className="cursor-pointer"
           data-testid="system-restore-cancel"
         >
-          Cancel
+          {t("settings.restore.cancel")}
         </Button>
         <Button
           variant="destructive"
@@ -103,20 +106,28 @@ function ConfirmView({
           className="cursor-pointer"
           data-testid="system-restore-confirm"
         >
-          Restore
+          {t("settings.restore.restore")}
         </Button>
       </DialogFooter>
     </>
   );
 }
 
-function SuccessView({ name, onClose }: { name: string; onClose: () => void }) {
+function SuccessView({
+  name,
+  onClose,
+  t,
+}: {
+  name: string;
+  onClose: () => void;
+  t: (key: string) => string;
+}) {
   return (
     <>
       <DialogHeader>
         <DialogTitle className="flex items-center gap-2">
           <IconCircleCheck className="h-5 w-5 text-emerald-500" />
-          Restore complete
+          {t("settings.restore.complete")}
         </DialogTitle>
         <DialogDescription>
           <span>
@@ -133,7 +144,7 @@ function SuccessView({ name, onClose }: { name: string; onClose: () => void }) {
           className="cursor-pointer"
           data-testid="system-restore-close"
         >
-          Close
+          {t("settings.restore.close")}
         </Button>
       </DialogFooter>
     </>
@@ -141,6 +152,7 @@ function SuccessView({ name, onClose }: { name: string; onClose: () => void }) {
 }
 
 export function RestoreDialog({ open, onOpenChange, name }: Props) {
+  const { t } = useTranslation();
   const [typed, setTyped] = useState("");
   const [jobId, setJobId] = useState<string | null>(null);
   const [requestPending, setRequestPending] = useState(false);
@@ -182,7 +194,7 @@ export function RestoreDialog({ open, onOpenChange, name }: Props) {
     <Dialog open={open} onOpenChange={handleClose}>
       <DialogContent data-testid="system-restore-dialog">
         {succeeded ? (
-          <SuccessView name={name} onClose={() => handleClose(false)} />
+          <SuccessView name={name} onClose={() => handleClose(false)} t={t} />
         ) : (
           <ConfirmView
             name={name}
@@ -193,6 +205,7 @@ export function RestoreDialog({ open, onOpenChange, name }: Props) {
             enabled={enabled}
             onCancel={() => handleClose(false)}
             onConfirm={() => void onConfirm()}
+            t={t}
           />
         )}
       </DialogContent>

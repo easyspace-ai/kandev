@@ -1,8 +1,10 @@
 package onboarding_test
 
 import (
+	"errors"
 	"testing"
 
+	"github.com/kandev/kandev/internal/agent/agents"
 	settingsmodels "github.com/kandev/kandev/internal/agent/settings/models"
 	"github.com/kandev/kandev/internal/design/onboarding"
 )
@@ -17,11 +19,33 @@ func TestResolveAgentProfileID(t *testing.T) {
 }
 
 func TestFindDesignBuilderProfile(t *testing.T) {
-	agents := []*settingsmodels.Agent{{ID: "a1", Name: "Pi Coding Agent ACP"}}
-	id, err := onboarding.FindDesignBuilderProfile(agents, func(agentID string) ([]*settingsmodels.AgentProfile, error) {
+	agentRows := []*settingsmodels.Agent{{ID: "a1", Name: agents.WhaleACPAgentID}}
+	id, err := onboarding.FindDesignBuilderProfile(agentRows, func(agentID string) ([]*settingsmodels.AgentProfile, error) {
 		return []*settingsmodels.AgentProfile{{ID: "p1", Name: onboarding.DesignBuilderProfileName}}, nil
 	})
 	if err != nil || id != "p1" {
 		t.Fatalf("id=%q err=%v", id, err)
 	}
+}
+
+func TestLookupWhaleAgent(t *testing.T) {
+	t.Run("finds whale-acp by registry name", func(t *testing.T) {
+		want := &settingsmodels.Agent{ID: "uuid-1", Name: agents.WhaleACPAgentID}
+		got, err := onboarding.LookupWhaleAgent([]*settingsmodels.Agent{want})
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if got != want {
+			t.Fatalf("got %+v want %+v", got, want)
+		}
+	})
+
+	t.Run("returns ErrWhaleAgentNotConfigured when missing", func(t *testing.T) {
+		_, err := onboarding.LookupWhaleAgent([]*settingsmodels.Agent{
+			{ID: "a1", Name: "claude-acp"},
+		})
+		if !errors.Is(err, onboarding.ErrWhaleAgentNotConfigured) {
+			t.Fatalf("got %v want ErrWhaleAgentNotConfigured", err)
+		}
+	})
 }

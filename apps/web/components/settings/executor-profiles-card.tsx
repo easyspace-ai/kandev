@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import { useRouter } from "@/lib/routing/client-router";
 import { IconTrash, IconPlus, IconChevronRight } from "@tabler/icons-react";
 import { Badge } from "@kandev/ui/badge";
@@ -17,6 +18,7 @@ type ExecutorProfilesCardProps = {
 };
 
 export function ExecutorProfilesCard({ executorId, profiles }: ExecutorProfilesCardProps) {
+  const { t } = useTranslation();
   const router = useRouter();
   const [dialogOpen, setDialogOpen] = useState(false);
   const executors = useAppStore((state) => state.executors.items);
@@ -33,9 +35,7 @@ export function ExecutorProfilesCard({ executorId, profiles }: ExecutorProfilesC
     }
   }, [executorId, executors, setExecutors]);
 
-  const handleCreate = useCallback(() => {
-    setDialogOpen(true);
-  }, []);
+  const handleCreate = useCallback(() => setDialogOpen(true), []);
 
   const handleProfileCreated = useCallback(
     (profile: ExecutorProfile) => {
@@ -59,67 +59,67 @@ export function ExecutorProfilesCard({ executorId, profiles }: ExecutorProfilesC
   );
 
   return (
-    <>
-      <Card>
-        <CardHeader>
-          <div className="flex items-center justify-between">
-            <div>
-              <CardTitle>Profiles</CardTitle>
-              <CardDescription>
-                Different configurations for this executor. Each profile can have its own prepare
-                script, environment variables, and settings.
-              </CardDescription>
-            </div>
-            <Button variant="outline" size="sm" onClick={handleCreate} className="cursor-pointer">
-              <IconPlus className="h-4 w-4 mr-1" />
-              Add
-            </Button>
+    <Card>
+      <CardHeader>
+        <div className="flex items-center justify-between">
+          <div>
+            <CardTitle>{t("settings.executorProfiles.title")}</CardTitle>
+            <CardDescription>
+              Different configurations for this executor. Each profile can have its own prepare
+              script, environment variables, and settings.
+            </CardDescription>
           </div>
-        </CardHeader>
-        <CardContent>
-          {profiles.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No profiles configured.</p>
-          ) : (
-            <div className="space-y-2">
-              {profiles.map((profile) => (
-                <div
-                  key={profile.id}
-                  className="flex items-center justify-between rounded-md border px-3 py-2 hover:bg-muted/50 cursor-pointer transition-colors"
-                  onClick={() =>
-                    router.push(`/settings/executor/${executorId}/profile/${profile.id}`)
-                  }
-                >
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="text-sm font-medium truncate">{profile.name}</span>
-                    {profile.prepare_script && (
-                      <Badge variant="outline" className="text-xs flex-shrink-0">
-                        Prepare script
-                      </Badge>
-                    )}
-                  </div>
-                  <div className="flex items-center gap-1 flex-shrink-0">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={(e) => handleDelete(e, profile.id)}
-                      className="h-7 w-7 p-0 text-destructive hover:text-destructive cursor-pointer"
-                    >
-                      <IconTrash className="h-3.5 w-3.5" />
-                    </Button>
-                    <IconChevronRight className="h-4 w-4 text-muted-foreground" />
-                  </div>
+          <Button variant="outline" size="sm" onClick={handleCreate} className="cursor-pointer">
+            <IconPlus className="h-4 w-4 mr-1" />
+            {t("settings.executorProfiles.add")}
+          </Button>
+        </div>
+      </CardHeader>
+      <CardContent>
+        {profiles.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            {t("settings.executorProfiles.noProfiles")}
+          </p>
+        ) : (
+          <div className="space-y-2">
+            {profiles.map((profile) => (
+              <div
+                key={profile.id}
+                className="flex items-center justify-between rounded-md border px-3 py-2 hover:bg-muted/50 cursor-pointer transition-colors"
+                onClick={() =>
+                  router.push(`/settings/executor/${executorId}/profile/${profile.id}`)
+                }
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="text-sm font-medium truncate">{profile.name}</span>
+                  {profile.prepare_script && (
+                    <Badge variant="outline" className="text-xs flex-shrink-0">
+                      {t("settings.executorProfiles.prepareScript")}
+                    </Badge>
+                  )}
                 </div>
-              ))}
-            </div>
-          )}
-        </CardContent>
-      </Card>
+                <div className="flex items-center gap-1 flex-shrink-0">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={(e) => handleDelete(e, profile.id)}
+                    className="h-7 w-7 p-0 text-destructive hover:text-destructive cursor-pointer"
+                  >
+                    <IconTrash className="h-3.5 w-3.5" />
+                  </Button>
+                  <IconChevronRight className="h-4 w-4 text-muted-foreground" />
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </CardContent>
       <ExecutorProfileDialog
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         executorId={executorId}
         onSaved={handleProfileCreated}
       />
-    </>
+    </Card>
   );
 }

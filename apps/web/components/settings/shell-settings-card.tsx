@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { IconCode } from "@tabler/icons-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@kandev/ui/card";
 import { Button } from "@kandev/ui/button";
@@ -44,6 +45,7 @@ function ShellSelect({
   shellLoaded,
   shellOptions,
 }: ShellSelectProps) {
+  const { t } = useTranslation();
   return (
     <>
       <div className="space-y-2">
@@ -72,8 +74,8 @@ function ShellSelect({
                   {option.label}
                 </SelectItem>
               ))}
-            <SelectItem value={CUSTOM_SHELL}>Custom</SelectItem>
-            <SelectItem value={AUTO_SHELL}>System default</SelectItem>
+            <SelectItem value={CUSTOM_SHELL}>{t("settings.shellCard.custom")}</SelectItem>
+            <SelectItem value={AUTO_SHELL}>{t("settings.shellCard.systemDefault")}</SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -94,6 +96,7 @@ function ShellSelect({
 }
 
 export function ShellSettingsCard() {
+  const { t } = useTranslation();
   const setUserSettings = useAppStore((state) => state.setUserSettings);
   const storeApi = useAppStoreApi();
   const shellSettings = useShellSettings();
@@ -135,13 +138,13 @@ export function ShellSettingsCard() {
     >
       <Card>
         <CardHeader className="flex flex-row items-center justify-between gap-4">
-          <CardTitle className="text-base">Preferred Shell</CardTitle>
+          <CardTitle className="text-base">{t("settings.shellCard.title")}</CardTitle>
           <Button
             type="button"
             onClick={() => saveShellRequest.run()}
             disabled={!shellLoaded || !shellDirty || saveShellRequest.isLoading}
           >
-            {saveShellRequest.isLoading ? "Saving..." : "Save"}
+            {saveShellRequest.isLoading ? t("common.actions.saving") : t("common.actions.save")}
           </Button>
         </CardHeader>
         <CardContent className="space-y-4">

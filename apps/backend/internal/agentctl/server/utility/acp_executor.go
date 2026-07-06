@@ -725,6 +725,7 @@ var allowedProbeCommands = map[string]string{
 	openCodeCommand: openCodeCommand,
 	"qodercli":      "qodercli",
 	"traecli":       "traecli",
+	"whale-acp":     "whale-acp",
 }
 
 // resolveProbeCommand validates and returns a hard-coded executable name for

@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { DesignPageClient } from "@/app/design/page-client";
+import { DesignAgentsPageClient } from "@/app/design/agents/agents-page-client";
+import { DesignAgentDetailPage } from "@/app/design/agents/design-agent-detail-page";
 import { DesignSetupPageClient } from "@/app/design/setup/setup-wizard";
 import DesignProjectEditorPage from "@/app/design/projects/[id]/page";
 import { useAppStore, useAppStoreApi } from "@/components/state-provider";
@@ -80,6 +82,13 @@ function renderDesignRoute(pathname: string) {
   }
   if (pathname === "/design") {
     return <DesignPageClient />;
+  }
+  if (pathname === "/design/agents") {
+    return <DesignAgentsPageClient />;
+  }
+  const agentProfileId = matchSingle(pathname, /^\/design\/agents\/([^/]+)$/);
+  if (agentProfileId) {
+    return <DesignAgentDetailPage profileId={agentProfileId} />;
   }
   return <DesignRouteFallback pathname={pathname} />;
 }

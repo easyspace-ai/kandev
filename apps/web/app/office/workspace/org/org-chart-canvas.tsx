@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, useCallback, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import type { AgentProfile } from "@/lib/state/slices/office/types";
 import { OrgNodeCard } from "./org-node-card";
 import { OrgZoomControls } from "./org-zoom-controls";
@@ -22,13 +23,11 @@ const ZOOM_MIN = 0.3;
 const ZOOM_MAX = 2.0;
 const PADDING = 40;
 
-function EmptyOrgState() {
+function EmptyOrgState({ t }: { t: (key: string) => string }) {
   return (
     <div className="flex flex-col items-center justify-center py-16 text-center">
-      <p className="text-sm text-muted-foreground">No agents to display.</p>
-      <p className="text-xs text-muted-foreground mt-1">
-        Create agents and set their reporting structure to see the org chart.
-      </p>
+      <p className="text-sm text-muted-foreground">{t("office.orgChart.noAgents")}</p>
+      <p className="text-xs text-muted-foreground mt-1">{t("office.orgChart.noAgentsDesc")}</p>
     </div>
   );
 }
@@ -48,6 +47,7 @@ function exportSvg(svg: SVGSVGElement) {
 }
 
 export function OrgChartCanvas({ agents }: OrgChartCanvasProps) {
+  const { t } = useTranslation();
   const [zoom, setZoom] = useState(1);
   const svgRef = useRef<SVGSVGElement>(null);
 
@@ -86,7 +86,7 @@ export function OrgChartCanvas({ agents }: OrgChartCanvasProps) {
     if (svgRef.current) exportSvg(svgRef.current);
   }, []);
 
-  if (agents.length === 0) return <EmptyOrgState />;
+  if (agents.length === 0) return <EmptyOrgState t={t} />;
 
   return (
     <div className="relative flex-1 min-h-0 overflow-auto p-4 md:p-6">

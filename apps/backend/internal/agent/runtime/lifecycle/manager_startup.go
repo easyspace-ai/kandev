@@ -264,6 +264,10 @@ func (m *Manager) buildEnvForExecution(ctx context.Context, executionID string, 
 		}
 	}
 
+	if agentConfig != nil && isWhaleACPAgent(agentConfig.ID()) {
+		expandWhaleHomeEnv(env, req.WorkspacePath)
+	}
+
 	if err := spillLargeWakePayloadEnv(env, req.WorkspacePath, m.logger.Zap()); err != nil {
 		return nil, err
 	}

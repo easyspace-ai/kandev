@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslation } from "react-i18next";
 import { Button } from "@kandev/ui/button";
 import {
   Dialog,
@@ -25,18 +26,16 @@ export function DeleteRepositoryDialog({
   activeSessionCount,
   deleteLoading,
 }: DeleteRepositoryDialogProps) {
+  const { t } = useTranslation();
   const hasActiveSessions = activeSessionCount > 0;
-  const isOne = activeSessionCount === 1;
-  const sessionWord = isOne ? "session" : "sessions";
-  const pronoun = isOne ? "it" : "them";
   const description = hasActiveSessions
-    ? `This repository is used by ${activeSessionCount} active agent ${sessionWord}. Stop or finish ${pronoun} before deleting the repository.`
-    : "This will remove the repository and its scripts. This action cannot be undone.";
+    ? t("settings.workspace.deleteDialogActiveSessions", { count: activeSessionCount })
+    : t("settings.workspace.deleteDialogNoSessions");
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Delete repository</DialogTitle>
+          <DialogTitle>{t("settings.workspace.deleteDialogTitle")}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
         <DialogFooter>
@@ -46,7 +45,7 @@ export function DeleteRepositoryDialog({
             className="cursor-pointer"
             onClick={() => onOpenChange(false)}
           >
-            {hasActiveSessions ? "Close" : "Cancel"}
+            {hasActiveSessions ? t("settings.workspace.close") : t("common.actions.cancel")}
           </Button>
           {!hasActiveSessions && (
             <Button
@@ -56,7 +55,7 @@ export function DeleteRepositoryDialog({
               onClick={onDelete}
               disabled={deleteLoading}
             >
-              Delete Repository
+              {t("settings.workspace.deleteRepository")}
             </Button>
           )}
         </DialogFooter>

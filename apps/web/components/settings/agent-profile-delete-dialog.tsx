@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslation } from "react-i18next";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -30,22 +31,23 @@ export function AgentProfileDeleteConfirmDialog({
   onOpenChange,
   onConfirm,
 }: AgentProfileDeleteConfirmDialogProps) {
+  const { t } = useTranslation();
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Delete agent profile?</AlertDialogTitle>
-          <AlertDialogDescription>
-            This will permanently delete this profile. This action cannot be undone.
-          </AlertDialogDescription>
+          <AlertDialogTitle>{t("settings.agentProfiles.deleteTitle")}</AlertDialogTitle>
+          <AlertDialogDescription>{t("settings.agentProfiles.deleteDesc")}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel className="cursor-pointer">Cancel</AlertDialogCancel>
+          <AlertDialogCancel className="cursor-pointer">
+            {t("settings.agentProfiles.cancel")}
+          </AlertDialogCancel>
           <AlertDialogAction
             onClick={onConfirm}
             className="cursor-pointer bg-destructive text-destructive-foreground hover:bg-destructive/90"
           >
-            Delete
+            {t("settings.agentProfiles.delete")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
@@ -72,6 +74,7 @@ export function AgentProfileDeleteConflictDialog({
   onOpenChange,
   onConfirm,
 }: AgentProfileDeleteConflictDialogProps) {
+  const { t } = useTranslation();
   const tasks = conflict?.activeSessions.filter((s) => !s.is_ephemeral) ?? [];
   const quickChats = conflict?.activeSessions.filter((s) => s.is_ephemeral) ?? [];
   const watchers = conflict?.watchers ?? [];
@@ -81,13 +84,13 @@ export function AgentProfileDeleteConflictDialog({
     <AlertDialog open={!!conflict} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Delete agent profile?</AlertDialogTitle>
+          <AlertDialogTitle>{t("settings.agentProfiles.inUseTitle")}</AlertDialogTitle>
           <AlertDialogDescription asChild>
             <div>
-              <p>This profile is currently in use. Deleting it will affect the following:</p>
+              <p>{t("settings.agentProfiles.inUseDesc")}</p>
               {tasks.length > 0 && (
                 <div className="mt-2">
-                  <p className="font-medium text-sm">Tasks:</p>
+                  <p className="font-medium text-sm">{t("settings.agentProfiles.tasks")}</p>
                   <ul className="list-disc list-inside mt-1 space-y-0.5">
                     {tasks.map((t) => (
                       <li key={t.task_id} className="text-sm">
@@ -99,7 +102,7 @@ export function AgentProfileDeleteConflictDialog({
               )}
               {quickChats.length > 0 && (
                 <div className="mt-2">
-                  <p className="font-medium text-sm">Quick Chats:</p>
+                  <p className="font-medium text-sm">{t("settings.agentProfiles.quickChats")}</p>
                   <ul className="list-disc list-inside mt-1 space-y-0.5">
                     {quickChats.map((t) => (
                       <li key={t.task_id} className="text-sm">
@@ -111,7 +114,7 @@ export function AgentProfileDeleteConflictDialog({
               )}
               {watchers.length > 0 && (
                 <div className="mt-2">
-                  <p className="font-medium text-sm">Watchers (will be disabled):</p>
+                  <p className="font-medium text-sm">{t("settings.agentProfiles.watchers")}</p>
                   <ul className="list-disc list-inside mt-1 space-y-0.5">
                     {Object.entries(watchersByKind).map(([kind, items]) => (
                       <li key={kind} className="text-sm">
@@ -124,20 +127,19 @@ export function AgentProfileDeleteConflictDialog({
                   </ul>
                 </div>
               )}
-              <p className="mt-2">
-                These sessions will no longer be able to use this profile and the listed watchers
-                will be disabled. This action cannot be undone.
-              </p>
+              <p className="mt-2">{t("settings.agentProfiles.sessionsWarning")}</p>
             </div>
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel className="cursor-pointer">Cancel</AlertDialogCancel>
+          <AlertDialogCancel className="cursor-pointer">
+            {t("settings.agentProfiles.cancel")}
+          </AlertDialogCancel>
           <AlertDialogAction
             onClick={onConfirm}
             className="cursor-pointer bg-destructive text-destructive-foreground hover:bg-destructive/90"
           >
-            Delete Anyway
+            {t("settings.agentProfiles.deleteAnyway")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

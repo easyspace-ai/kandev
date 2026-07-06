@@ -10,7 +10,9 @@ import { ModelSelector } from "@/components/task/model-selector";
 import { ModeSelector } from "@/components/task/mode-selector";
 import { TokenUsageDisplay } from "@/components/task/chat/token-usage-display";
 import { useToolbarCollapsed } from "@/hooks/use-toolbar-collapsed";
+import { useInDesign } from "@/hooks/use-in-design";
 import { cn } from "@/lib/utils";
+import { DesignAgentSelector } from "./design-agent-selector";
 import { ResetContextButton } from "./reset-context-button";
 import { ImplementPlanButton } from "./implement-plan-button";
 import { VoiceInputButton } from "./voice-input-button";
@@ -184,6 +186,7 @@ function DesktopRightSection(props: {
 export function DesktopChatInputToolbar(props: DesktopToolbarProps) {
   const toolbarRef = useRef<HTMLDivElement>(null);
   const isCollapsed = useToolbarCollapsed(toolbarRef);
+  const inDesign = useInDesign();
   const [isExpanded, setIsExpanded] = useState(false);
   const showCollapsed = isCollapsed && !isExpanded;
   const items = buildCollapsibleItems(props);
@@ -207,6 +210,9 @@ export function DesktopChatInputToolbar(props: DesktopToolbarProps) {
             onPlanModeChange={props.onPlanModeChange}
           />
         )}
+        {!showCollapsed && inDesign && !props.hideAgentControls ? (
+          <DesignAgentSelector taskId={props.taskId} sessionId={props.sessionId} />
+        ) : null}
         {!showCollapsed && <CollapsibleItems items={leftItems} testIdPrefix="toolbar-item-" />}
         {props.onAttachFiles && <AttachFilesButton onClick={props.onAttachFiles} />}
         <ContextPopover

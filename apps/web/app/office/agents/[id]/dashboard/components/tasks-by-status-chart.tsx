@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Card, CardContent, CardHeader, CardTitle } from "@kandev/ui/card";
 import { StackedBars, type StackedBarRow } from "./stacked-bars";
 import { ChartLegend } from "./run-activity-chart";
@@ -23,10 +24,11 @@ function rowsFromDays(days: AgentTaskStatusDay[]): StackedBarRow[] {
 }
 
 export function TasksByStatusChart({ days }: Props) {
+  const { t } = useTranslation();
   return (
     <Card data-testid="tasks-by-status-card">
       <CardHeader className="pb-2">
-        <CardTitle className="text-sm">Tasks by status</CardTitle>
+        <CardTitle className="text-sm">{t("office.agentDashboard.charts.tasksByStatus")}</CardTitle>
       </CardHeader>
       <CardContent className="pt-0">
         <StackedBars
@@ -36,13 +38,13 @@ export function TasksByStatusChart({ days }: Props) {
         />
         <ChartLegend
           items={[
-            { label: "Todo", className: "bg-slate-400" },
-            { label: "In progress", className: "bg-blue-500" },
-            { label: "In review", className: "bg-violet-500" },
-            { label: "Done", className: "bg-emerald-500" },
-            { label: "Blocked", className: "bg-orange-500" },
-            { label: "Cancelled", className: "bg-zinc-400" },
-            { label: "Backlog", className: "bg-slate-200" },
+            { label: t("office.agentDashboard.charts.todo"), className: "bg-slate-400" },
+            { label: t("office.agentDashboard.charts.inProgress"), className: "bg-blue-500" },
+            { label: t("office.agentDashboard.charts.inReview"), className: "bg-violet-500" },
+            { label: t("office.agentDashboard.charts.done"), className: "bg-emerald-500" },
+            { label: t("office.agentDashboard.charts.blocked"), className: "bg-orange-500" },
+            { label: t("office.agentDashboard.charts.cancelled"), className: "bg-zinc-400" },
+            { label: t("office.agentDashboard.charts.backlog"), className: "bg-slate-200" },
           ]}
         />
       </CardContent>

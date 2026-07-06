@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   IconPlus,
   IconTrash,
@@ -40,6 +41,7 @@ const PLATFORM_ICONS: Record<string, typeof IconBrandTelegram> = {
 };
 
 export function AgentChannelsTab({ agent }: AgentChannelsTabProps) {
+  const { t } = useTranslation();
   const [channels, setChannels] = useState<Channel[]>([]);
   const [addDialogOpen, setAddDialogOpen] = useState(false);
 
@@ -53,24 +55,24 @@ export function AgentChannelsTab({ agent }: AgentChannelsTabProps) {
         }
       })
       .catch((err) => {
-        toast.error(err instanceof Error ? err.message : "Failed to load channels");
+        toast.error(err instanceof Error ? err.message : t("office.agentTabs.channels.saveFailed"));
       });
     return () => {
       cancelled = true;
     };
-  }, [agent.id]);
+  }, [agent.id, t]);
 
   const handleDelete = useCallback(
     async (channelId: string) => {
       try {
         await officeApi.deleteChannel(agent.id, channelId);
         setChannels((prev) => prev.filter((c) => c.id !== channelId));
-        toast.success("Channel deleted");
+        toast.success(t("office.agentTabs.channels.saved"));
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Failed to delete channel");
+        toast.error(err instanceof Error ? err.message : t("office.agentTabs.channels.saveFailed"));
       }
     },
-    [agent.id],
+    [agent.id, t],
   );
 
   const handleCreated = useCallback((channel: Channel) => {
@@ -88,14 +90,14 @@ export function AgentChannelsTab({ agent }: AgentChannelsTabProps) {
           className="cursor-pointer"
         >
           <IconPlus className="h-4 w-4 mr-1" />
-          Add Channel
+          {t("office.agentTabs.channels.addChannel")}
         </Button>
       </div>
 
       {channels.length === 0 ? (
         <div className="flex items-center justify-center py-12">
           <p className="text-sm text-muted-foreground">
-            No channels configured. Add a channel to enable external messaging.
+            {t("office.agentTabs.channels.noChannels")}
           </p>
         </div>
       ) : (
@@ -105,6 +107,7 @@ export function AgentChannelsTab({ agent }: AgentChannelsTabProps) {
               key={channel.id}
               channel={channel}
               onDelete={() => handleDelete(channel.id)}
+              t={t}
             />
           ))}
         </div>
@@ -115,12 +118,21 @@ export function AgentChannelsTab({ agent }: AgentChannelsTabProps) {
         onOpenChange={setAddDialogOpen}
         agent={agent}
         onCreated={handleCreated}
+        t={t}
       />
     </div>
   );
 }
 
-function ChannelRow({ channel, onDelete }: { channel: Channel; onDelete: () => void }) {
+function ChannelRow({
+  channel,
+  onDelete,
+  t,
+}: {
+  channel: Channel;
+  onDelete: () => void;
+  t: (key: string) => string;
+}) {
   const PlatformIcon = PLATFORM_ICONS[channel.platform] ?? IconWebhook;
   const statusColor =
     channel.status === "active"
@@ -133,7 +145,7 @@ function ChannelRow({ channel, onDelete }: { channel: Channel; onDelete: () => v
       <div className="flex-1 min-w-0">
         <p className="text-sm font-medium capitalize">{channel.platform}</p>
         <p className="text-xs text-muted-foreground">
-          Created {new Date(channel.created_at).toLocaleDateString()}
+          {new Date(channel.created_at).toLocaleDateString()}
         </p>
       </div>
       <Badge className={statusColor}>{channel.status}</Badge>
@@ -148,7 +160,7 @@ function ChannelRow({ channel, onDelete }: { channel: Channel; onDelete: () => v
             <IconTrash className="h-4 w-4" />
           </Button>
         </TooltipTrigger>
-        <TooltipContent>Delete channel</TooltipContent>
+        <TooltipContent>{t("common.actions.delete")}</TooltipContent>
       </Tooltip>
     </div>
   );
@@ -159,11 +171,13 @@ function AddChannelDialog({
   onOpenChange,
   agent,
   onCreated,
+  t,
 }: {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   agent: AgentProfile;
   onCreated: (channel: Channel) => void;
+  t: (key: string) => string;
 }) {
   const [platform, setPlatform] = useState("telegram");
   const [config, setConfig] = useState("");
@@ -179,23 +193,25 @@ function AddChannelDialog({
         status: "active",
       });
       onCreated((res as { channel: Channel }).channel);
-      toast.success("Channel added");
+      toast.success(t("office.agentTabs.channels.saved"));
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to add channel");
+      toast.error(err instanceof Error ? err.message : t("office.agentTabs.channels.saveFailed"));
     } finally {
       setSubmitting(false);
     }
-  }, [agent.id, agent.workspaceId, platform, config, onCreated]);
+  }, [agent.id, agent.workspaceId, platform, config, onCreated, t]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Add Channel</DialogTitle>
+          <DialogTitle>{t("office.agentTabs.channels.addChannel")}</DialogTitle>
         </DialogHeader>
         <div className="space-y-4">
           <div>
-            <label className="text-sm font-medium">Platform</label>
+            <label className="text-sm font-medium">
+              {t("office.agentTabs.channels.channelType")}
+            </label>
             <Select value={platform} onValueChange={setPlatform}>
               <SelectTrigger className="mt-1 cursor-pointer">
                 <SelectValue />
@@ -228,10 +244,10 @@ function AddChannelDialog({
         </div>
         <DialogFooter>
           <Button variant="ghost" onClick={() => onOpenChange(false)} className="cursor-pointer">
-            Cancel
+            {t("common.actions.cancel")}
           </Button>
           <Button onClick={handleSubmit} disabled={submitting} className="cursor-pointer">
-            {submitting ? "Creating..." : "Add Channel"}
+            {submitting ? t("common.actions.creating") : t("office.agentTabs.channels.addChannel")}
           </Button>
         </DialogFooter>
       </DialogContent>

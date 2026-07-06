@@ -63,7 +63,7 @@ function DesignBuilderCard({
       ) : null}
       {!designBuilder ? (
         <p className="mt-3 text-xs text-amber-600 dark:text-amber-400">
-          Design Builder will be created on setup if Pi is configured in Settings → Agents.
+          Design Builder will be created on setup when bundled Whale (whale-acp) is available.
         </p>
       ) : null}
     </div>
@@ -90,17 +90,20 @@ function DesignExecutorPicker({
         }}
         className="flex flex-wrap justify-start gap-2"
       >
-        {executorOptions.map((exec) => (
-          <ToggleGroupItem
-            key={exec.id}
-            value={exec.id}
-            className="cursor-pointer gap-2 px-3 text-xs"
-            aria-label={exec.label}
-          >
-            {getExecutorIcon(exec.id)}
-            {exec.label}
-          </ToggleGroupItem>
-        ))}
+        {executorOptions.map((exec) => {
+          const Icon = getExecutorIcon(exec.id);
+          return (
+            <ToggleGroupItem
+              key={exec.id}
+              value={exec.id}
+              className="cursor-pointer gap-2 px-3 text-xs"
+              aria-label={exec.label}
+            >
+              <Icon className="size-3.5 shrink-0" />
+              {exec.label}
+            </ToggleGroupItem>
+          );
+        })}
       </ToggleGroup>
       <p className="text-xs text-muted-foreground">
         Use Local (standalone) for Vite preview on your machine. Sprites may lack Node unless

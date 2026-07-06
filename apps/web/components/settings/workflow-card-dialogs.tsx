@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Button } from "@kandev/ui/button";
 import { Label } from "@kandev/ui/label";
 import {
@@ -27,6 +28,61 @@ type WorkflowDeleteDialogProps = {
   onMigrateAndDelete: () => Promise<void>;
 };
 
+function WorkflowMigrationSelect({
+  otherWorkflows,
+  targetWorkflowId,
+  setTargetWorkflowId,
+  targetWorkflowSteps,
+  targetStepId,
+  setTargetStepId,
+  t,
+}: {
+  otherWorkflows: Workflow[];
+  targetWorkflowId: string;
+  setTargetWorkflowId: (id: string) => void;
+  targetWorkflowSteps: WorkflowStep[];
+  targetStepId: string;
+  setTargetStepId: (id: string) => void;
+  t: (key: string) => string;
+}) {
+  return (
+    <div className="space-y-3 py-2">
+      <div className="space-y-2">
+        <Label>{t("settings.workflow.targetWorkflow")}</Label>
+        <Select value={targetWorkflowId} onValueChange={setTargetWorkflowId}>
+          <SelectTrigger>
+            <SelectValue placeholder={t("settings.workflow.selectWorkflow")} />
+          </SelectTrigger>
+          <SelectContent>
+            {otherWorkflows.map((w) => (
+              <SelectItem key={w.id} value={w.id}>
+                {w.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+      {targetWorkflowSteps.length > 0 && (
+        <div className="space-y-2">
+          <Label>{t("settings.workflow.targetStep")}</Label>
+          <Select value={targetStepId} onValueChange={setTargetStepId}>
+            <SelectTrigger>
+              <SelectValue placeholder={t("settings.workflow.selectStep")} />
+            </SelectTrigger>
+            <SelectContent>
+              {targetWorkflowSteps.map((s) => (
+                <SelectItem key={s.id} value={s.id}>
+                  {s.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function WorkflowDeleteDialog({
   open,
   onOpenChange,
@@ -42,53 +98,29 @@ export function WorkflowDeleteDialog({
   onDelete,
   onMigrateAndDelete,
 }: WorkflowDeleteDialogProps) {
+  const { t } = useTranslation();
   const hasTasks = workflowTaskCount !== null && workflowTaskCount > 0;
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Delete workflow</DialogTitle>
+          <DialogTitle>{t("settings.workflow.deleteWorkflowTitle")}</DialogTitle>
           <DialogDescription>
-            {hasTasks
-              ? `This workflow has ${workflowTaskCount} task${workflowTaskCount === 1 ? "" : "s"}. Choose where to migrate them, or delete the workflow and archive the tasks.`
-              : "This will permanently delete the workflow and all its steps."}
+            {workflowTaskCount !== null && workflowTaskCount > 0
+              ? t("settings.workflow.deleteWorkflowDescHasTasks", { count: workflowTaskCount })
+              : t("settings.workflow.deleteWorkflowDescNoTasks")}
           </DialogDescription>
         </DialogHeader>
         {hasTasks && otherWorkflows.length > 0 && (
-          <div className="space-y-3 py-2">
-            <div className="space-y-2">
-              <Label>Target Workflow</Label>
-              <Select value={targetWorkflowId} onValueChange={setTargetWorkflowId}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Select workflow" />
-                </SelectTrigger>
-                <SelectContent>
-                  {otherWorkflows.map((w) => (
-                    <SelectItem key={w.id} value={w.id}>
-                      {w.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            {targetWorkflowSteps.length > 0 && (
-              <div className="space-y-2">
-                <Label>Target Step</Label>
-                <Select value={targetStepId} onValueChange={setTargetStepId}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select step" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {targetWorkflowSteps.map((s) => (
-                      <SelectItem key={s.id} value={s.id}>
-                        {s.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            )}
-          </div>
+          <WorkflowMigrationSelect
+            otherWorkflows={otherWorkflows}
+            targetWorkflowId={targetWorkflowId}
+            setTargetWorkflowId={setTargetWorkflowId}
+            targetWorkflowSteps={targetWorkflowSteps}
+            targetStepId={targetStepId}
+            setTargetStepId={setTargetStepId}
+            t={t}
+          />
         )}
         <DialogFooter>
           <Button
@@ -97,7 +129,7 @@ export function WorkflowDeleteDialog({
             onClick={() => onOpenChange(false)}
             className="cursor-pointer"
           >
-            Cancel
+            {t("common.actions.cancel")}
           </Button>
           {hasTasks && otherWorkflows.length > 0 && (
             <Button
@@ -106,7 +138,9 @@ export function WorkflowDeleteDialog({
               disabled={!targetWorkflowId || !targetStepId || migrateLoading || deleteLoading}
               className="cursor-pointer"
             >
-              {migrateLoading ? "Migrating..." : "Migrate & Delete"}
+              {migrateLoading
+                ? t("settings.workflow.migrating")
+                : t("settings.workflow.migrateAndDelete")}
             </Button>
           )}
           <Button
@@ -116,7 +150,9 @@ export function WorkflowDeleteDialog({
             disabled={deleteLoading || migrateLoading}
             className="cursor-pointer"
           >
-            {hasTasks ? "Delete & Archive Tasks" : "Delete Workflow"}
+            {hasTasks
+              ? t("settings.workflow.deleteAndArchiveTasks")
+              : t("settings.workflow.deleteWorkflow")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -147,24 +183,28 @@ export function StepDeleteDialog({
   onMigrateAndDelete,
   onDeleteAndTasks,
 }: StepDeleteDialogProps) {
+  const { t } = useTranslation();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Delete step</DialogTitle>
+          <DialogTitle>{t("settings.workflow.deleteStepTitle")}</DialogTitle>
           <DialogDescription>
-            This step has {stepTaskCount} task{stepTaskCount === 1 ? "" : "s"}.
-            {stepsForMigration.length > 0
-              ? " Choose where to migrate them, or delete the step and its tasks."
-              : " Deleting this step will affect these tasks."}
+            {t("settings.workflow.deleteStepDesc", {
+              count: stepTaskCount,
+              migrationHint:
+                stepsForMigration.length > 0
+                  ? t("settings.workflow.deleteStepDescMigration")
+                  : t("settings.workflow.deleteStepDescNoMigration"),
+            })}
           </DialogDescription>
         </DialogHeader>
         {stepsForMigration.length > 0 && (
           <div className="space-y-2 py-2">
-            <Label>Target Step</Label>
+            <Label>{t("settings.workflow.targetStep")}</Label>
             <Select value={targetStep} onValueChange={setTargetStep}>
               <SelectTrigger>
-                <SelectValue placeholder="Select step" />
+                <SelectValue placeholder={t("settings.workflow.selectStep")} />
               </SelectTrigger>
               <SelectContent>
                 {stepsForMigration.map((s) => (
@@ -183,7 +223,7 @@ export function StepDeleteDialog({
             onClick={() => onOpenChange(false)}
             className="cursor-pointer"
           >
-            Cancel
+            {t("common.actions.cancel")}
           </Button>
           {stepsForMigration.length > 0 && (
             <Button
@@ -192,7 +232,9 @@ export function StepDeleteDialog({
               disabled={!targetStep || loading}
               className="cursor-pointer"
             >
-              {loading ? "Migrating..." : "Migrate & Delete Step"}
+              {loading
+                ? t("settings.workflow.migrating")
+                : t("settings.workflow.migrateAndDeleteStep")}
             </Button>
           )}
           <Button
@@ -202,7 +244,7 @@ export function StepDeleteDialog({
             disabled={loading}
             className="cursor-pointer"
           >
-            Delete Step & Tasks
+            {t("settings.workflow.deleteStepAndTasks")}
           </Button>
         </DialogFooter>
       </DialogContent>

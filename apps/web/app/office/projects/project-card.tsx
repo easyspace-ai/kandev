@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "@/components/routing/app-link";
+import { useTranslation } from "react-i18next";
 import { IconGitBranch } from "@tabler/icons-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@kandev/ui/card";
 import { Badge } from "@kandev/ui/badge";
@@ -37,7 +38,7 @@ function useProjectStatusDisplay(status: string) {
   };
 }
 
-function ProjectStats({ project }: { project: Project }) {
+function ProjectStats({ project, t }: { project: Project; t: (key: string) => string }) {
   const counts = project.taskCounts ?? { total: 0, in_progress: 0, done: 0, blocked: 0 };
   const repoCount = normalizeRepos(project.repositories).length;
   const progressPct = counts.total > 0 ? Math.round((counts.done / counts.total) * 100) : 0;
@@ -47,15 +48,20 @@ function ProjectStats({ project }: { project: Project }) {
       <div className="flex items-center gap-4 text-xs text-muted-foreground">
         <span className="flex items-center gap-1">
           <IconGitBranch className="h-3.5 w-3.5" />
-          {repoCount} {repoCount === 1 ? "repo" : "repos"}
+          {repoCount}{" "}
+          {repoCount === 1 ? t("office.project.card.repo") : t("office.project.card.repos")}
         </span>
-        <span>{counts.total} tasks</span>
+        <span>
+          {counts.total} {t("office.project.card.tasks")}
+        </span>
         {counts.in_progress > 0 && (
           <span className="text-yellow-600 dark:text-yellow-400">
-            {counts.in_progress} in progress
+            {counts.in_progress} {t("office.project.card.inProgress")}
           </span>
         )}
-        <span className="text-green-600 dark:text-green-400">{counts.done} done</span>
+        <span className="text-green-600 dark:text-green-400">
+          {counts.done} {t("office.project.card.done")}
+        </span>
       </div>
       {counts.total > 0 && (
         <div className="space-y-1">
@@ -68,6 +74,7 @@ function ProjectStats({ project }: { project: Project }) {
 }
 
 export function ProjectCard({ project, leadAgentName }: ProjectCardProps) {
+  const { t } = useTranslation();
   const { badgeClass, label: statusLabel } = useProjectStatusDisplay(project.status);
 
   return (
@@ -84,8 +91,12 @@ export function ProjectCard({ project, leadAgentName }: ProjectCardProps) {
           </div>
         </CardHeader>
         <CardContent className="space-y-3">
-          <ProjectStats project={project} />
-          {leadAgentName && <p className="text-xs text-muted-foreground">Lead: {leadAgentName}</p>}
+          <ProjectStats project={project} t={t} />
+          {leadAgentName && (
+            <p className="text-xs text-muted-foreground">
+              {t("office.project.card.lead")}: {leadAgentName}
+            </p>
+          )}
         </CardContent>
       </Card>
     </Link>

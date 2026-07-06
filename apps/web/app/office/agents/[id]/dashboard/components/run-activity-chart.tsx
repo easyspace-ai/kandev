@@ -3,6 +3,7 @@
  * each bar stacks succeeded (green) / failed (red) / other (muted).
  */
 
+import { useTranslation } from "react-i18next";
 import { Card, CardContent, CardHeader, CardTitle } from "@kandev/ui/card";
 import { StackedBars, type StackedBarRow } from "./stacked-bars";
 import type { AgentRunActivityDay } from "@/lib/api/domains/office-extended-api";
@@ -28,14 +29,15 @@ function rowsFromDays(days: AgentRunActivityDay[]): StackedBarRow[] {
 }
 
 export function RunActivityChart({ days }: Props) {
+  const { t } = useTranslation();
   const total = days.reduce((sum, d) => sum + d.total, 0);
   return (
     <Card data-testid="run-activity-card">
       <CardHeader className="pb-2">
         <CardTitle className="flex items-baseline justify-between text-sm">
-          <span>Run activity</span>
+          <span>{t("office.agentDashboard.charts.runActivity")}</span>
           <span className="text-xs font-normal text-muted-foreground">
-            {total} run{total === 1 ? "" : "s"}
+            {t("office.agentDashboard.charts.runs", { count: total })}
           </span>
         </CardTitle>
       </CardHeader>
@@ -43,9 +45,9 @@ export function RunActivityChart({ days }: Props) {
         <StackedBars rows={rowsFromDays(days)} heightPx={120} ariaLabel="Run activity" />
         <ChartLegend
           items={[
-            { label: "Succeeded", className: "bg-emerald-500" },
-            { label: "Failed", className: "bg-red-500" },
-            { label: "Other", className: "bg-muted-foreground/40" },
+            { label: t("office.agentDashboard.charts.succeeded"), className: "bg-emerald-500" },
+            { label: t("office.agentDashboard.charts.failed"), className: "bg-red-500" },
+            { label: t("office.agentDashboard.charts.other"), className: "bg-muted-foreground/40" },
           ]}
         />
       </CardContent>

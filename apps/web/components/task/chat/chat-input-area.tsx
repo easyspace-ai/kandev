@@ -10,6 +10,7 @@ import { ShareButton, shareableSessionStateClient } from "@/components/task/shar
 import { getWebSocketClient } from "@/lib/ws/connection";
 import { useKeyboardShortcut } from "@/hooks/use-keyboard-shortcut";
 import { useMessageHandler, buildTaskMentionsContext } from "@/hooks/use-message-handler";
+import { useDesignAgents } from "@/hooks/use-design-agents";
 import { useAppStore, useAppStoreApi } from "@/components/state-provider";
 import { getShortcut } from "@/lib/keyboard/shortcut-overrides";
 import { type ContextFile } from "@/lib/state/context-files-store";
@@ -121,6 +122,7 @@ function usePanelMessageHandler(panelState: ReturnType<typeof useChatPanelState>
     contextFiles,
     prompts,
   } = panelState;
+  const { agents: designAgents } = useDesignAgents();
   return useMessageHandler({
     resolvedSessionId,
     taskId: panelState.taskId,
@@ -132,6 +134,7 @@ function usePanelMessageHandler(panelState: ReturnType<typeof useChatPanelState>
     planComments,
     contextFiles,
     prompts,
+    designAgents,
   });
 }
 

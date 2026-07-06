@@ -44,6 +44,7 @@ func NewRegistry(log *logger.Logger) *Registry {
 // LoadDefaults loads default agent configurations
 func (r *Registry) LoadDefaults() {
 	all := []agents.Agent{
+		agents.NewWhaleACP(),
 		agents.NewAuggie(),
 		agents.NewClaudeACP(),
 		agents.NewCodexACP(),
@@ -85,10 +86,14 @@ func (r *Registry) Get(id string) (agents.Agent, bool) {
 }
 
 // GetDefault returns the default agent.
-// It tries "auggie" first, then falls back to the enabled agent with the lowest DisplayOrder.
+// It prefers bundled Whale, then "auggie", then the enabled agent with the lowest DisplayOrder.
 func (r *Registry) GetDefault() (agents.Agent, error) {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
+
+	if ag, exists := r.agents["whale-acp"]; exists && ag.Enabled() {
+		return ag, nil
+	}
 
 	if ag, exists := r.agents["auggie"]; exists && ag.Enabled() {
 		return ag, nil

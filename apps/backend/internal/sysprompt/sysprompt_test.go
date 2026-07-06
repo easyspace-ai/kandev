@@ -268,6 +268,29 @@ func TestInterpolatePlaceholders_MultiplePlaceholders(t *testing.T) {
 	assert.Equal(t, "task-123 and task-123", result)
 }
 
+func TestDesignContext_ListsDesignToolsNotKanban(t *testing.T) {
+	ctx := DesignContext()
+	assert.Contains(t, ctx, "design_read_file")
+	assert.Contains(t, ctx, "design_list_files")
+	assert.NotContains(t, ctx, "- list_workspaces_kandev:")
+	assert.NotContains(t, ctx, "- list_tasks_kandev:")
+	assert.NotContains(t, ctx, "- create_task_kandev:")
+}
+
+func TestInjectDesignContext_WrapsInSystemTags(t *testing.T) {
+	result := InjectDesignContext("task-abc", "session-xyz", "Build dashboard", false)
+	assert.True(t, strings.HasPrefix(result, TagStart))
+	assert.Contains(t, result, "Build dashboard")
+	assert.True(t, HasDesignContext(result))
+	assert.True(t, HasTaskMCPContext(result))
+}
+
+func TestHasTaskMCPContext_DetectsEitherWrap(t *testing.T) {
+	assert.True(t, HasTaskMCPContext(InjectKandevContext("t", "s", "hi", false)))
+	assert.True(t, HasTaskMCPContext(InjectDesignContext("t", "s", "hi", false)))
+	assert.False(t, HasTaskMCPContext("plain prompt"))
+}
+
 // --- ask_user_question schema documentation ---
 
 func TestContexts_DocumentCurrentAskUserQuestionSchema(t *testing.T) {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import { IconPlus, IconX } from "@tabler/icons-react";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@kandev/ui/dialog";
@@ -31,10 +32,18 @@ type CreateProjectDialogProps = {
   workspaceId: string;
 };
 
-function ColorPicker({ color, onChange }: { color: string; onChange: (c: string) => void }) {
+function ColorPicker({
+  color,
+  onChange,
+  t,
+}: {
+  color: string;
+  onChange: (c: string) => void;
+  t: (key: string) => string;
+}) {
   return (
     <div className="space-y-2">
-      <Label>Color</Label>
+      <Label>{t("office.project.create.color")}</Label>
       <div className="flex gap-2">
         {COLOR_OPTIONS.map((c) => (
           <button
@@ -58,22 +67,22 @@ function ReposField({
   onRepoInputChange,
   onAddRepo,
   onRemoveRepo,
+  t,
 }: {
   repos: string[];
   repoInput: string;
   onRepoInputChange: (v: string) => void;
   onAddRepo: () => void;
   onRemoveRepo: (r: string) => void;
+  t: (key: string) => string;
 }) {
   return (
     <div className="space-y-2">
-      <Label>Repositories</Label>
-      <p className="text-xs text-muted-foreground">
-        Git URLs or local paths where agents will work
-      </p>
+      <Label>{t("office.project.create.repositories")}</Label>
+      <p className="text-xs text-muted-foreground">{t("office.project.create.repositoriesDesc")}</p>
       <div className="flex gap-2">
         <Input
-          placeholder="URL or path"
+          placeholder={t("office.project.create.repoPlaceholder")}
           value={repoInput}
           onChange={(e) => onRepoInputChange(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), onAddRepo())}
@@ -91,7 +100,7 @@ function ReposField({
               <IconPlus className="h-4 w-4" />
             </Button>
           </TooltipTrigger>
-          <TooltipContent>Add repository</TooltipContent>
+          <TooltipContent>{t("office.project.create.addRepo")}</TooltipContent>
         </Tooltip>
       </div>
       {repos.length > 0 && (
@@ -130,26 +139,26 @@ function ExecutorField({
   executorTypes,
   onExecutorTypeChange,
   onDockerImageChange,
+  t,
 }: {
   executorType: string;
   dockerImage: string;
   executorTypes: Array<{ id: string; label: string }>;
   onExecutorTypeChange: (v: string) => void;
   onDockerImageChange: (v: string) => void;
+  t: (key: string) => string;
 }) {
   return (
     <div className="space-y-2">
-      <Label>Executor Type</Label>
-      <p className="text-xs text-muted-foreground">
-        How agent sessions run (inherit uses workspace default)
-      </p>
+      <Label>{t("office.project.create.executorType")}</Label>
+      <p className="text-xs text-muted-foreground">{t("office.project.create.executorDesc")}</p>
       <Select value={executorType} onValueChange={onExecutorTypeChange}>
         <SelectTrigger className="cursor-pointer">
-          <SelectValue placeholder="Inherit from workspace" />
+          <SelectValue placeholder={t("office.project.create.inheritFromWorkspace")} />
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="inherit" className="cursor-pointer">
-            Inherit from workspace
+            {t("office.project.create.inheritFromWorkspace")}
           </SelectItem>
           {executorTypes.map((et) => (
             <SelectItem key={et.id} value={et.id} className="cursor-pointer">
@@ -160,7 +169,7 @@ function ExecutorField({
       </Select>
       {(executorType === "local_docker" || executorType === "remote_docker") && (
         <Input
-          placeholder="Docker image (e.g. node:20-slim)"
+          placeholder={t("office.project.create.dockerImage")}
           value={dockerImage}
           onChange={(e) => onDockerImageChange(e.target.value)}
           className="mt-2"
@@ -249,6 +258,7 @@ function ProjectFormBody({
   onUpdate,
   onAddRepo,
   onRemoveRepo,
+  t,
 }: {
   form: ProjectFormState;
   agents: AgentProfile[];
@@ -256,49 +266,49 @@ function ProjectFormBody({
   onUpdate: (patch: Partial<ProjectFormState>) => void;
   onAddRepo: () => void;
   onRemoveRepo: (r: string) => void;
+  t: (key: string) => string;
 }) {
   return (
     <div className="space-y-4">
       <div className="space-y-2">
-        <Label htmlFor="project-name">Name</Label>
+        <Label htmlFor="project-name">{t("office.project.create.name")}</Label>
         <Input
           id="project-name"
-          placeholder="Project name"
+          placeholder={t("office.project.create.namePlaceholder")}
           value={form.name}
           onChange={(e) => onUpdate({ name: e.target.value })}
           autoFocus
         />
       </div>
       <div className="space-y-2">
-        <Label htmlFor="project-desc">Description</Label>
+        <Label htmlFor="project-desc">{t("office.project.create.description")}</Label>
         <Textarea
           id="project-desc"
-          placeholder="Project description..."
+          placeholder={t("office.project.create.descriptionPlaceholder")}
           value={form.description}
           onChange={(e) => onUpdate({ description: e.target.value })}
           className="min-h-[80px]"
         />
       </div>
-      <ColorPicker color={form.color} onChange={(c) => onUpdate({ color: c })} />
+      <ColorPicker color={form.color} onChange={(c) => onUpdate({ color: c })} t={t} />
       <ReposField
         repos={form.repos}
         repoInput={form.repoInput}
         onRepoInputChange={(v) => onUpdate({ repoInput: v })}
         onAddRepo={onAddRepo}
         onRemoveRepo={onRemoveRepo}
+        t={t}
       />
       <div className="space-y-2">
-        <Label>Lead Agent</Label>
-        <p className="text-xs text-muted-foreground">
-          The agent responsible for managing this project
-        </p>
+        <Label>{t("office.project.create.leadAgent")}</Label>
+        <p className="text-xs text-muted-foreground">{t("office.project.create.leadAgentDesc")}</p>
         <Select value={form.leadAgentId} onValueChange={(v) => onUpdate({ leadAgentId: v })}>
           <SelectTrigger className="cursor-pointer">
-            <SelectValue placeholder="Select agent (optional)" />
+            <SelectValue placeholder={t("office.project.create.leadAgentPlaceholder")} />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="none" className="cursor-pointer">
-              None
+              {t("common.status.none")}
             </SelectItem>
             {agents.map((a) => (
               <SelectItem key={a.id} value={a.id} className="cursor-pointer">
@@ -314,12 +324,14 @@ function ProjectFormBody({
         executorTypes={executorTypes}
         onExecutorTypeChange={(v) => onUpdate({ executorType: v })}
         onDockerImageChange={(v) => onUpdate({ dockerImage: v })}
+        t={t}
       />
     </div>
   );
 }
 
 export function CreateProjectDialog({ open, onOpenChange, workspaceId }: CreateProjectDialogProps) {
+  const { t } = useTranslation();
   const agents = useAppStore((s) => s.office.agentProfiles);
   const meta = useAppStore((s) => s.office.meta);
   const executorTypes =
@@ -331,7 +343,7 @@ export function CreateProjectDialog({ open, onOpenChange, workspaceId }: CreateP
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle>New Project</DialogTitle>
+          <DialogTitle>{t("office.project.create.title")}</DialogTitle>
         </DialogHeader>
 
         <ProjectFormBody
@@ -341,17 +353,18 @@ export function CreateProjectDialog({ open, onOpenChange, workspaceId }: CreateP
           onUpdate={update}
           onAddRepo={handleAddRepo}
           onRemoveRepo={handleRemoveRepo}
+          t={t}
         />
         <div className="flex justify-end gap-2 pt-4 border-t border-border">
           <Button variant="ghost" onClick={() => onOpenChange(false)} className="cursor-pointer">
-            Cancel
+            {t("office.project.create.cancel")}
           </Button>
           <Button
             onClick={handleCreate}
             disabled={!form.name.trim() || submitting}
             className="cursor-pointer"
           >
-            {submitting ? "Creating..." : "Create Project"}
+            {submitting ? t("office.project.create.creating") : t("office.project.create.create")}
           </Button>
         </div>
       </DialogContent>

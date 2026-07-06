@@ -81,11 +81,14 @@ export function buildTaskMentionsContext(tasks: TaskMentionData[], state: AppSta
 export function buildContextFilesContext(
   contextFiles: ContextFile[],
   prompts: CustomPrompt[],
+  designAgents: Array<{ id: string; name: string; custom_prompt?: string }> = [],
 ): string {
   const files = contextFiles.filter(
-    (f) => !f.path.startsWith("prompt:") && f.path !== "plan:context",
+    (f) =>
+      !f.path.startsWith("prompt:") && !f.path.startsWith("agent:") && f.path !== "plan:context",
   );
   const promptFiles = contextFiles.filter((f) => f.path.startsWith("prompt:"));
+  const agentFiles = contextFiles.filter((f) => f.path.startsWith("agent:"));
 
   let context = "";
 
@@ -109,6 +112,22 @@ export function buildContextFilesContext(
     }
   }
 
+  if (agentFiles.length > 0) {
+    const agentsById = new Map(designAgents.map((a) => [a.id, a]));
+    const resolved = agentFiles
+      .map((f) => {
+        const id = f.path.replace("agent:", "");
+        const agent = agentsById.get(id);
+        if (!agent?.custom_prompt) return null;
+        return `### ${agent.name}\n${agent.custom_prompt}`;
+      })
+      .filter(Boolean);
+
+    if (resolved.length > 0) {
+      context += `\n\n<kandev-system>\nDESIGN AGENT INSTRUCTIONS: The user @mentioned the following design agents. Follow their custom instructions:\n${resolved.join("\n\n")}\n</kandev-system>`;
+    }
+  }
+
   return context;
 }
 
@@ -123,6 +142,7 @@ export interface UseMessageHandlerParams {
   planComments?: PlanComment[];
   contextFiles?: ContextFile[];
   prompts?: CustomPrompt[];
+  designAgents?: Array<{ id: string; name: string; custom_prompt?: string }>;
 }
 
 type SendMessagePayload = {
@@ -179,6 +199,7 @@ export function useMessageHandler({
   planComments = [],
   contextFiles = [],
   prompts = [],
+  designAgents = [],
 }: UseMessageHandlerParams) {
   const { queue } = useQueue(resolvedSessionId);
   const storeApi = useAppStoreApi();
@@ -187,7 +208,7 @@ export function useMessageHandler({
     (message: string, inlineMentions?: ContextFile[], inlineTaskMentions?: TaskMentionData[]) => {
       const allContextFiles = [...contextFiles, ...(inlineMentions || [])];
       const documentContext = buildDocumentContext(activeDocument, planModeEnabled, planComments);
-      const contextFilesContext = buildContextFilesContext(allContextFiles, prompts);
+      const contextFilesContext = buildContextFilesContext(allContextFiles, prompts, designAgents);
       const taskMentionsContext = inlineTaskMentions?.length
         ? buildTaskMentionsContext(inlineTaskMentions, storeApi.getState())
         : "";
@@ -196,7 +217,7 @@ export function useMessageHandler({
         allContextFiles,
       };
     },
-    [contextFiles, activeDocument, planModeEnabled, planComments, prompts, storeApi],
+    [contextFiles, activeDocument, planModeEnabled, planComments, prompts, designAgents, storeApi],
   );
 
   const handleSendMessage = useCallback(

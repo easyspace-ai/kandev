@@ -171,6 +171,44 @@ func TestBuildAgentCommand_CLIFlagsAppended(t *testing.T) {
 	})
 }
 
+func TestBuildEnvForExecution_WhaleExpandsWHALE_HOMEAndDeepSeekSecret(t *testing.T) {
+	store := newInMemorySecretStore()
+	if err := store.Create(context.Background(), &secrets.SecretWithValue{
+		Secret: secrets.Secret{ID: "sec-deepseek", Name: "deepseek"},
+		Value:  "sk-test0000000000000000",
+	}); err != nil {
+		t.Fatalf("seed secret: %v", err)
+	}
+
+	mgr := newTestManager(t)
+	mgr.secretStore = store
+	workspace := t.TempDir()
+	profileInfo := &AgentProfileInfo{
+		EnvVars: []settingsmodels.ProfileEnvVar{{Key: "DEEPSEEK_API_KEY", SecretID: "sec-deepseek"}},
+	}
+
+	env, err := mgr.buildEnvForExecution(
+		context.Background(),
+		"exec-1",
+		&LaunchRequest{
+			AgentProfileID: "profile-1",
+			WorkspacePath:  workspace,
+		},
+		agents.NewWhaleACP(),
+		profileInfo,
+	)
+	if err != nil {
+		t.Fatalf("buildEnvForExecution: %v", err)
+	}
+	if env["DEEPSEEK_API_KEY"] != "sk-test0000000000000000" {
+		t.Fatalf("DEEPSEEK_API_KEY = %q", env["DEEPSEEK_API_KEY"])
+	}
+	wantHome := filepath.Join(workspace, ".whale")
+	if env["WHALE_HOME"] != wantHome {
+		t.Fatalf("WHALE_HOME = %q, want %q", env["WHALE_HOME"], wantHome)
+	}
+}
+
 func TestBuildEnvForExecution_ResolvesSecretBackedProfileEnv(t *testing.T) {
 	store := newInMemorySecretStore()
 	if err := store.Create(context.Background(), &secrets.SecretWithValue{

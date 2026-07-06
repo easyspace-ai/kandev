@@ -117,6 +117,32 @@ for helper in "${REMOTE_AGENTCTL_HELPERS[@]}"; do
   copy_one "remote agentctl helper $helper" "$BUNDLE_DIR/bin/$helper"
 done
 
+# Optional bundled Whale stack for desktop releases.
+# WHALE_REF selects the Whale git branch/tag when building from source (default: kandev-integration).
+# WHALE_SRC points at the Whale checkout (default: sibling ../Whale under the zable workspace).
+WHALE_REF="${WHALE_REF:-kandev-integration}"
+WHALE_SRC="${WHALE_SRC:-$ROOT_DIR/../Whale}"
+copy_whale_binaries() {
+  local label="$1"
+  shift
+  local source
+  for source in "$@"; do
+    if [ -f "$source" ]; then
+      cp "$source" "$OUTPUT_DIR/bin/$(basename "$source")"
+      chmod +x "$OUTPUT_DIR/bin/$(basename "$source")" 2>/dev/null || true
+      return 0
+    fi
+  done
+  printf 'Optional %s not found (Whale ACP requires whale-acp on PATH at runtime)\n' "$label" >&2
+  return 0
+}
+copy_whale_binaries "whale binary" \
+  "$BUNDLE_DIR/bin/whale" \
+  "$WHALE_SRC/bin/whale"
+copy_whale_binaries "whale-acp binary" \
+  "$BUNDLE_DIR/bin/whale-acp" \
+  "$WHALE_SRC/bin/whale-acp"
+
 "$VERIFY_SCRIPT" "${VERIFY_ARGS[@]}" "$OUTPUT_DIR" >/dev/null
 if [ -n "$PLATFORM" ]; then
   printf 'Desktop runtime prepared for %s at %s\n' "$PLATFORM" "$OUTPUT_DIR"

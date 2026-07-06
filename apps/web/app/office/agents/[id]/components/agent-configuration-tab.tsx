@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useCallback, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { Card, CardContent, CardHeader, CardTitle } from "@kandev/ui/card";
 import { Input } from "@kandev/ui/input";
 import { Label } from "@kandev/ui/label";
@@ -35,19 +36,19 @@ const FALLBACK_EXECUTOR_TYPES: Array<{ id: string; label: string }> = [
   { id: "sprites", label: "Sprites (remote sandbox)" },
 ];
 
-const CAPABILITY_LABELS: Record<string, string> = {
-  post_comment: "Post comment",
-  update_task_status: "Update task status",
-  create_subtask: "Create subtask",
-  create_agent: "Create agent",
-  request_approval: "Request approval",
-  read_memory: "Read memory",
-  write_memory: "Write memory",
-  list_skills: "List skills",
-  spawn_agent_run: "Spawn run",
-  modify_agents: "Modify agents",
-  delete_skills: "Delete skills",
-};
+const CAPABILITY_KEYS: string[] = [
+  "post_comment",
+  "update_task_status",
+  "create_subtask",
+  "create_agent",
+  "request_approval",
+  "read_memory",
+  "write_memory",
+  "list_skills",
+  "spawn_agent_run",
+  "modify_agents",
+  "delete_skills",
+];
 
 type FormState = {
   name: string;
@@ -70,6 +71,7 @@ function initialForm(agent: AgentProfile): FormState {
 }
 
 export function AgentConfigurationTab({ agent }: AgentConfigurationTabProps) {
+  const { t } = useTranslation();
   const meta = useAppStore((s) => s.office.meta);
   const updateStore = useAppStore((s) => s.updateOfficeAgentProfile);
   const allOfficeAgents = useAppStore((s) => s.office.agentProfiles);
@@ -106,13 +108,13 @@ export function AgentConfigurationTab({ agent }: AgentConfigurationTabProps) {
       await updateAgentProfile(agent.id, update);
       updateStore(agent.id, update);
       setDirty(false);
-      toast.success("Agent configuration updated");
+      toast.success(t("office.agentConfig.saved"));
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to update agent");
+      toast.error(err instanceof Error ? err.message : t("office.agentConfig.saveFailed"));
     } finally {
       setSaving(false);
     }
-  }, [agent.id, form, updateStore]);
+  }, [agent.id, form, updateStore, t]);
 
   return (
     <div className="space-y-4 mt-4" data-testid="agent-configuration-tab">
@@ -120,11 +122,12 @@ export function AgentConfigurationTab({ agent }: AgentConfigurationTabProps) {
         name={form.name}
         role={form.role}
         roles={roles}
-        reportsToName={reportsToAgent?.name ?? "None"}
+        reportsToName={reportsToAgent?.name ?? t("common.status.none")}
         onNameChange={(v) => patch({ name: v })}
         onRoleChange={(v) => patch({ role: v })}
+        t={t}
       />
-      <CapabilityPreviewCard agent={agent} role={form.role} />
+      <CapabilityPreviewCard agent={agent} role={form.role} t={t} />
       <AgentConfigCliCard
         agentProfileId={form.agentProfileId}
         currentAgent={agent}
@@ -138,12 +141,13 @@ export function AgentConfigurationTab({ agent }: AgentConfigurationTabProps) {
         onBudgetChange={(v) => patch({ budgetMonthlyCents: v })}
         onMaxConcurrentChange={(v) => patch({ maxConcurrentSessions: v })}
         onExecutorChange={(v) => patch({ executorType: v })}
+        t={t}
       />
       <AgentRoutingCard agentId={agent.id} />
       {dirty && (
         <div className="flex justify-end">
           <Button onClick={handleSave} disabled={saving} className="cursor-pointer">
-            {saving ? "Saving..." : "Save Configuration"}
+            {saving ? t("office.agentConfig.saving") : t("office.agentConfig.save")}
           </Button>
         </div>
       )}
@@ -151,21 +155,29 @@ export function AgentConfigurationTab({ agent }: AgentConfigurationTabProps) {
   );
 }
 
-function CapabilityPreviewCard({ agent, role }: { agent: AgentProfile; role: AgentRole }) {
+function CapabilityPreviewCard({
+  agent,
+  role,
+  t,
+}: {
+  agent: AgentProfile;
+  role: AgentRole;
+  t: (key: string) => string;
+}) {
   const capabilities = effectiveCapabilities(agent, role);
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-sm">Runtime capabilities</CardTitle>
+        <CardTitle className="text-sm">{t("office.agentConfig.capabilities.title")}</CardTitle>
         <p className="text-xs text-muted-foreground">
-          Effective actions this agent can request during Office runs.
+          {t("office.agentConfig.capabilities.description")}
         </p>
       </CardHeader>
       <CardContent>
         <div className="flex flex-wrap gap-2" data-testid="agent-capability-preview">
           {capabilities.map((key) => (
             <Badge key={key} variant="secondary">
-              {CAPABILITY_LABELS[key] ?? key}
+              {t(`office.agentConfig.capabilities.${key}`)}
             </Badge>
           ))}
         </div>
@@ -189,7 +201,7 @@ function effectiveCapabilities(agent: AgentProfile, role: AgentRole): string[] {
   if (permissions.can_spawn_agent_run === true) allowed.add("spawn_agent_run");
   if (permissions.can_modify_agents === true) allowed.add("modify_agents");
   if (permissions.can_delete_skills === true) allowed.add("delete_skills");
-  return Object.keys(CAPABILITY_LABELS).filter((key) => allowed.has(key));
+  return CAPABILITY_KEYS.filter((key) => allowed.has(key));
 }
 
 function IdentityCard({
@@ -199,6 +211,7 @@ function IdentityCard({
   reportsToName,
   onNameChange,
   onRoleChange,
+  t,
 }: {
   name: string;
   role: AgentRole;
@@ -206,18 +219,19 @@ function IdentityCard({
   reportsToName: string;
   onNameChange: (v: string) => void;
   onRoleChange: (v: AgentRole) => void;
+  t: (key: string) => string;
 }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-sm">Identity</CardTitle>
+        <CardTitle className="text-sm">{t("office.agentConfig.identity.title")}</CardTitle>
         <p className="text-xs text-muted-foreground">
-          Name, role, and reporting structure for this agent.
+          {t("office.agentConfig.identity.description")}
         </p>
       </CardHeader>
       <CardContent className="space-y-3">
         <div>
-          <Label htmlFor="cfg-name">Name</Label>
+          <Label htmlFor="cfg-name">{t("office.agentConfig.identity.name")}</Label>
           <Input
             id="cfg-name"
             value={name}
@@ -227,7 +241,7 @@ function IdentityCard({
         </div>
         <div className="flex gap-4">
           <div className="flex-1">
-            <Label>Role</Label>
+            <Label>{t("office.agentConfig.identity.role")}</Label>
             <Select value={role} onValueChange={(v) => onRoleChange(v as AgentRole)}>
               <SelectTrigger className="mt-1 cursor-pointer">
                 <SelectValue />
@@ -242,10 +256,10 @@ function IdentityCard({
             </Select>
           </div>
           <div className="flex-1">
-            <Label>Reports to</Label>
+            <Label>{t("office.agentConfig.identity.reportsTo")}</Label>
             <Input value={reportsToName} disabled className="mt-1" />
             <p className="text-xs text-muted-foreground mt-1">
-              Edit org chart from the agents list.
+              {t("office.agentConfig.identity.reportsToHint")}
             </p>
           </div>
         </div>
@@ -262,6 +276,7 @@ function OrchestrationCard({
   onBudgetChange,
   onMaxConcurrentChange,
   onExecutorChange,
+  t,
 }: {
   budgetCents: number;
   maxConcurrent: number;
@@ -270,19 +285,20 @@ function OrchestrationCard({
   onBudgetChange: (v: number) => void;
   onMaxConcurrentChange: (v: number) => void;
   onExecutorChange: (v: string) => void;
+  t: (key: string) => string;
 }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-sm">Orchestration</CardTitle>
+        <CardTitle className="text-sm">{t("office.agentConfig.orchestration.title")}</CardTitle>
         <p className="text-xs text-muted-foreground">
-          Budget cap, concurrency, and execution environment.
+          {t("office.agentConfig.orchestration.description")}
         </p>
       </CardHeader>
       <CardContent className="space-y-3">
         <div className="flex gap-4">
           <div className="flex-1">
-            <Label>Monthly budget ($)</Label>
+            <Label>{t("office.agentConfig.orchestration.monthlyBudget")}</Label>
             <Input
               type="number"
               min={0}
@@ -292,7 +308,7 @@ function OrchestrationCard({
             />
           </div>
           <div className="flex-1">
-            <Label>Max concurrent sessions</Label>
+            <Label>{t("office.agentConfig.orchestration.maxConcurrent")}</Label>
             <Input
               type="number"
               min={1}
@@ -304,17 +320,17 @@ function OrchestrationCard({
           </div>
         </div>
         <div>
-          <Label>Executor preference</Label>
+          <Label>{t("office.agentConfig.orchestration.executorPreference")}</Label>
           <Select
             value={executorType || "__inherit__"}
             onValueChange={(v) => onExecutorChange(v === "__inherit__" ? "" : v)}
           >
             <SelectTrigger className="mt-1 cursor-pointer">
-              <SelectValue placeholder="Inherit from project/workspace" />
+              <SelectValue placeholder={t("office.agentConfig.orchestration.inheritPlaceholder")} />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="__inherit__" className="cursor-pointer">
-                Inherit
+                {t("office.agentConfig.orchestration.inherit")}
               </SelectItem>
               {executorTypes.map((et) => (
                 <SelectItem key={et.id} value={et.id} className="cursor-pointer">

@@ -1,6 +1,7 @@
 "use client";
 
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { IconDatabase, IconLoader2, IconPlayerPlay, IconRefresh } from "@tabler/icons-react";
 import { Badge } from "@kandev/ui/badge";
 import { Button } from "@kandev/ui/button";
@@ -9,6 +10,7 @@ import { ScrollArea } from "@kandev/ui/scroll-area";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@kandev/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@kandev/ui/tabs";
 import { PanelBody, PanelHeaderBar, PanelRoot } from "@/components/task/panel-primitives";
+import { DesignDataJobsTab } from "@/components/design/design-data-jobs-tab";
 import { useDesignProjectAdapter } from "@/hooks/domains/design/use-design-project-adapter";
 import {
   designTableBrowseSql,
@@ -376,35 +378,32 @@ function DesignDataQueryTab({
 
 /** Design workspace data panel — schema browse, SQL query, migrations. */
 export const DesignDataPanel = memo(function DesignDataPanel() {
+  const { t } = useTranslation();
   const { projectId, workspaceId } = useDesignProjectAdapter();
   const state = useDesignDataState(projectId, workspaceId);
 
-  if (state.schemaLoading) {
+  if (state.schemaLoading || state.schemaError) {
     return (
       <PanelRoot className="h-full min-h-0" data-testid="design-data-panel">
         <PanelBody className="flex h-full items-center justify-center gap-2 text-sm text-muted-foreground">
-          <IconLoader2 className="h-4 w-4 animate-spin" />
-          Loading database schema…
-        </PanelBody>
-      </PanelRoot>
-    );
-  }
-
-  if (state.schemaError) {
-    return (
-      <PanelRoot className="h-full min-h-0" data-testid="design-data-panel">
-        <PanelBody className="flex h-full flex-col items-center justify-center gap-2 p-4 text-sm">
-          <IconDatabase className="h-8 w-8 text-muted-foreground" />
-          <p className="text-center text-muted-foreground">{state.schemaError}</p>
-          <Button
-            size="sm"
-            variant="outline"
-            className="cursor-pointer"
-            onClick={() => void state.loadSchema()}
-          >
-            <IconRefresh className="mr-1.5 h-3.5 w-3.5" />
-            Retry
-          </Button>
+          {state.schemaLoading ? (
+            <>
+              <IconLoader2 className="h-4 w-4 animate-spin" /> Loading database schema…
+            </>
+          ) : (
+            <div className="flex flex-col items-center gap-2 p-4 text-sm">
+              <IconDatabase className="h-8 w-8 text-muted-foreground" />
+              <p className="text-center text-muted-foreground">{state.schemaError}</p>
+              <Button
+                size="sm"
+                variant="outline"
+                className="cursor-pointer"
+                onClick={() => void state.loadSchema()}
+              >
+                <IconRefresh className="mr-1.5 h-3.5 w-3.5" /> Retry
+              </Button>
+            </div>
+          )}
         </PanelBody>
       </PanelRoot>
     );
@@ -429,6 +428,9 @@ export const DesignDataPanel = memo(function DesignDataPanel() {
             </TabsTrigger>
             <TabsTrigger value="migrations" className="h-7 cursor-pointer px-2 text-xs">
               Migrations
+            </TabsTrigger>
+            <TabsTrigger value="jobs" className="h-7 cursor-pointer px-2 text-xs">
+              {t("design.data.jobs.tab")}
             </TabsTrigger>
           </TabsList>
           <Button
@@ -468,6 +470,9 @@ export const DesignDataPanel = memo(function DesignDataPanel() {
               onRetry={() => void state.loadMigrations()}
             />
           </PanelBody>
+        </TabsContent>
+        <TabsContent value="jobs" className="mt-0 min-h-0 flex-1">
+          <DesignDataJobsTab />
         </TabsContent>
       </Tabs>
     </PanelRoot>

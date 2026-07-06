@@ -10,6 +10,7 @@ import {
   type MutableRefObject,
   type SetStateAction,
 } from "react";
+import { useTranslation } from "react-i18next";
 import { Alert, AlertDescription, AlertTitle } from "@kandev/ui/alert";
 import { Button } from "@kandev/ui/button";
 import { Card, CardContent } from "@kandev/ui/card";
@@ -32,6 +33,7 @@ type Props = {
 let bootstrapRuntimeFlagsRequest: ReturnType<typeof fetchRuntimeFlags> | null = null;
 
 export function FeatureTogglesSettings({ initialFlags, restartCapability }: Props) {
+  const { t } = useTranslation();
   const [flags, setFlags] = useState(initialFlags);
   const [isLoadingFlags, setIsLoadingFlags] = useState(initialFlags.length === 0);
   const [savingKeys, setSavingKeys] = useState<Set<string>>(() => new Set());
@@ -84,7 +86,7 @@ export function FeatureTogglesSettings({ initialFlags, restartCapability }: Prop
     try {
       const res = await updateRuntimeFlag(flag.key, override);
       setFlagsIfLatest(requestSeqRef, seq, res.flags, setFlags);
-      toast({ title: "Feature toggle saved", variant: "success" });
+      toast({ title: t("settings.featureTogglesPage.saved"), variant: "success" });
     } catch (err) {
       toast({
         title: "Failed to save feature toggle",
@@ -107,6 +109,7 @@ export function FeatureTogglesSettings({ initialFlags, restartCapability }: Prop
           capability={restartCapability}
           restarting={restart.isRestarting}
           onRestart={() => void restart.start()}
+          t={t}
         />
       )}
       {flags.map((flag) => (
@@ -119,7 +122,7 @@ export function FeatureTogglesSettings({ initialFlags, restartCapability }: Prop
         />
       ))}
       {flags.length === 0 && (
-        <FeatureTogglesEmptyState isLoading={isLoadingFlags} onRetry={() => void reload()} />
+        <FeatureTogglesEmptyState isLoading={isLoadingFlags} onRetry={() => void reload()} t={t} />
       )}
       <RestartProgressDialog
         phase={restart.phase}
@@ -143,16 +146,18 @@ function fetchRuntimeFlagsForReload(bootstrap: boolean): ReturnType<typeof fetch
 function FeatureTogglesEmptyState({
   isLoading,
   onRetry,
+  t,
 }: {
   isLoading: boolean;
   onRetry: () => void;
+  t: (key: string) => string;
 }) {
   if (isLoading) {
     return (
       <Card>
         <CardContent className="flex items-center gap-2 py-6 text-sm text-muted-foreground">
           <Spinner className="size-4" />
-          Loading feature toggles...
+          {t("settings.featureTogglesPage.loading")}
         </CardContent>
       </Card>
     );
@@ -160,9 +165,9 @@ function FeatureTogglesEmptyState({
   return (
     <Card>
       <CardContent className="py-6 text-sm text-muted-foreground">
-        Feature toggles could not be loaded.
+        {t("settings.featureTogglesPage.loadError")}
         <Button variant="link" className="h-auto px-1 cursor-pointer" onClick={onRetry}>
-          Retry
+          {t("settings.featureTogglesPage.retry")}
         </Button>
       </CardContent>
     </Card>
@@ -173,24 +178,23 @@ function RestartRequiredAlert({
   capability,
   restarting,
   onRestart,
+  t,
 }: {
   capability: RestartCapability | null;
   restarting: boolean;
   onRestart: () => void;
+  t: (key: string) => string;
 }) {
   const supported = capability?.supported === true;
   return (
     <Alert className="border-border/70 bg-muted/30">
       <IconRotateClockwise className="h-4 w-4 text-muted-foreground" />
       <AlertTitle className="flex items-center gap-2">
-        Restart required
-        <RestartSupportInfo supported={supported} reason={capability?.reason} />
+        {t("settings.featureTogglesPage.restartRequired")}
+        <RestartSupportInfo supported={supported} reason={capability?.reason} t={t} />
       </AlertTitle>
       <AlertDescription className="flex flex-col gap-3 text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-        <span>
-          Saved toggle changes will apply the next time Kandev starts.
-          {!supported && " Restart it from your terminal or service manager when convenient."}
-        </span>
+        <span>{t("settings.featureTogglesPage.restartDesc")}</span>
         {supported && (
           <Button
             size="sm"
@@ -199,7 +203,7 @@ function RestartRequiredAlert({
             className="w-full cursor-pointer sm:w-auto"
           >
             <IconPower className="mr-1 h-3.5 w-3.5" />
-            Restart
+            {t("settings.featureTogglesPage.restart")}
           </Button>
         )}
       </AlertDescription>
@@ -210,9 +214,11 @@ function RestartRequiredAlert({
 function RestartSupportInfo({
   supported,
   reason,
+  t,
 }: {
   supported: boolean;
   reason: string | undefined;
+  t: (key: string) => string;
 }) {
   return (
     <Tooltip>
@@ -226,20 +232,21 @@ function RestartSupportInfo({
         </button>
       </TooltipTrigger>
       <TooltipContent side="right" className="max-w-xs text-xs leading-relaxed">
-        {restartSupportMessage(supported, reason)}
+        {restartSupportMessage(supported, reason, t)}
       </TooltipContent>
     </Tooltip>
   );
 }
 
-function restartSupportMessage(supported: boolean, reason: string | undefined): string {
+function restartSupportMessage(
+  supported: boolean,
+  reason: string | undefined,
+  t: (key: string) => string,
+): string {
   if (supported) {
-    return "Restart from this page is available when Kandev is running under a supported local supervisor.";
+    return t("settings.featureTogglesPage.restartDetails");
   }
-  return (
-    reason ??
-    "Automatic restart is not available in deploy previews, unmanaged terminal runs, or launch modes without a restart supervisor."
-  );
+  return reason ?? t("settings.featureTogglesPage.restartUnavailable");
 }
 
 function errorMessage(err: unknown): string {

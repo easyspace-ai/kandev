@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslation } from "react-i18next";
 import { Badge } from "@kandev/ui/badge";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@kandev/ui/tooltip";
 import type { AgentRoutePreview } from "@/lib/state/slices/office/types";
@@ -8,13 +9,10 @@ import { useAgentRoute } from "@/hooks/domains/office/use-agent-route";
 import { useWorkspaceRouting } from "@/hooks/domains/office/use-workspace-routing";
 import { providerLabel } from "../../../workspace/routing/components/provider-order-editor";
 
-const CONFIGURED_TOOLTIP = "Primary route from workspace + agent overrides.";
-const CURRENT_TOOLTIP =
-  "Reflects the next-launch choice. In-flight session details are on each run.";
-
 type Props = { agentId: string };
 
 export function AgentRouteStrip({ agentId }: Props) {
+  const { t } = useTranslation();
   const workspaceId = useAppStore((s) => s.workspaces.activeId);
   const workspace = useWorkspaceRouting(workspaceId);
   const { data } = useAgentRoute(agentId);
@@ -33,12 +31,13 @@ export function AgentRouteStrip({ agentId }: Props) {
 
   return (
     <div className="rounded-lg border border-border p-3 space-y-1.5 text-xs">
-      <ConfiguredRow preview={preview} />
+      <ConfiguredRow preview={preview} t={t} />
       {fellBack && (
         <CurrentRow
           provider={currentProvider}
           model={preview.current_model ?? ""}
           failureCode={data.last_failure_code}
+          t={t}
         />
       )}
     </div>
@@ -47,20 +46,22 @@ export function AgentRouteStrip({ agentId }: Props) {
 
 const LABEL_CLASS = "text-muted-foreground uppercase tracking-wide";
 
-function ConfiguredRow({ preview }: { preview: AgentRoutePreview }) {
+function ConfiguredRow({ preview, t }: { preview: AgentRoutePreview; t: (key: string) => string }) {
   const primaryProvider = preview.primary_provider_id ?? "";
   const primaryModel = preview.primary_model ?? "";
   return (
     <div className="flex items-center gap-2 flex-wrap">
       <Tooltip>
         <TooltipTrigger asChild>
-          <span className={`${LABEL_CLASS} cursor-help`}>Configured</span>
+          <span className={`${LABEL_CLASS} cursor-help`}>
+            {t("office.agentRouteStrip.configured")}
+          </span>
         </TooltipTrigger>
-        <TooltipContent>{CONFIGURED_TOOLTIP}</TooltipContent>
+        <TooltipContent>{t("office.agentRouteStrip.configuredTooltip")}</TooltipContent>
       </Tooltip>
       <span className="font-mono">
         {primaryProvider === "" ? (
-          <span className="italic">none</span>
+          <span className="italic">{t("office.agentRouteStrip.none")}</span>
         ) : (
           <>
             {providerLabel(primaryProvider)}/{primaryModel || "?"}
@@ -84,18 +85,22 @@ function CurrentRow({
   provider,
   model,
   failureCode,
+  t,
 }: {
   provider: string;
   model: string;
   failureCode?: string;
+  t: (key: string) => string;
 }) {
   return (
     <div className="flex items-center gap-2 flex-wrap">
       <Tooltip>
         <TooltipTrigger asChild>
-          <span className={`${LABEL_CLASS} cursor-help`}>Current</span>
+          <span className={`${LABEL_CLASS} cursor-help`}>
+            {t("office.agentRouteStrip.current")}
+          </span>
         </TooltipTrigger>
-        <TooltipContent>{CURRENT_TOOLTIP}</TooltipContent>
+        <TooltipContent>{t("office.agentRouteStrip.currentTooltip")}</TooltipContent>
       </Tooltip>
       <span className="font-mono">
         {providerLabel(provider)}/{model || "?"}

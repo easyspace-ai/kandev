@@ -78,6 +78,9 @@ func TestEnsureRechartsOptimizeDeps(t *testing.T) {
 	if !changed {
 		t.Fatal("expected changed=true")
 	}
+	if !strings.Contains(out, dashboardOptimizeMarker) {
+		t.Fatalf("missing react-grid-layout include: %s", out)
+	}
 	if !strings.Contains(out, rechartsOptimizeMarker) {
 		t.Fatalf("missing recharts include: %s", out)
 	}

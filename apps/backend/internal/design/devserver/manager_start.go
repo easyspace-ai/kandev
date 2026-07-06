@@ -12,6 +12,7 @@ import (
 
 	"github.com/kandev/kandev/internal/common/logger"
 	"github.com/kandev/kandev/internal/design/fs"
+	"github.com/kandev/kandev/internal/design/projectdata"
 	"go.uber.org/zap"
 )
 
@@ -24,6 +25,10 @@ type viteStartAttempt struct {
 
 func (m *Manager) prepareDevServerStart(projectID, projectPath string) (string, error) {
 	m.preparePortRange(projectID)
+
+	if err := projectdata.EnsureProjectData(projectPath); err != nil {
+		m.log.Warn("ensure project data before dev server", zap.String("project_id", projectID), zap.Error(err))
+	}
 
 	viteBin, err := localViteBin(projectPath)
 	if err != nil {
@@ -87,6 +92,8 @@ func buildViteEnv(projectID string, baseEnv []string) []string {
 		"LUCKABLE_PROJECT_ID="+projectID,
 	)
 	if port := os.Getenv("LUCKABLE_SERVER_PORT"); port != "" {
+		env = append(env, "LUCKABLE_SERVER_PORT="+port)
+	} else if port := os.Getenv("KANDEV_SERVER_PORT"); port != "" {
 		env = append(env, "LUCKABLE_SERVER_PORT="+port)
 	}
 	if backendURL := os.Getenv("LUCKABLE_BACKEND_URL"); backendURL != "" {

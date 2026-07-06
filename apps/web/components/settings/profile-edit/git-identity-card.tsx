@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslation } from "react-i18next";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@kandev/ui/card";
 import { Input } from "@kandev/ui/input";
 import { Label } from "@kandev/ui/label";
@@ -17,17 +18,16 @@ export function GitIdentityCard({
   onNameChange,
   onEmailChange,
 }: GitIdentityCardProps) {
+  const { t } = useTranslation();
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Git Identity</CardTitle>
-        <CardDescription>
-          Optional author identity applied in remote executor environments.
-        </CardDescription>
+        <CardTitle>{t("settings.profileEdit.gitIdentity")}</CardTitle>
+        <CardDescription>{t("settings.profileEdit.gitIdentityDesc")}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="space-y-2">
-          <Label htmlFor="git-user-name">Git User Name</Label>
+          <Label htmlFor="git-user-name">{t("settings.profileEdit.gitUserName")}</Label>
           <Input
             id="git-user-name"
             value={name}
@@ -36,7 +36,7 @@ export function GitIdentityCard({
           />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="git-user-email">Git User Email</Label>
+          <Label htmlFor="git-user-email">{t("settings.profileEdit.gitUserEmail")}</Label>
           <Input
             id="git-user-email"
             value={email}

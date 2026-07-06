@@ -8,10 +8,11 @@ import (
 )
 
 const (
-	dataTokenPluginMarker  = "luckableDataTokenPlugin"
-	dataProxyMarker        = `"/__luckable"`
-	previewBypassMarker    = "luckablePreviewBypass"
-	rechartsOptimizeMarker = `include: ["recharts"]`
+	dataTokenPluginMarker   = "luckableDataTokenPlugin"
+	dataProxyMarker         = `"/__luckable"`
+	previewBypassMarker     = "luckablePreviewBypass"
+	rechartsOptimizeMarker  = `include: ["recharts"`
+	dashboardOptimizeMarker = `"react-grid-layout"`
 )
 
 var (
@@ -100,19 +101,24 @@ func findViteConfigPath(projectPath string) string {
 }
 
 func ensureRechartsOptimizeDeps(viteConfig string) (string, bool) {
-	if strings.Contains(viteConfig, rechartsOptimizeMarker) {
+	if strings.Contains(viteConfig, dashboardOptimizeMarker) {
 		return viteConfig, false
 	}
 	if !strings.Contains(viteConfig, "optimizeDeps:") {
 		return viteConfig, false
+	}
+	const includeBlock = `include: ["recharts", "react-grid-layout", "react-draggable"],`
+	if strings.Contains(viteConfig, `include: ["recharts"],`) {
+		next := strings.Replace(viteConfig, `include: ["recharts"],`, includeBlock, 1)
+		return next, true
 	}
 	const needle = "optimizeDeps: {"
 	if !strings.Contains(viteConfig, needle) {
 		return viteConfig, false
 	}
 	next := strings.Replace(viteConfig, needle, needle+`
-    // recharts imports lodash/* as default ESM; pre-bundle to apply CJS interop.
-    include: ["recharts"],`, 1)
+    // CJS packages used by dashboard-kit; pre-bundle for default export interop.
+    `+includeBlock, 1)
 	return next, next != viteConfig
 }
 

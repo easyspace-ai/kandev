@@ -636,21 +636,11 @@ export type BackendMessageMap = OfficeBackendMessageMap & {
   "run.event.appended": BackendMessage<"run.event.appended", RunEventAppendedPayload>;
 };
 
-// Run event payload — the WS gateway forwards the bus event verbatim,
-// which means the run id sits at the top level and the full RunEvent
-// row sits under `event`. The handler dispatches to subscribers keyed
-// on `run_id`.
+// Run event payload — the WS gateway forwards the bus event verbatim with run_id at top level.
 export type RunEventAppendedPayload = {
   run_id: string;
-  event: {
-    seq: number;
-    event_type: string;
-    level: string;
-    payload: string;
-    created_at: string;
-  };
+  event: { seq: number; event_type: string; level: string; payload: string; created_at: string };
 };
-
 // Workspace file types (extracted to reduce file size)
 export {
   type FileTreeNode,

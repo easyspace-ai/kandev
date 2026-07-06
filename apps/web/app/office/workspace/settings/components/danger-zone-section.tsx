@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useRouter } from "@/lib/routing/client-router";
 import { IconTrash } from "@tabler/icons-react";
 import { toast } from "sonner";
@@ -38,6 +39,7 @@ function DeleteWorkspaceDialog({
   canDelete,
   onConfirmTextChange,
   onDelete,
+  t,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -48,15 +50,19 @@ function DeleteWorkspaceDialog({
   canDelete: boolean;
   onConfirmTextChange: (value: string) => void;
   onDelete: () => void;
+  t: (key: string, opts?: Record<string, string | number>) => string;
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent data-testid="workspace-delete-dialog">
         <DialogHeader>
-          <DialogTitle>Delete workspace</DialogTitle>
+          <DialogTitle>{t("office.workspaceDanger.deleteDialog")}</DialogTitle>
           <DialogDescription>
-            This will permanently delete {summary?.agents ?? 0} agents, {summary?.tasks ?? 0} tasks,{" "}
-            {summary?.skills ?? 0} skills, and the workspace folder.
+            {t("office.workspaceDanger.deleteDialogDesc", {
+              agents: summary?.agents ?? 0,
+              tasks: summary?.tasks ?? 0,
+              skills: summary?.skills ?? 0,
+            })}
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
@@ -64,7 +70,9 @@ function DeleteWorkspaceDialog({
             {summary?.config_path}
           </div>
           <div className="space-y-2">
-            <Label htmlFor="delete-workspace-confirm">Type {confirmName} to confirm</Label>
+            <Label htmlFor="delete-workspace-confirm">
+              {t("office.workspaceDanger.typeToConfirm", { name: confirmName })}
+            </Label>
             <Input
               id="delete-workspace-confirm"
               data-testid="workspace-delete-confirm-input"
@@ -76,7 +84,7 @@ function DeleteWorkspaceDialog({
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)} className="cursor-pointer">
-            Cancel
+            {t("office.workspaceDanger.cancel")}
           </Button>
           <Button
             variant="destructive"
@@ -85,7 +93,7 @@ function DeleteWorkspaceDialog({
             className="cursor-pointer"
             data-testid="workspace-delete-confirm-button"
           >
-            {deleting ? "Deleting..." : "Delete"}
+            {deleting ? t("office.workspaceDanger.deleting") : t("office.workspaceDanger.delete")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -104,6 +112,7 @@ export function DangerZoneSection({
   setWorkspaces: (items: Workspace[]) => void;
   setActiveWorkspace: (id: string | null) => void;
 }) {
+  const { t } = useTranslation();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [confirmText, setConfirmText] = useState("");
@@ -121,7 +130,7 @@ export function DangerZoneSection({
       setConfirmText("");
       setOpen(true);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to load deletion summary");
+      toast.error(err instanceof Error ? err.message : t("office.workspaceDanger.loadFailed"));
     } finally {
       setLoading(false);
     }
@@ -137,9 +146,9 @@ export function DangerZoneSection({
       setWorkspaces(remaining);
       setActiveWorkspace(nextWorkspace?.id ?? null);
       router.push(nextWorkspace ? "/office" : "/office/setup");
-      toast.success("Workspace deleted");
+      toast.success(t("office.workspaceDanger.deleted"));
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to delete workspace");
+      toast.error(err instanceof Error ? err.message : t("office.workspaceDanger.deleteFailed"));
     } finally {
       setDeleting(false);
     }
@@ -149,9 +158,11 @@ export function DangerZoneSection({
     <SettingCard>
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="text-sm font-medium text-destructive">Delete workspace</p>
+          <p className="text-sm font-medium text-destructive">
+            {t("office.workspaceDanger.deleteWorkspace")}
+          </p>
           <p className="text-xs text-muted-foreground mt-1">
-            This permanently deletes agents, tasks, skills, routines, and configuration.
+            {t("office.workspaceDanger.deleteDesc")}
           </p>
         </div>
         <Button
@@ -163,7 +174,9 @@ export function DangerZoneSection({
           data-testid="workspace-delete-button"
         >
           <IconTrash className="h-4 w-4 mr-1.5" />
-          {loading ? "Loading..." : "Delete workspace"}
+          {loading
+            ? t("office.workspaceDanger.loading")
+            : t("office.workspaceDanger.deleteWorkspace")}
         </Button>
       </div>
       <DeleteWorkspaceDialog
@@ -176,6 +189,7 @@ export function DangerZoneSection({
         canDelete={canDelete}
         onConfirmTextChange={setConfirmText}
         onDelete={handleDelete}
+        t={t}
       />
     </SettingCard>
   );

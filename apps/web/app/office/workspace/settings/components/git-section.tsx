@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   IconGitBranch,
   IconRefresh,
@@ -61,6 +62,7 @@ function useGitOperations(activeWorkspaceId: string) {
 }
 
 export function GitSection() {
+  const { t } = useTranslation();
   const activeWorkspaceId = useAppStore((s) => s.workspaces?.activeId ?? "");
   const [repoUrl, setRepoUrl] = useState("");
   const [branch, setBranch] = useState("main");
@@ -77,15 +79,20 @@ export function GitSection() {
             workspaceName: activeWorkspaceId,
           });
         },
-        "Repository cloned",
-        "Clone",
+        t("office.workspaceGit.cloned"),
+        t("office.workspaceGit.clone"),
       ),
-    [activeWorkspaceId, repoUrl, branch, runOp],
+    [activeWorkspaceId, repoUrl, branch, runOp, t],
   );
 
   const handlePull = useCallback(
-    () => runOp(() => officeApi.gitPull(activeWorkspaceId), "Pulled latest changes", "Pull"),
-    [activeWorkspaceId, runOp],
+    () =>
+      runOp(
+        () => officeApi.gitPull(activeWorkspaceId),
+        t("office.workspaceGit.pulled"),
+        t("office.workspaceGit.pull"),
+      ),
+    [activeWorkspaceId, runOp, t],
   );
 
   const handlePush = useCallback(
@@ -93,14 +100,14 @@ export function GitSection() {
       runOp(
         async () => {
           await officeApi.gitPush(activeWorkspaceId, {
-            message: commitMessage || "Update workspace configuration",
+            message: commitMessage || t("office.workspaceGit.commitPlaceholder"),
           });
           setCommitMessage("");
         },
-        "Changes pushed",
-        "Push",
+        t("office.workspaceGit.pushed"),
+        t("office.workspaceGit.push"),
       ),
-    [activeWorkspaceId, commitMessage, runOp],
+    [activeWorkspaceId, commitMessage, runOp, t],
   );
 
   const isGit = gitStatus?.is_git ?? false;
@@ -117,6 +124,7 @@ export function GitSection() {
           onRepoUrlChange={setRepoUrl}
           onBranchChange={setBranch}
           onClone={handleClone}
+          t={t}
         />
       )}
 
@@ -129,6 +137,7 @@ export function GitSection() {
           onPull={handlePull}
           onPush={handlePush}
           onRefresh={fetchStatus}
+          t={t}
         />
       )}
     </section>
@@ -151,6 +160,7 @@ function CloneForm({
   onRepoUrlChange,
   onBranchChange,
   onClone,
+  t,
 }: {
   repoUrl: string;
   branch: string;
@@ -158,14 +168,15 @@ function CloneForm({
   onRepoUrlChange: (v: string) => void;
   onBranchChange: (v: string) => void;
   onClone: () => void;
+  t: (key: string) => string;
 }) {
   return (
     <div className="space-y-3">
-      <p className="text-xs text-muted-foreground">
-        Connect a git repository to version-control this workspace configuration.
-      </p>
+      <p className="text-xs text-muted-foreground">{t("office.workspaceGit.description")}</p>
       <div>
-        <label className="text-sm text-muted-foreground">Repository URL</label>
+        <label className="text-sm text-muted-foreground">
+          {t("office.workspaceGit.repositoryUrl")}
+        </label>
         <Input
           value={repoUrl}
           onChange={(e) => onRepoUrlChange(e.target.value)}
@@ -174,7 +185,7 @@ function CloneForm({
         />
       </div>
       <div>
-        <label className="text-sm text-muted-foreground">Branch</label>
+        <label className="text-sm text-muted-foreground">{t("office.workspaceGit.branch")}</label>
         <Input
           value={branch}
           onChange={(e) => onBranchChange(e.target.value)}
@@ -184,7 +195,7 @@ function CloneForm({
       </div>
       <Button onClick={onClone} disabled={loading || !repoUrl} className="cursor-pointer">
         <IconGitBranch className="h-4 w-4 mr-1" />
-        {loading ? "Cloning..." : "Clone"}
+        {loading ? t("office.workspaceGit.cloning") : t("office.workspaceGit.clone")}
       </Button>
     </div>
   );
@@ -198,6 +209,7 @@ function GitStatusDisplay({
   onPull,
   onPush,
   onRefresh,
+  t,
 }: {
   status: GitStatusData;
   commitMessage: string;
@@ -206,6 +218,7 @@ function GitStatusDisplay({
   onPull: () => void;
   onPush: () => void;
   onRefresh: () => void;
+  t: (key: string) => string;
 }) {
   return (
     <div className="space-y-4">
@@ -215,12 +228,12 @@ function GitStatusDisplay({
           <span className="text-sm font-mono">{status.branch}</span>
           {status.is_dirty ? (
             <Badge variant="outline" className="text-yellow-600 border-yellow-300 text-[10px]">
-              dirty
+              {t("office.workspaceGit.dirty")}
             </Badge>
           ) : (
             <Badge variant="outline" className="text-green-600 border-green-300 text-[10px]">
               <IconCheck className="h-3 w-3 mr-0.5" />
-              clean
+              {t("office.workspaceGit.clean")}
             </Badge>
           )}
         </div>
@@ -234,13 +247,13 @@ function GitStatusDisplay({
           {status.ahead > 0 && (
             <span className="flex items-center gap-1">
               <IconArrowUp className="h-3 w-3" />
-              {status.ahead} ahead
+              {status.ahead} {t("office.workspaceGit.ahead")}
             </span>
           )}
           {status.behind > 0 && (
             <span className="flex items-center gap-1">
               <IconArrowDown className="h-3 w-3" />
-              {status.behind} behind
+              {status.behind} {t("office.workspaceGit.behind")}
             </span>
           )}
         </div>
@@ -255,7 +268,7 @@ function GitStatusDisplay({
           className="cursor-pointer"
         >
           <IconArrowDown className="h-3.5 w-3.5 mr-1" />
-          {loading ? "Pulling..." : "Pull"}
+          {loading ? t("office.workspaceGit.pulling") : t("office.workspaceGit.pull")}
         </Button>
         <Button
           variant="outline"
@@ -265,16 +278,18 @@ function GitStatusDisplay({
           className="cursor-pointer"
         >
           <IconArrowUp className="h-3.5 w-3.5 mr-1" />
-          {loading ? "Pushing..." : "Push"}
+          {loading ? t("office.workspaceGit.pushing") : t("office.workspaceGit.push")}
         </Button>
       </div>
 
       <div>
-        <label className="text-sm text-muted-foreground">Commit message</label>
+        <label className="text-sm text-muted-foreground">
+          {t("office.workspaceGit.commitMessage")}
+        </label>
         <Input
           value={commitMessage}
           onChange={(e) => onCommitMessageChange(e.target.value)}
-          placeholder="Update workspace configuration"
+          placeholder={t("office.workspaceGit.commitPlaceholder")}
           className="mt-1"
         />
       </div>

@@ -4,12 +4,10 @@ import (
 	"context"
 	"database/sql"
 	"net/http"
-	"path/filepath"
 
 	"github.com/gin-gonic/gin"
 	"github.com/kandev/kandev/internal/design/datastore"
 	"github.com/kandev/kandev/internal/design/projectdata"
-	_ "github.com/mattn/go-sqlite3"
 )
 
 func registerDataRoutes(router *gin.RouterGroup, h *Handler) {
@@ -19,8 +17,10 @@ func registerDataRoutes(router *gin.RouterGroup, h *Handler) {
 }
 
 func openProjectDB(projectPath string) (*sql.DB, error) {
-	dbPath := filepath.Join(projectPath, projectdata.DataDirName, projectdata.AppDBFileName)
-	return sql.Open("sqlite3", dbPath+"?_foreign_keys=1&_journal_mode=WAL")
+	if err := projectdata.EnsureProjectData(projectPath); err != nil {
+		return nil, err
+	}
+	return projectdata.OpenProjectDB(projectPath)
 }
 
 func (h *Handler) dataSchema(c *gin.Context) {

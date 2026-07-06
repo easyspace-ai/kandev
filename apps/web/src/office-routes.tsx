@@ -276,18 +276,15 @@ type AgentRouteMatch = {
 };
 
 function renderAgentRoute(route: AgentRouteMatch) {
-  const params = Promise.resolve({ id: route.id });
   if (route.bare) {
     return (
-      <AgentDetailLayout params={params}>
+      <AgentDetailLayout agentId={route.id}>
         <AgentBareRouteRedirect agentId={route.id} />
       </AgentDetailLayout>
     );
   }
 
-  return (
-    <AgentDetailLayout params={params}>{renderAgentRouteBody(route, params)}</AgentDetailLayout>
-  );
+  return <AgentDetailLayout agentId={route.id}>{renderAgentRouteBody(route)}</AgentDetailLayout>;
 }
 
 function AgentBareRouteRedirect({ agentId }: { agentId: string }) {
@@ -300,27 +297,27 @@ function AgentBareRouteRedirect({ agentId }: { agentId: string }) {
   return <AgentDashboardRoute agentId={agentId} />;
 }
 
-function renderAgentRouteBody(route: AgentRouteMatch, params: Promise<{ id: string }>) {
+function renderAgentRouteBody(route: AgentRouteMatch) {
   switch (route.tab) {
     case "dashboard":
       return <AgentDashboardRoute agentId={route.id} />;
     case "instructions":
-      return <AgentInstructionsPage params={params} />;
+      return <AgentInstructionsPage agentId={route.id} />;
     case "skills":
-      return <AgentSkillsPage params={params} />;
+      return <AgentSkillsPage agentId={route.id} />;
     case "configuration":
-      return <AgentConfigurationPage params={params} />;
+      return <AgentConfigurationPage agentId={route.id} />;
     case "permissions":
-      return <AgentPermissionsPage params={params} />;
+      return <AgentPermissionsPage agentId={route.id} />;
     case "runs":
       if (route.runId) {
         return <AgentRunDetailRoute agentId={route.id} runId={route.runId} />;
       }
       return <AgentRunsRoute agentId={route.id} />;
     case "memory":
-      return <AgentMemoryPage params={params} />;
+      return <AgentMemoryPage agentId={route.id} />;
     case "channels":
-      return <AgentChannelsPage params={params} />;
+      return <AgentChannelsPage agentId={route.id} />;
     default:
       return <AgentDashboardRoute agentId={route.id} />;
   }

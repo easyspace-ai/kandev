@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Badge } from "@kandev/ui/badge";
 import { Button } from "@kandev/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@kandev/ui/card";
@@ -16,6 +17,7 @@ export interface SSHSessionsCardProps {
 const REFRESH_INTERVAL_MS = 90_000;
 
 export function SSHSessionsCard({ executorId }: SSHSessionsCardProps) {
+  const { t } = useTranslation();
   const [sessions, setSessions] = useState<SSHSession[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -59,10 +61,8 @@ export function SSHSessionsCard({ executorId }: SSHSessionsCardProps) {
       <CardHeader>
         <div className="flex items-center justify-between">
           <div>
-            <CardTitle>Active sessions</CardTitle>
-            <CardDescription>
-              Sessions currently running on this SSH host. Refreshes every 90 seconds.
-            </CardDescription>
+            <CardTitle>{t("settings.sshSessions.activeSessions")}</CardTitle>
+            <CardDescription>{t("settings.sshSessions.activeSessionsDesc")}</CardDescription>
           </div>
           <Button
             variant="outline"
@@ -73,12 +73,12 @@ export function SSHSessionsCard({ executorId }: SSHSessionsCardProps) {
             className="cursor-pointer"
           >
             {loading ? <IconLoader2 className="mr-1.5 h-4 w-4 animate-spin" /> : null}
-            Refresh
+            {t("settings.sshSessions.refresh")}
           </Button>
         </div>
       </CardHeader>
       <CardContent>
-        <SSHSessionsBody loading={loading} error={error} sessions={sessions} />
+        <SSHSessionsBody loading={loading} error={error} sessions={sessions} t={t} />
       </CardContent>
     </Card>
   );
@@ -88,10 +88,12 @@ function SSHSessionsBody({
   loading,
   error,
   sessions,
+  t,
 }: {
   loading: boolean;
   error: string | null;
   sessions: SSHSession[];
+  t: (key: string) => string;
 }) {
   if (error) {
     return (
@@ -103,26 +105,26 @@ function SSHSessionsBody({
   if (sessions.length === 0 && !loading) {
     return (
       <p data-testid="ssh-sessions-empty" className="text-sm text-muted-foreground">
-        No active sessions.
+        {t("settings.sshSessions.noActiveSessions")}
       </p>
     );
   }
   if (sessions.length === 0) return null;
-  return <SSHSessionsTable sessions={sessions} />;
+  return <SSHSessionsTable sessions={sessions} t={t} />;
 }
 
-function SSHSessionsTable({ sessions }: { sessions: SSHSession[] }) {
+function SSHSessionsTable({ sessions, t }: { sessions: SSHSession[]; t: (key: string) => string }) {
   return (
     <Table data-testid="ssh-sessions-table">
       <TableHeader>
         <TableRow>
-          <TableHead>Task</TableHead>
-          <TableHead>Session</TableHead>
-          <TableHead>Host</TableHead>
-          <TableHead>Remote port</TableHead>
-          <TableHead>Local fwd</TableHead>
-          <TableHead>Uptime</TableHead>
-          <TableHead>Status</TableHead>
+          <TableHead>{t("settings.sshSessions.task")}</TableHead>
+          <TableHead>{t("settings.sshSessions.session")}</TableHead>
+          <TableHead>{t("settings.sshSessions.host")}</TableHead>
+          <TableHead>{t("settings.sshSessions.remotePort")}</TableHead>
+          <TableHead>{t("settings.sshSessions.localFwd")}</TableHead>
+          <TableHead>{t("settings.sshSessions.uptime")}</TableHead>
+          <TableHead>{t("settings.sshSessions.status")}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>

@@ -102,6 +102,9 @@ func scanQueryRows(rows *sql.Rows, rowCap int) (*QueryResult, error) {
 // RunQuery executes a read query with safety limits.
 func RunQuery(ctx context.Context, db *sql.DB, opts QueryOptions) (*QueryResult, error) {
 	sqlText := strings.TrimSpace(opts.SQL)
+	if rewritten, ok := rewriteInlineValuesSQL(sqlText); ok {
+		sqlText = rewritten
+	}
 	if err := validateQueryInput(sqlText, len(opts.Params)); err != nil {
 		return nil, err
 	}

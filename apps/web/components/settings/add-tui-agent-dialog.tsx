@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@kandev/ui/button";
 import {
   Dialog,
@@ -77,6 +78,7 @@ function useDialogHandlers({
 }
 
 export function AddTUIAgentDialog({ open, onOpenChange, onSubmit }: AddTUIAgentDialogProps) {
+  const { t } = useTranslation();
   const [displayName, setDisplayName] = useState("");
   const [model, setModel] = useState("");
   const [command, setCommand] = useState("");
@@ -106,15 +108,12 @@ export function AddTUIAgentDialog({ open, onOpenChange, onSubmit }: AddTUIAgentD
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Add TUI Agent</DialogTitle>
-          <DialogDescription>
-            Register a CLI tool as a TUI agent. It will appear in the agent list with a default
-            passthrough profile.
-          </DialogDescription>
+          <DialogTitle>{t("settings.addTuiAgent.title")}</DialogTitle>
+          <DialogDescription>{t("settings.addTuiAgent.description")}</DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="tui-display-name">Display Name</Label>
+            <Label htmlFor="tui-display-name">{t("settings.addTuiAgent.displayName")}</Label>
             <Input
               id="tui-display-name"
               placeholder="e.g. superclaude"
@@ -123,7 +122,7 @@ export function AddTUIAgentDialog({ open, onOpenChange, onSubmit }: AddTUIAgentD
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="tui-model">Model</Label>
+            <Label htmlFor="tui-model">{t("settings.addTuiAgent.model")}</Label>
             <Input
               id="tui-model"
               placeholder="e.g. best"
@@ -131,31 +130,27 @@ export function AddTUIAgentDialog({ open, onOpenChange, onSubmit }: AddTUIAgentD
               onChange={(e) => setModel(e.target.value)}
             />
             <p className="text-xs text-muted-foreground">
-              Profile label shown in the agent selector dropdown
+              {t("settings.addTuiAgent.profileLabel")}
             </p>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="tui-command">Command</Label>
+            <Label htmlFor="tui-command">{t("settings.addTuiAgent.command")}</Label>
             <Input
               id="tui-command"
               placeholder="e.g. superclaude --yolo --model {{model}}"
               value={command}
               onChange={(e) => setCommand(e.target.value)}
             />
-            <p className="text-xs text-muted-foreground">
-              Binary name looked up on PATH. Use{" "}
-              <code className="rounded bg-muted px-1 py-0.5">{"{{model}}"}</code> to insert the
-              model value.
-            </p>
+            <p className="text-xs text-muted-foreground">{t("settings.addTuiAgent.commandHint")}</p>
           </div>
           {error && <p className="text-sm text-destructive">{error}</p>}
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)} className="cursor-pointer">
-            Cancel
+            {t("settings.addTuiAgent.cancel")}
           </Button>
           <Button onClick={handleSubmit} disabled={loading} className="cursor-pointer">
-            {loading ? "Creating..." : "Create"}
+            {loading ? t("settings.addTuiAgent.creating") : t("settings.addTuiAgent.create")}
           </Button>
         </DialogFooter>
       </DialogContent>

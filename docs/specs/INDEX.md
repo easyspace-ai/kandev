@@ -38,6 +38,7 @@ Third workspace kind for website (and future PPT) projects: agent-driven editing
 | Spec | Status |
 |---|---|
 | [integration](design/integration/spec.md) | building |
+| [data-plane](design/data-plane/spec.md) | building |
 
 ## tasks/ — task & workflow model
 

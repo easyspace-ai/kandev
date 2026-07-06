@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@kandev/ui/select";
 import { Separator } from "@kandev/ui/separator";
 import { useAppStore, useAppStoreApi } from "@/components/state-provider";
@@ -8,6 +9,7 @@ import { useToast } from "@/components/toast-provider";
 import { updateWorkspaceAction } from "@/app/actions/workspaces";
 
 export function ConfigChatAgentSection() {
+  const { t } = useTranslation();
   const workspace = useAppStore(
     (s) => s.workspaces.items.find((w) => w.id === s.workspaces.activeId) ?? null,
   );
@@ -32,7 +34,7 @@ export function ConfigChatAgentSection() {
           w.id === workspace.id ? { ...w, default_config_agent_profile_id: effectiveValue } : w,
         ),
       );
-      toast({ title: "Configuration agent updated", variant: "success" });
+      toast({ title: t("settings.configChatAgent.updated"), variant: "success" });
     } catch (error) {
       toast({
         title: "Failed to update",
@@ -50,18 +52,15 @@ export function ConfigChatAgentSection() {
     <div className="space-y-4">
       <Separator />
       <div>
-        <h3 className="text-lg font-semibold">Configuration Chat Agent</h3>
-        <p className="text-sm text-muted-foreground">
-          Choose which agent profile to use for the Configuration Chat. This agent can manage your
-          workflows, agent profiles, and MCP configuration.
-        </p>
+        <h3 className="text-lg font-semibold">{t("settings.configChatAgent.title")}</h3>
+        <p className="text-sm text-muted-foreground">{t("settings.configChatAgent.description")}</p>
       </div>
       <Select value={currentProfileId || "none"} onValueChange={handleChange} disabled={saving}>
         <SelectTrigger className="w-full max-w-sm cursor-pointer">
-          <SelectValue placeholder="Choose an agent profile..." />
+          <SelectValue placeholder={t("settings.configChatAgent.placeholder")} />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="none">No default</SelectItem>
+          <SelectItem value="none">{t("settings.configChatAgent.noDefault")}</SelectItem>
           {profiles.map((p) => (
             <SelectItem key={p.id} value={p.id} className="cursor-pointer">
               {p.label}
