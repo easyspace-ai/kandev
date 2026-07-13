@@ -10,6 +10,9 @@ import {
   IconPalette,
   IconPlus,
 } from "@tabler/icons-react";
+
+const ADD_WORKSPACE_HREF = "/settings/workspace";
+
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -38,8 +41,8 @@ import {
  */
 const WorkspaceTrigger = forwardRef<
   HTMLButtonElement,
-  ComponentPropsWithoutRef<"button"> & { activeName: string }
->(function WorkspaceTrigger({ activeName, className, ...props }, ref) {
+  ComponentPropsWithoutRef<"button"> & { activeName: string; chevronTestId: string }
+>(function WorkspaceTrigger({ activeName, chevronTestId, className, ...props }, ref) {
   return (
     <button
       ref={ref}
@@ -47,13 +50,16 @@ const WorkspaceTrigger = forwardRef<
       data-testid="sidebar-workspace-trigger"
       aria-label="Switch workspace"
       className={cn(
-        "group/ws flex min-w-0 flex-1 items-center gap-1 rounded-md px-1.5 py-1 text-sm font-medium text-muted-foreground hover:bg-muted/60 hover:text-foreground cursor-pointer transition-colors",
+        "group/ws flex h-8 min-w-0 flex-1 items-center gap-1.5 rounded-md border border-border/70 bg-background px-2.5 text-sm font-medium text-foreground shadow-sm cursor-pointer transition-colors hover:border-border hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
         className,
       )}
       {...props}
     >
       <span className="min-w-0 flex-1 truncate text-left sidebar-fade-in">{activeName}</span>
-      <IconChevronDown className="h-3.5 w-3.5 shrink-0 opacity-50 transition-opacity group-hover/ws:opacity-80" />
+      <IconChevronDown
+        data-testid={chevronTestId}
+        className="h-3.5 w-3.5 shrink-0 text-muted-foreground transition-colors group-hover/ws:text-foreground/80"
+      />
     </button>
   );
 });
@@ -65,6 +71,16 @@ type WorkspaceItem = {
   name: string;
   office_workflow_id?: string | null;
   design_workflow_id?: string | null;
+};
+
+type WorkspacePickerProps = {
+  triggerClassName?: string;
+  contentClassName?: string;
+  contentAlign?: "start" | "center" | "end";
+  triggerTestId?: string;
+  chevronTestId?: string;
+  modal?: boolean;
+  onActionComplete?: () => void;
 };
 
 function workspaceType(workspace: WorkspaceItem | undefined): WorkspaceType {
@@ -144,7 +160,7 @@ function WorkspacePickerMenuContent({
         <>
           <DropdownMenuItem
             className="cursor-pointer gap-2"
-            onSelect={() => onNavigate("/settings/workspace")}
+            onSelect={() => onNavigate(ADD_WORKSPACE_HREF)}
           >
             <IconLayoutKanban className="h-3.5 w-3.5" />
             <span>New kanban workspace</span>
@@ -171,7 +187,7 @@ function WorkspacePickerMenuContent({
       ) : (
         <DropdownMenuItem
           className="cursor-pointer gap-2"
-          onSelect={() => onNavigate("/settings/workspace")}
+          onSelect={() => onNavigate(ADD_WORKSPACE_HREF)}
         >
           <IconPlus className="h-3.5 w-3.5" />
           <span>Add workspace</span>
@@ -189,7 +205,15 @@ function rememberSelectedWorkspace(workspace: WorkspaceItem) {
   }
 }
 
-export function AppSidebarWorkspacePicker() {
+export function AppSidebarWorkspacePicker({
+  triggerClassName,
+  contentClassName,
+  contentAlign = "start",
+  triggerTestId = "sidebar-workspace-trigger",
+  chevronTestId = "sidebar-workspace-trigger-chevron",
+  modal = true,
+  onActionComplete,
+}: WorkspacePickerProps = {}) {
   const router = useRouter();
   const officeEnabled = useFeature("office");
   const designEnabled = useFeature("design");
@@ -211,6 +235,7 @@ export function AppSidebarWorkspacePicker() {
           router.push(workspaceHomeHref(workspace));
         }
         setOpen(false);
+        onActionComplete?.();
         return;
       }
       const type = workspaceType(workspace);
@@ -233,23 +258,43 @@ export function AppSidebarWorkspacePicker() {
         router.push(`${workspaceHomePath(type)}?workspaceId=${id}`);
       }
       setOpen(false);
+      onActionComplete?.();
     },
-    [activeId, activeWorkspace, router, setActiveWorkspace, surfaceRoutingEnabled],
+    [
+      activeId,
+      activeWorkspace,
+      router,
+      setActiveWorkspace,
+      surfaceRoutingEnabled,
+      onActionComplete,
+    ],
+  );
+  const handleNavigate = useCallback(
+    (href: string) => {
+      router.push(href);
+      onActionComplete?.();
+    },
+    [router, onActionComplete],
   );
 
   return (
-    <DropdownMenu open={open} onOpenChange={setOpen}>
+    <DropdownMenu modal={modal} open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger asChild>
-        <WorkspaceTrigger activeName={activeName} />
+        <WorkspaceTrigger
+          activeName={activeName}
+          chevronTestId={chevronTestId}
+          data-testid={triggerTestId}
+          className={triggerClassName}
+        />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-72">
+      <DropdownMenuContent align={contentAlign} className={cn("w-72", contentClassName)}>
         <WorkspacePickerMenuContent
           workspaces={workspaces.items}
           activeId={activeId}
           officeEnabled={officeEnabled}
           designEnabled={designEnabled}
           onSelect={handleSelect}
-          onNavigate={(href) => router.push(href)}
+          onNavigate={handleNavigate}
         />
       </DropdownMenuContent>
     </DropdownMenu>

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { IconWand } from "@tabler/icons-react";
 import {
   listUtilityAgents,
   listInferenceAgents,
@@ -11,6 +12,7 @@ import {
   type InferenceAgent,
 } from "@/lib/api/domains/utility-api";
 import { fetchUserSettings, updateUserSettings } from "@/lib/api/domains/settings-api";
+import { SettingsSection } from "@/components/settings/settings-section";
 import { UtilityAgentDialog } from "@/components/settings/utility-agent-dialog";
 import {
   DefaultModelSection,
@@ -109,39 +111,41 @@ export function UtilityAgentsSection() {
 
   return (
     <>
-      <div className="space-y-4">
-        <div>
-          <h2 className="text-2xl font-bold">{t("settings.utilityAgents.title")}</h2>
-          <p className="text-sm text-muted-foreground">{t("settings.utilityAgents.description")}</p>
+      <SettingsSection
+        icon={<IconWand className="h-5 w-5" />}
+        title={t("settings.utilityAgents.title")}
+        description={t("settings.utilityAgents.description")}
+      >
+        <div className="space-y-4">
+          <DefaultModelSection
+            inferenceAgents={inferenceAgents}
+            defaultAgentId={defaultAgentId}
+            defaultModel={defaultModel}
+            onDefaultChange={handleDefaultChange}
+            onRefreshAgent={refreshAgent}
+          />
+          <PerActionOverridesSection
+            builtins={builtins}
+            allModels={allModels}
+            defaultModel={defaultModel}
+            onModelChange={(agent, value) => handleBuiltinChange(agent, value, setAgents)}
+            onEdit={openEditDialog}
+          />
+          <CustomAgentsSection
+            agents={customAgents}
+            onAdd={() => openEditDialog(null)}
+            onEdit={openEditDialog}
+            onDelete={async (agent) => {
+              try {
+                await deleteUtilityAgent(agent.id);
+                setAgents((prev) => prev.filter((a) => a.id !== agent.id));
+              } catch {
+                // Error already logged by API layer
+              }
+            }}
+          />
         </div>
-        <DefaultModelSection
-          inferenceAgents={inferenceAgents}
-          defaultAgentId={defaultAgentId}
-          defaultModel={defaultModel}
-          onDefaultChange={handleDefaultChange}
-          onRefreshAgent={refreshAgent}
-        />
-        <PerActionOverridesSection
-          builtins={builtins}
-          allModels={allModels}
-          defaultModel={defaultModel}
-          onModelChange={(agent, value) => handleBuiltinChange(agent, value, setAgents)}
-          onEdit={openEditDialog}
-        />
-        <CustomAgentsSection
-          agents={customAgents}
-          onAdd={() => openEditDialog(null)}
-          onEdit={openEditDialog}
-          onDelete={async (agent) => {
-            try {
-              await deleteUtilityAgent(agent.id);
-              setAgents((prev) => prev.filter((a) => a.id !== agent.id));
-            } catch {
-              // Error already logged by API layer
-            }
-          }}
-        />
-      </div>
+      </SettingsSection>
       <UtilityAgentDialog
         open={dialogOpen}
         onOpenChange={setDialogOpen}

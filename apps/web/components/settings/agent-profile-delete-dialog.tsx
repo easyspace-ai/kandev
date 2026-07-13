@@ -11,7 +11,12 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@kandev/ui/alert-dialog";
-import type { ActiveSessionInfo, WatcherReference } from "@/lib/types/agent-profile-errors";
+import { useAppStore } from "@/components/state-provider";
+import type {
+  ActiveSessionInfo,
+  RoutingTierReference,
+  WatcherReference,
+} from "@/lib/types/agent-profile-errors";
 
 const WATCHER_KIND_LABELS: Record<WatcherReference["kind"], string> = {
   linear: "Linear",
@@ -61,6 +66,7 @@ export function AgentProfileDeleteConfirmDialog({
 export type AgentProfileDeleteConflict = {
   activeSessions: ActiveSessionInfo[];
   watchers: WatcherReference[];
+  routingTiers: RoutingTierReference[];
 };
 
 type AgentProfileDeleteConflictDialogProps = {
@@ -78,56 +84,45 @@ export function AgentProfileDeleteConflictDialog({
   const tasks = conflict?.activeSessions.filter((s) => !s.is_ephemeral) ?? [];
   const quickChats = conflict?.activeSessions.filter((s) => s.is_ephemeral) ?? [];
   const watchers = conflict?.watchers ?? [];
+  const routingTiers = conflict?.routingTiers ?? [];
+  const hasHardBlockers = routingTiers.length > 0;
   const watchersByKind = groupWatchersByKind(watchers);
+  const workspaces = useAppStore((s) => s.workspaces.items);
+  const providers = useAppStore((s) => s.settingsAgents.items);
 
   return (
     <AlertDialog open={!!conflict} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>{t("settings.agentProfiles.inUseTitle")}</AlertDialogTitle>
+          <AlertDialogTitle>
+            {hasHardBlockers
+              ? t("settings.agentProfiles.cannotDeleteTitle")
+              : t("settings.agentProfiles.inUseTitle")}
+          </AlertDialogTitle>
           <AlertDialogDescription asChild>
             <div>
               <p>{t("settings.agentProfiles.inUseDesc")}</p>
-              {tasks.length > 0 && (
-                <div className="mt-2">
-                  <p className="font-medium text-sm">{t("settings.agentProfiles.tasks")}</p>
-                  <ul className="list-disc list-inside mt-1 space-y-0.5">
-                    {tasks.map((t) => (
-                      <li key={t.task_id} className="text-sm">
-                        {t.task_title || "Untitled task"}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+              <SessionConflictSection
+                title={`${t("settings.agentProfiles.tasks")}:`}
+                sessions={tasks}
+                fallback="Untitled task"
+              />
+              <SessionConflictSection
+                title={`${t("settings.agentProfiles.quickChats")}:`}
+                sessions={quickChats}
+                fallback="Untitled quick chat"
+              />
+              <WatcherConflictSection watchersByKind={watchersByKind} />
+              <RoutingTierConflictSection
+                routingTiers={routingTiers}
+                workspaceLabels={new Map(workspaces.map((w) => [w.id, w.name]))}
+                providerLabels={new Map(providers.map((p) => [p.id, p.name]))}
+              />
+              {hasHardBlockers ? (
+                <p className="mt-2">{t("settings.agentProfiles.changeTierMappings")}</p>
+              ) : (
+                <p className="mt-2">{t("settings.agentProfiles.sessionsWarning")}</p>
               )}
-              {quickChats.length > 0 && (
-                <div className="mt-2">
-                  <p className="font-medium text-sm">{t("settings.agentProfiles.quickChats")}</p>
-                  <ul className="list-disc list-inside mt-1 space-y-0.5">
-                    {quickChats.map((t) => (
-                      <li key={t.task_id} className="text-sm">
-                        {t.task_title || "Untitled quick chat"}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-              {watchers.length > 0 && (
-                <div className="mt-2">
-                  <p className="font-medium text-sm">{t("settings.agentProfiles.watchers")}</p>
-                  <ul className="list-disc list-inside mt-1 space-y-0.5">
-                    {Object.entries(watchersByKind).map(([kind, items]) => (
-                      <li key={kind} className="text-sm">
-                        <span className="font-medium">
-                          {WATCHER_KIND_LABELS[kind as WatcherReference["kind"]] ?? kind}:
-                        </span>{" "}
-                        {items.map((w) => w.label || w.id).join(", ")}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-              <p className="mt-2">{t("settings.agentProfiles.sessionsWarning")}</p>
             </div>
           </AlertDialogDescription>
         </AlertDialogHeader>
@@ -135,16 +130,101 @@ export function AgentProfileDeleteConflictDialog({
           <AlertDialogCancel className="cursor-pointer">
             {t("settings.agentProfiles.cancel")}
           </AlertDialogCancel>
-          <AlertDialogAction
-            onClick={onConfirm}
-            className="cursor-pointer bg-destructive text-destructive-foreground hover:bg-destructive/90"
-          >
-            {t("settings.agentProfiles.deleteAnyway")}
-          </AlertDialogAction>
+          {hasHardBlockers ? null : (
+            <AlertDialogAction
+              onClick={onConfirm}
+              className="cursor-pointer bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {t("settings.agentProfiles.deleteAnyway")}
+            </AlertDialogAction>
+          )}
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
   );
+}
+
+function SessionConflictSection({
+  title,
+  sessions,
+  fallback,
+}: {
+  title: string;
+  sessions: ActiveSessionInfo[];
+  fallback: string;
+}) {
+  if (sessions.length === 0) return null;
+  return (
+    <div className="mt-2">
+      <p className="font-medium text-sm">{title}</p>
+      <ul className="list-disc list-inside mt-1 space-y-0.5">
+        {sessions.map((t) => (
+          <li key={t.task_id} className="text-sm">
+            {t.task_title || fallback}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function WatcherConflictSection({
+  watchersByKind,
+}: {
+  watchersByKind: Record<string, WatcherReference[]>;
+}) {
+  const entries = Object.entries(watchersByKind);
+  if (entries.length === 0) return null;
+  return (
+    <div className="mt-2">
+      <p className="font-medium text-sm">Watchers (will be disabled):</p>
+      <ul className="list-disc list-inside mt-1 space-y-0.5">
+        {entries.map(([kind, items]) => (
+          <li key={kind} className="text-sm">
+            <span className="font-medium">
+              {WATCHER_KIND_LABELS[kind as WatcherReference["kind"]] ?? kind}:
+            </span>{" "}
+            {items.map((w) => w.label || w.id).join(", ")}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function RoutingTierConflictSection({
+  routingTiers,
+  workspaceLabels,
+  providerLabels,
+}: {
+  routingTiers: RoutingTierReference[];
+  workspaceLabels: Map<string, string>;
+  providerLabels: Map<string, string>;
+}) {
+  if (routingTiers.length === 0) return null;
+  return (
+    <div className="mt-2">
+      <p className="font-medium text-sm">Workspace tier mappings:</p>
+      <ul className="list-disc list-inside mt-1 space-y-0.5">
+        {routingTiers.map((ref) => (
+          <li key={`${ref.workspace_id}-${ref.provider_id}-${ref.tier}`} className="text-sm">
+            <span className="font-medium">{formatRoutingTier(ref.tier)}</span> tier in{" "}
+            {formatLookupLabel(workspaceLabels, ref.workspace_id)} for{" "}
+            {formatLookupLabel(providerLabels, ref.provider_id)}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function formatRoutingTier(tier: string): string {
+  return tier.charAt(0).toUpperCase() + tier.slice(1);
+}
+
+function formatLookupLabel(labels: Map<string, string>, id: string): string {
+  const label = labels.get(id);
+  return label && label !== id ? `${label} (${id})` : id;
 }
 
 function groupWatchersByKind(watchers: WatcherReference[]): Record<string, WatcherReference[]> {

@@ -345,7 +345,11 @@ function useProfileDelete(
     if (result.status === "ok") {
       removeProfileFromStore();
     } else if (result.status === "conflict") {
-      setConflict({ activeSessions: result.activeSessions, watchers: result.watchers });
+      setConflict({
+        activeSessions: result.activeSessions,
+        watchers: result.watchers,
+        routingTiers: result.routingTiers,
+      });
     } else {
       toast({
         title: t("settings.agentProfiles.failedToDelete"),
@@ -360,6 +364,12 @@ function useProfileDelete(
     setConflict(null);
     if (result.status === "ok") {
       removeProfileFromStore();
+    } else if (result.status === "conflict") {
+      setConflict({
+        activeSessions: result.activeSessions,
+        watchers: result.watchers,
+        routingTiers: result.routingTiers,
+      });
     } else if (result.status === "error") {
       toast({
         title: t("settings.agentProfiles.failedToDelete"),
