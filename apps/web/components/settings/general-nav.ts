@@ -1,4 +1,11 @@
-import { IconBell, IconCommand, IconCode, IconPalette, IconTerminal2 } from "@tabler/icons-react";
+import {
+  IconArchive,
+  IconBell,
+  IconCommand,
+  IconCode,
+  IconPalette,
+  IconTerminal2,
+} from "@tabler/icons-react";
 import type { Icon as TablerIcon } from "@tabler/icons-react";
 import type { TFunction } from "i18next";
 
@@ -40,6 +47,12 @@ export function getGeneralNavItems(t: TFunction): GeneralNavItem[] {
       label: t("settings.general.nav.keyboardShortcuts.label"),
       description: t("settings.general.nav.keyboardShortcuts.description"),
       icon: IconCommand,
+    },
+    {
+      href: "/settings/general/task-actions",
+      label: t("settings.general.nav.taskActions.label"),
+      description: t("settings.general.nav.taskActions.description"),
+      icon: IconArchive,
     },
   ];
 }

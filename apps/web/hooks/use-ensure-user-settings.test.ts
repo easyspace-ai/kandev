@@ -13,7 +13,7 @@ const mockFetchUserSettings = vi.fn();
 const mockSetUserSettings = vi.fn((settings: UserSettingsState) => {
   mockState.userSettings = settings;
 });
-const mockReadQueuedTaskCreateLastUsedState = vi.fn<[], PendingTaskCreateLastUsed>(() => ({
+const mockReadQueuedTaskCreateLastUsedState = vi.fn<() => PendingTaskCreateLastUsed>(() => ({
   repositoryId: undefined,
   branch: undefined,
   agentProfileId: undefined,
@@ -58,6 +58,7 @@ function makeUnloadedSettings(): UserSettingsState {
     enablePreviewOnClick: false,
     chatSubmitKey: "cmd_enter",
     reviewAutoMarkOnScroll: true,
+    confirmTaskArchive: true,
     showReleaseNotification: true,
     releaseNotesLastSeenVersion: null,
     savedLayouts: [],

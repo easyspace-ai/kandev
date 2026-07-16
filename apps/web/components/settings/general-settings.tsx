@@ -9,6 +9,7 @@ import {
   IconPalette,
   IconKeyboard,
   IconGitBranch,
+  IconArchive,
 } from "@tabler/icons-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@kandev/ui/card";
 import { Label } from "@kandev/ui/label";
@@ -22,6 +23,7 @@ import { useAppStore, useAppStoreApi } from "@/components/state-provider";
 import { updateUserSettings } from "@/lib/api";
 import { syncI18nLanguage } from "@/lib/i18n";
 import type { Theme } from "@/lib/settings/types";
+import { ArchiveConfirmationSettings } from "@/components/settings/archive-confirmation-settings";
 import type { UiLanguage } from "@/lib/types/http-user-settings";
 import { useTranslation } from "react-i18next";
 
@@ -272,6 +274,20 @@ export function GeneralSettings() {
           </Link>
         ))}
       </div>
+    </div>
+  );
+}
+
+export function TaskActionsSettings() {
+  return (
+    <div className="space-y-8">
+      <SettingsSection
+        icon={<IconArchive className="h-5 w-5" />}
+        title="Task Actions"
+        description="Configure safeguards for task actions"
+      >
+        <ArchiveConfirmationSettings />
+      </SettingsSection>
     </div>
   );
 }
